@@ -7,7 +7,7 @@ const agentBubble = {
   color: 'text.primary',
   borderRadius: '18px 18px 18px 6px',
   px: 2,
-  py: 1.25,
+  py: 1.5,
   maxWidth: '88%',
 } as const
 
@@ -17,7 +17,7 @@ const userBubble = {
   color: '#FBF7EF',
   borderRadius: '18px 18px 6px 18px',
   px: 2,
-  py: 1.25,
+  py: 1.5,
   maxWidth: '88%',
 } as const
 
@@ -36,14 +36,14 @@ export function ChatPreview() {
       <Box
         sx={{
           position: 'absolute',
-          top: -14,
-          right: { xs: 12, sm: 20 },
+          top: -16,
+          insetInlineEnd: { xs: 16, sm: 24 },
           zIndex: 2,
           display: 'inline-flex',
           alignItems: 'center',
           gap: 1,
-          px: 1.75,
-          py: 0.875,
+          px: 2,
+          py: 1,
           borderRadius: 999,
           border: '1px solid',
           borderColor: 'divider',
@@ -68,7 +68,7 @@ export function ChatPreview() {
       <Paper
         elevation={0}
         sx={{
-          borderRadius: '28px',
+          borderRadius: '24px',
           border: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'background.paper',
@@ -82,7 +82,7 @@ export function ChatPreview() {
           spacing={1.5}
           sx={{
             alignItems: 'center',
-            px: 2.5,
+            px: 3,
             py: 2,
             borderBottom: '1px solid',
             borderColor: 'divider',
@@ -110,8 +110,8 @@ export function ChatPreview() {
             </Typography>
             <Stack
               direction="row"
-              spacing={0.75}
-              sx={{ alignItems: 'center', mt: 0.25 }}
+              spacing={1}
+              sx={{ alignItems: 'center', mt: 0.5 }}
             >
               <Box
                 aria-hidden="true"
@@ -137,9 +137,9 @@ export function ChatPreview() {
         <Stack
           spacing={1.5}
           sx={{
-            px: 2.5,
-            py: 2.5,
-            minHeight: 250,
+            px: 3,
+            py: 3,
+            minHeight: 256,
           }}
           aria-hidden="true"
         >
@@ -156,13 +156,18 @@ export function ChatPreview() {
             </Typography>
           </Box>
 
-          <Stack direction="row" spacing={0.75} sx={{ pl: 0.5 }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ flexWrap: 'wrap', pt: 0.5 }}
+          >
             {['Start with goals', 'Start with the deadline'].map((label) => (
               <Box
                 key={label}
                 sx={{
-                  px: 1.25,
-                  py: 0.625,
+                  px: 1.5,
+                  py: 0.5,
                   borderRadius: 999,
                   border: '1px solid',
                   borderColor: 'divider',
@@ -178,8 +183,8 @@ export function ChatPreview() {
 
           <Stack
             direction="row"
-            spacing={0.75}
-            sx={{ alignItems: 'center', pl: 0.5, pt: 0.5 }}
+            spacing={1}
+            sx={{ alignItems: 'center', pt: 0.5 }}
           >
             {[0, 0.15, 0.3].map((delay) => (
               <Box
@@ -201,11 +206,11 @@ export function ChatPreview() {
           spacing={1}
           sx={{
             alignItems: 'center',
-            mx: 2,
-            mb: 2,
-            pl: 1.75,
+            mx: 3,
+            mb: 3,
+            pl: 2,
             pr: 1,
-            py: 0.75,
+            py: 1,
             borderRadius: '16px',
             border: '1px solid',
             borderColor: 'divider',
@@ -215,7 +220,7 @@ export function ChatPreview() {
         >
           <Typography
             variant="body2"
-            sx={{ flex: 1, color: 'text.secondary', py: 0.75 }}
+            sx={{ flex: 1, color: 'text.secondary' }}
           >
             Ask Mira anything…
           </Typography>

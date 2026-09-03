@@ -35,7 +35,7 @@ export function Features() {
     <Box
       component="section"
       id="features"
-      sx={{ py: { xs: 9, md: 13 }, scrollMarginTop: 88 }}
+      sx={{ py: { xs: 8, md: 12 }, scrollMarginTop: 88 }}
     >
       <Container maxWidth="lg">
         <SectionHeading
@@ -48,14 +48,14 @@ export function Features() {
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
-            gap: 2.5,
+            gap: 3,
           }}
         >
           {features.map(({ icon: Icon, title, body }) => (
             <Box
               key={title}
               sx={{
-                p: { xs: 3, md: 3.5 },
+                p: { xs: 3, md: 4 },
                 borderRadius: '24px',
                 border: '1px solid',
                 borderColor: 'divider',
@@ -73,7 +73,7 @@ export function Features() {
                 sx={{
                   width: 48,
                   height: 48,
-                  borderRadius: '14px',
+                  borderRadius: '12px',
                   backgroundColor: 'rgba(30, 91, 69, 0.09)',
                   color: 'primary.main',
                   display: 'grid',

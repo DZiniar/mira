@@ -104,8 +104,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 999,
-          minHeight: 46,
-          padding: '11px 22px',
+          minHeight: 44,
+          padding: '12px 20px',
           transition:
             'background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 120ms ease',
           '&:active': {
@@ -129,6 +129,7 @@ export const theme = createTheme({
           },
         },
         text: {
+          padding: '12px',
           '&:hover': {
             backgroundColor: 'rgba(33, 29, 23, 0.05)',
           },
@@ -153,7 +154,7 @@ export const theme = createTheme({
     MuiAccordionSummary: {
       styleOverrides: {
         root: {
-          padding: '6px 0',
+          padding: 0,
           minHeight: 72,
           '&.Mui-expanded': { minHeight: 72 },
           '&:hover .MuiAccordionSummary-expandIconWrapper': {
@@ -161,8 +162,8 @@ export const theme = createTheme({
           },
         },
         content: {
-          margin: '18px 0',
-          '&.Mui-expanded': { margin: '18px 0' },
+          margin: '16px 0',
+          '&.Mui-expanded': { margin: '16px 0' },
         },
         expandIconWrapper: {
           color: inkMuted,
@@ -173,7 +174,9 @@ export const theme = createTheme({
     MuiAccordionDetails: {
       styleOverrides: {
         root: {
-          padding: '0 48px 24px 0',
+          padding: 0,
+          paddingInlineEnd: 48,
+          paddingBottom: 24,
           color: inkMuted,
         },
       },
@@ -181,7 +184,7 @@ export const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 28,
+          borderRadius: 24,
           border: `1px solid ${hairline}`,
           backgroundImage: 'none',
           boxShadow:

@@ -28,7 +28,7 @@ export function LandingHeader({ onStart }: LandingHeaderProps) {
         <Toolbar
           disableGutters
           sx={{
-            minHeight: { xs: 64, md: 76 },
+            minHeight: { xs: 64, md: 72 },
             gap: { xs: 2, md: 4 },
             justifyContent: 'space-between',
           }}
@@ -46,7 +46,7 @@ export function LandingHeader({ onStart }: LandingHeaderProps) {
             component="nav"
             aria-label="Main"
             direction="row"
-            spacing={0.5}
+            spacing={1}
             sx={{
               display: { xs: 'none', md: 'flex' },
               flex: 1,
@@ -58,7 +58,6 @@ export function LandingHeader({ onStart }: LandingHeaderProps) {
                 key={link.href}
                 href={link.href}
                 color="inherit"
-                size="small"
                 sx={{
                   color: 'text.secondary',
                   '&:hover': { color: 'text.primary' },
@@ -69,7 +68,7 @@ export function LandingHeader({ onStart }: LandingHeaderProps) {
             ))}
           </Stack>
 
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
             <Button
               color="inherit"
               onClick={onStart}
