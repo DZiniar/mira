@@ -14,6 +14,7 @@ import {
   Typography,
 } from '@mui/material'
 import { Logo } from './Logo'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { radii } from '../theme'
 
@@ -23,12 +24,8 @@ const links = [
   { label: 'FAQ', href: '#faq' },
 ]
 
-type LandingHeaderProps = {
-  onSignIn: () => void
-  onSignUp: () => void
-}
-
-export function LandingHeader({ onSignIn, onSignUp }: LandingHeaderProps) {
+export function LandingHeader() {
+  const navigate = useNavigate()
   const { session, isDemo, isPending, signOut } = useAuth()
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
 
@@ -157,7 +154,7 @@ export function LandingHeader({ onSignIn, onSignUp }: LandingHeaderProps) {
               <>
                 <Button
                   color="inherit"
-                  onClick={onSignIn}
+                  onClick={() => navigate('/login')}
                   sx={{
                     display: { xs: 'none', sm: 'inline-flex' },
                     color: 'text.primary',
@@ -165,7 +162,7 @@ export function LandingHeader({ onSignIn, onSignUp }: LandingHeaderProps) {
                 >
                   Log in
                 </Button>
-                <Button variant="contained" onClick={onSignUp}>
+                <Button variant="contained" onClick={() => navigate('/signup')}>
                   Start free
                 </Button>
               </>

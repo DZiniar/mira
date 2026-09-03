@@ -1,5 +1,6 @@
-import { Box, Button, Container, Stack, Typography } from '@mui/material'
+import { Box, Button, Container, Link, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded, CheckRounded } from '@mui/icons-material'
+import { Link as RouterLink } from 'react-router-dom'
 import { ChatPreview } from '../components/ChatPreview'
 
 type HeroProps = {
@@ -98,6 +99,15 @@ export function Hero({ onStart }: HeroProps) {
                 See how it works
               </Button>
             </Stack>
+
+            <Typography variant="body2" sx={{ mt: 2 }}>
+              <Link component={RouterLink} to="/demo" underline="hover">
+                Or try demo access
+              </Link>{' '}
+              <Box component="span" sx={{ color: 'text.secondary' }}>
+                — no email needed.
+              </Box>
+            </Typography>
 
             <Stack
               direction={{ xs: 'column', sm: 'row' }}
