@@ -22,6 +22,7 @@ import {
 import { authClient } from '../lib/auth-client'
 import { getPublicConfig, type PublicConfig } from '../lib/api'
 import { useAuth } from '../auth/useAuth'
+import { radii } from '../theme'
 
 export type AuthMode = 'signin' | 'signup'
 
@@ -399,7 +400,7 @@ export function AuthDialog({ open, mode, onClose }: AuthDialogProps) {
                 <Box
                   sx={{
                     p: 2,
-                    borderRadius: 3,
+                    borderRadius: `${radii.control}px`,
                     backgroundColor: 'rgba(33, 29, 23, 0.04)',
                   }}
                 >

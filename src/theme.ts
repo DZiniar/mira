@@ -9,6 +9,17 @@ const greenDark = '#174836'
 const terracotta = '#A8502D'
 const hairline = 'rgba(33, 29, 23, 0.12)'
 
+/**
+ * Шкала радиусов. Держим интерфейс собранным: без «таблеток» и
+ * больших скруглений там, где они не несут смысла.
+ */
+export const radii = {
+  subtle: 4,
+  control: 8,
+  surface: 12,
+  panel: 16,
+} as const
+
 export const theme = createTheme({
   palette: {
     mode: 'light',
@@ -32,7 +43,7 @@ export const theme = createTheme({
     divider: hairline,
   },
   shape: {
-    borderRadius: 18,
+    borderRadius: radii.control,
   },
   typography: {
     fontFamily: '"Allo", system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -103,7 +114,7 @@ export const theme = createTheme({
       },
       styleOverrides: {
         root: {
-          borderRadius: 999,
+          borderRadius: radii.control,
           minHeight: 44,
           padding: '12px 20px',
           transition:
@@ -184,11 +195,25 @@ export const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 24,
+          borderRadius: radii.surface,
           border: `1px solid ${hairline}`,
           backgroundImage: 'none',
           boxShadow:
             '0 1px 2px rgba(33, 29, 23, 0.04), 0 32px 80px -32px rgba(33, 29, 23, 0.32)',
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          borderRadius: radii.subtle,
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          borderRadius: radii.control,
         },
       },
     },
@@ -200,7 +225,7 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 14,
+          borderRadius: radii.control,
           backgroundColor: '#FFFDF9',
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: hairline,

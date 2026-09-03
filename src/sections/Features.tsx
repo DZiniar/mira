@@ -6,6 +6,7 @@ import {
   PsychologyAltOutlined,
 } from '@mui/icons-material'
 import { SectionHeading } from '../components/SectionHeading'
+import { radii } from '../theme'
 
 const features = [
   {
@@ -56,7 +57,7 @@ export function Features() {
               key={title}
               sx={{
                 p: { xs: 3, md: 4 },
-                borderRadius: '24px',
+                borderRadius: `${radii.surface}px`,
                 border: '1px solid',
                 borderColor: 'divider',
                 backgroundColor: 'background.paper',
@@ -73,7 +74,7 @@ export function Features() {
                 sx={{
                   width: 48,
                   height: 48,
-                  borderRadius: '12px',
+                  borderRadius: `${radii.control}px`,
                   backgroundColor: 'rgba(30, 91, 69, 0.09)',
                   color: 'primary.main',
                   display: 'grid',
