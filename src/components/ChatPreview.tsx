@@ -1,0 +1,240 @@
+import { Box, Paper, Stack, Typography } from '@mui/material'
+import { MoreHorizRounded, SendRounded } from '@mui/icons-material'
+
+const agentBubble = {
+  alignSelf: 'flex-start',
+  backgroundColor: '#F1EADD',
+  color: 'text.primary',
+  borderRadius: '18px 18px 18px 6px',
+  px: 2,
+  py: 1.25,
+  maxWidth: '88%',
+} as const
+
+const userBubble = {
+  alignSelf: 'flex-end',
+  backgroundColor: 'primary.main',
+  color: '#FBF7EF',
+  borderRadius: '18px 18px 6px 18px',
+  px: 2,
+  py: 1.25,
+  maxWidth: '88%',
+} as const
+
+export function ChatPreview() {
+  return (
+    <Box
+      role="img"
+      aria-label="Chat preview: a conversation with Mira about planning a two-week landing page launch."
+      sx={{
+        position: 'relative',
+        width: '100%',
+        maxWidth: 480,
+        mx: 'auto',
+      }}
+    >
+      <Box
+        sx={{
+          position: 'absolute',
+          top: -14,
+          right: { xs: 12, sm: 20 },
+          zIndex: 2,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 1,
+          px: 1.75,
+          py: 0.875,
+          borderRadius: 999,
+          border: '1px solid',
+          borderColor: 'divider',
+          backgroundColor: 'background.paper',
+          boxShadow: '0 8px 24px -12px rgba(33, 29, 23, 0.35)',
+          fontSize: '0.8125rem',
+          fontWeight: 500,
+        }}
+      >
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            backgroundColor: 'primary.main',
+          }}
+        />
+        Context kept
+      </Box>
+
+      <Paper
+        elevation={0}
+        sx={{
+          borderRadius: '28px',
+          border: '1px solid',
+          borderColor: 'divider',
+          backgroundColor: 'background.paper',
+          overflow: 'hidden',
+          boxShadow:
+            '0 1px 2px rgba(33, 29, 23, 0.04), 0 28px 64px -28px rgba(33, 29, 23, 0.28)',
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={1.5}
+          sx={{
+            alignItems: 'center',
+            px: 2.5,
+            py: 2,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <Box
+            aria-hidden="true"
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: '12px',
+              backgroundColor: 'primary.main',
+              color: '#FBF7EF',
+              display: 'grid',
+              placeItems: 'center',
+              fontSize: '1.0625rem',
+              fontWeight: 600,
+            }}
+          >
+            M
+          </Box>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 600, lineHeight: 1.2 }}>
+              Mira
+            </Typography>
+            <Stack
+              direction="row"
+              spacing={0.75}
+              sx={{ alignItems: 'center', mt: 0.25 }}
+            >
+              <Box
+                aria-hidden="true"
+                sx={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  backgroundColor: 'primary.main',
+                }}
+              />
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                Online
+              </Typography>
+            </Stack>
+          </Box>
+          <MoreHorizRounded
+            fontSize="small"
+            sx={{ color: 'text.secondary' }}
+            aria-hidden="true"
+          />
+        </Stack>
+
+        <Stack
+          spacing={1.5}
+          sx={{
+            px: 2.5,
+            py: 2.5,
+            minHeight: 250,
+          }}
+          aria-hidden="true"
+        >
+          <Box sx={userBubble}>
+            <Typography variant="body2">
+              Help me plan a two-week landing page launch.
+            </Typography>
+          </Box>
+
+          <Box sx={agentBubble}>
+            <Typography variant="body2">
+              Let&apos;s start with what needs to be true on launch day. Then we
+              can work backwards into a day-by-day plan.
+            </Typography>
+          </Box>
+
+          <Stack direction="row" spacing={0.75} sx={{ pl: 0.5 }}>
+            {['Start with goals', 'Start with the deadline'].map((label) => (
+              <Box
+                key={label}
+                sx={{
+                  px: 1.25,
+                  py: 0.625,
+                  borderRadius: 999,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  fontSize: '0.8125rem',
+                  color: 'text.secondary',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {label}
+              </Box>
+            ))}
+          </Stack>
+
+          <Stack
+            direction="row"
+            spacing={0.75}
+            sx={{ alignItems: 'center', pl: 0.5, pt: 0.5 }}
+          >
+            {[0, 0.15, 0.3].map((delay) => (
+              <Box
+                key={delay}
+                sx={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  backgroundColor: 'text.secondary',
+                  animation: `mira-typing 1.2s ease-in-out ${delay}s infinite`,
+                }}
+              />
+            ))}
+          </Stack>
+        </Stack>
+
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            alignItems: 'center',
+            mx: 2,
+            mb: 2,
+            pl: 1.75,
+            pr: 1,
+            py: 0.75,
+            borderRadius: '16px',
+            border: '1px solid',
+            borderColor: 'divider',
+            backgroundColor: '#FFFDF9',
+          }}
+          aria-hidden="true"
+        >
+          <Typography
+            variant="body2"
+            sx={{ flex: 1, color: 'text.secondary', py: 0.75 }}
+          >
+            Ask Mira anything…
+          </Typography>
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: '12px',
+              backgroundColor: 'primary.main',
+              color: '#FBF7EF',
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <SendRounded fontSize="small" />
+          </Box>
+        </Stack>
+      </Paper>
+    </Box>
+  )
+}
