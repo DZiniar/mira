@@ -18,14 +18,14 @@ export function Hero({ onStart }: HeroProps) {
           'radial-gradient(60% 55% at 88% 0%, rgba(201, 104, 63, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(30, 91, 69, 0.09), transparent 70%)',
       }}
     >
-      <Container maxWidth="lg" sx={{ pt: { xs: 7, md: 11 }, pb: { xs: 8, md: 13 } }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 8, md: 12 }, pb: { xs: 8, md: 12 } }}>
         <Box
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.05fr) minmax(0, 0.95fr)' },
             alignItems: 'center',
-            columnGap: { md: 7 },
-            rowGap: { xs: 7, md: 0 },
+            columnGap: { md: 8 },
+            rowGap: { xs: 8, md: 0 },
           }}
         >
           <Box>
@@ -101,14 +101,14 @@ export function Hero({ onStart }: HeroProps) {
 
             <Stack
               direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 0.75, sm: 2 }}
-              sx={{ mt: 3.5, color: 'text.secondary' }}
+              spacing={{ xs: 1, sm: 2 }}
+              sx={{ mt: 4, color: 'text.secondary' }}
             >
               {['Free during beta', 'No credit card'].map((item) => (
                 <Stack
                   key={item}
                   direction="row"
-                  spacing={0.75}
+                  spacing={1}
                   sx={{ alignItems: 'center' }}
                 >
                   <CheckRounded fontSize="small" sx={{ color: 'primary.main' }} />

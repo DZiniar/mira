@@ -14,14 +14,13 @@ export function LandingFooter() {
       sx={{
         borderTop: '1px solid',
         borderColor: 'divider',
-        py: { xs: 5, md: 6 },
+        py: { xs: 6, md: 8 },
       }}
     >
       <Container maxWidth="lg">
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          spacing={{ xs: 4, sm: 3 }}
-          sx={{
+          spacing={{ xs: 4, sm: 3 }}          sx={{
             justifyContent: 'space-between',
             alignItems: { xs: 'flex-start', sm: 'center' },
           }}

@@ -10,20 +10,20 @@ export function CtaBand({ onStart }: CtaBandProps) {
     <Box
       component="section"
       id="start"
-      sx={{ pt: { xs: 4, md: 6 }, pb: { xs: 9, md: 13 }, scrollMarginTop: 88 }}
+      sx={{ pt: 0, pb: { xs: 8, md: 12 }, scrollMarginTop: 88 }}
     >
       <Container maxWidth="lg">
         <Box
           sx={{
             position: 'relative',
             overflow: 'hidden',
-            borderRadius: { xs: '28px', md: '36px' },
+            borderRadius: { xs: '24px', md: '32px' },
             backgroundColor: 'primary.main',
             backgroundImage:
               'radial-gradient(70% 120% at 85% 10%, rgba(201, 104, 63, 0.35), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgba(255, 255, 255, 0.08), transparent 60%)',
             color: '#FBF7EF',
-            px: { xs: 3, sm: 6, md: 9 },
-            py: { xs: 7, md: 10 },
+            px: { xs: 3, sm: 6, md: 8 },
+            py: { xs: 6, md: 8 },
             textAlign: 'center',
             display: 'flex',
             flexDirection: 'column',
@@ -49,7 +49,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
           <Typography
             variant="body1"
             sx={{
-              mt: 2.5,
+              mt: 3,
               maxWidth: 520,
               color: 'rgba(251, 247, 239, 0.78)',
               textWrap: 'pretty',
@@ -66,7 +66,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
             sx={{
               mt: 4,
               minHeight: 52,
-              px: 3.5,
+              px: 3,
               backgroundColor: '#FBF7EF',
               color: 'primary.main',
               '&:hover': {
