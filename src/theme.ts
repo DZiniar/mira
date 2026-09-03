@@ -1,0 +1,212 @@
+import { createTheme } from '@mui/material/styles'
+
+const ink = '#211D17'
+const inkMuted = '#6C6458'
+const cream = '#F7F2E8'
+const surface = '#FFFCF5'
+const green = '#1E5B45'
+const greenDark = '#174836'
+const terracotta = '#A8502D'
+const hairline = 'rgba(33, 29, 23, 0.12)'
+
+export const theme = createTheme({
+  palette: {
+    mode: 'light',
+    primary: {
+      main: green,
+      dark: greenDark,
+      contrastText: '#FBF7EF',
+    },
+    secondary: {
+      main: terracotta,
+      contrastText: '#FFF8F2',
+    },
+    background: {
+      default: cream,
+      paper: surface,
+    },
+    text: {
+      primary: ink,
+      secondary: inkMuted,
+    },
+    divider: hairline,
+  },
+  shape: {
+    borderRadius: 18,
+  },
+  typography: {
+    fontFamily: '"Allo", system-ui, -apple-system, "Segoe UI", sans-serif',
+    h1: {
+      fontSize: 'clamp(2.9rem, 6vw, 5rem)',
+      fontWeight: 500,
+      lineHeight: 1.02,
+      letterSpacing: '-0.04em',
+    },
+    h2: {
+      fontSize: 'clamp(2.1rem, 4.2vw, 3.5rem)',
+      fontWeight: 500,
+      lineHeight: 1.06,
+      letterSpacing: '-0.035em',
+    },
+    h3: {
+      fontSize: '1.375rem',
+      fontWeight: 600,
+      lineHeight: 1.25,
+      letterSpacing: '-0.02em',
+    },
+    body1: {
+      fontSize: '1.0625rem',
+      lineHeight: 1.65,
+      letterSpacing: '-0.005em',
+    },
+    body2: {
+      fontSize: '0.9375rem',
+      lineHeight: 1.6,
+    },
+    overline: {
+      fontSize: '0.75rem',
+      fontWeight: 600,
+      letterSpacing: '0.14em',
+      textTransform: 'uppercase',
+    },
+    button: {
+      fontSize: '0.9375rem',
+      fontWeight: 500,
+      letterSpacing: '-0.005em',
+      textTransform: 'none',
+    },
+  },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          backgroundColor: cream,
+          fontFeatureSettings: '"kern", "liga"',
+        },
+      },
+    },
+    MuiContainer: {
+      styleOverrides: {
+        root: {
+          paddingLeft: 24,
+          paddingRight: 24,
+          '@media (min-width: 600px)': {
+            paddingLeft: 32,
+            paddingRight: 32,
+          },
+        },
+      },
+    },
+    MuiButton: {
+      defaultProps: {
+        disableElevation: true,
+      },
+      styleOverrides: {
+        root: {
+          borderRadius: 999,
+          minHeight: 46,
+          padding: '11px 22px',
+          transition:
+            'background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 120ms ease',
+          '&:active': {
+            transform: 'scale(0.96)',
+          },
+          '&.MuiButton-containedPrimary': {
+            boxShadow: 'none',
+            '&:hover': {
+              backgroundColor: greenDark,
+              boxShadow: 'none',
+            },
+          },
+        },
+        outlined: {
+          borderColor: hairline,
+          color: ink,
+          backgroundColor: 'transparent',
+          '&:hover': {
+            borderColor: 'rgba(33, 29, 23, 0.28)',
+            backgroundColor: 'rgba(33, 29, 23, 0.04)',
+          },
+        },
+        text: {
+          '&:hover': {
+            backgroundColor: 'rgba(33, 29, 23, 0.05)',
+          },
+        },
+      },
+    },
+    MuiAccordion: {
+      defaultProps: {
+        disableGutters: true,
+        elevation: 0,
+      },
+      styleOverrides: {
+        root: {
+          background: 'transparent',
+          boxShadow: 'none',
+          borderBottom: `1px solid ${hairline}`,
+          '&::before': { display: 'none' },
+          '&.Mui-expanded': { margin: 0 },
+        },
+      },
+    },
+    MuiAccordionSummary: {
+      styleOverrides: {
+        root: {
+          padding: '6px 0',
+          minHeight: 72,
+          '&.Mui-expanded': { minHeight: 72 },
+          '&:hover .MuiAccordionSummary-expandIconWrapper': {
+            color: ink,
+          },
+        },
+        content: {
+          margin: '18px 0',
+          '&.Mui-expanded': { margin: '18px 0' },
+        },
+        expandIconWrapper: {
+          color: inkMuted,
+          transition: 'transform 200ms ease, color 200ms ease',
+        },
+      },
+    },
+    MuiAccordionDetails: {
+      styleOverrides: {
+        root: {
+          padding: '0 48px 24px 0',
+          color: inkMuted,
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 28,
+          border: `1px solid ${hairline}`,
+          backgroundImage: 'none',
+          boxShadow:
+            '0 1px 2px rgba(33, 29, 23, 0.04), 0 32px 80px -32px rgba(33, 29, 23, 0.32)',
+        },
+      },
+    },
+    MuiTextField: {
+      defaultProps: {
+        variant: 'outlined',
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: 14,
+          backgroundColor: '#FFFDF9',
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: hairline,
+          },
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'rgba(33, 29, 23, 0.3)',
+          },
+        },
+      },
+    },
+  },
+})
