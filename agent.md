@@ -14,6 +14,8 @@ React-приложение с чатом, где пользователь общ
 | Компоненты и тема | MUI (Material UI) |
 | Шрифт | [Allo](https://allo.joshpuckett.me/) — `npm i allo-font` |
 | Авторизация | [better-auth](https://www.better-auth.com/) |
+| Бэкенд | [Hono](https://hono.dev/) + `@hono/node-server` |
+| База данных | SQLite (`better-sqlite3`) |
 | Чат с агентом | [assistant-ui](https://www.assistant-ui.com/) |
 
 ## Шрифт
@@ -33,14 +35,28 @@ React-приложение с чатом, где пользователь общ
 - **MUI — единственная UI-библиотека.** Компоненты чата из assistant-ui оборачиваются/стилизуются через тему MUI, а не тянут второй дизайн-системой.
 - **assistant-ui — слой чата.** Используется его runtime, примитивы сообщений и ввода; кастомный рендер под MUI.
 - **better-auth — авторизация.** Сессии и защита чата; чат доступен только авторизованным пользователям.
+- **Два способа входа.** Обычный вход/регистрация (email + пароль, Google/GitHub при наличии ключей) и демо-доступ через плагин anonymous: гостевая сессия без email, которую позже можно привязать к аккаунту (`onLinkAccount`).
+- **Hono — каркас бэкенда.** `server/` монтирует `auth.handler` на `/api/auth/*`, отдаёт `/api/me`, `/api/config` и защищённые заглушки `/api/chat/*`. Сессия кладётся в контекст middleware, guard возвращает 401.
+- **Vite проксирует `/api` на `:3000`**, поэтому в разработке cookie работают same-origin и CORS не мешает.
+- **SQLite для демо.** `AUTH_DB_PATH` (по умолчанию `./data/auth.db`); схема создаётся `npm run auth:migrate`. Для продакшена БД меняется через адаптер better-auth.
 - **Тема MUI — единый источник** цветов, типографики (Allo) и радиусов; без хардкода стилей в компонентах.
 - **Бренд демо — Mira.** Лендинг на английском, продукт позиционируется как AI-агент для разговоров.
 
 ## Структура
 
 ```
+server/
+  auth.ts       better-auth: email/password, OAuth, anonymous demo-доступ
+  app.ts        Hono: CORS, /api/auth/*, /api/config, /api/me, chat routes
+  config.ts     env и доступность соцпровайдеров
+  index.ts      запуск Node-сервера
+  migrate.ts    применение схемы better-auth
+  middleware/   сессия и guard
+  routes/       чат-заглушки
 src/
-  components/   header, footer, chat mock, early-access dialog, logo
+  auth/         AuthProvider, useAuth, контекст сессии
+  components/   header, footer, chat mock, auth dialog, logo
+  lib/          better-auth client, загрузка публичного конфига
   sections/     Hero, Features, HowItWorks, Faq, CtaBand
   pages/        Landing
   theme.ts      тема MUI: палитра, типографика, дефолты компонентов
@@ -72,9 +88,18 @@ src/
 
 ## Статус
 
-Готов базовый лендинг: Vite + React + TypeScript, тема MUI со шрифтом Allo, адаптивная страница (hero с макетом чата, возможности, как это работает, FAQ, CTA, футер). Кнопки «Start free» / «Start a conversation» / «Log in» открывают диалог раннего доступа — пока только фронтенд, без бэкенда.
+Готов базовый лендинг: Vite + React + TypeScript, тема MUI со шрифтом Allo, адаптивная страница (hero с макетом чата, возможности, как это работает, FAQ, CTA, футер).
 
-Следующие этапы: better-auth (реальная авторизация), assistant-ui (рабочий чат), затем подключение агента.
+Подключена авторизация: `better-auth` + Hono API. Диалог входа/регистрации поддерживает email + пароль, Google/GitHub (если заданы ключи) и демо-доступ через anonymous-плагин. В шапке — состояние пользователя, бейдж демо-сессии и выход. Бэкенд-каркас: `/api/auth/*`, `/api/me`, `/api/config`, защищённые `/api/chat/*` (заглушки под будущий агент).
+
+Следующие этапы: assistant-ui (рабочий чат), затем подключение агента к `/api/chat`.
+
+## Настройка авторизации
+
+1. `cp .env.example .env` и заполнить `BETTER_AUTH_SECRET` (например, `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`).
+2. `npm run auth:migrate` — создать таблицы в `./data/auth.db` (папка `data/` и `*.db` в `.gitignore`).
+3. Для Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, callback `http://localhost:3000/api/auth/callback/google`. Для GitHub — аналогично, callback `/api/auth/callback/github`.
+4. `npm run dev` — Vite (`:5173`) и API (`:3000`) вместе.
 
 ## Заметки для агента
 

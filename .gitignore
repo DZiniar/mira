@@ -12,6 +12,16 @@ dist
 dist-ssr
 *.local
 
+# Local environment and Better Auth data
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

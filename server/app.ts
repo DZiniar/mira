@@ -1,0 +1,59 @@
+import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { HTTPException } from 'hono/http-exception'
+import { auth } from './auth'
+import { config, socialProviders } from './config'
+import {
+  requireSession,
+  sessionMiddleware,
+  type AppEnv,
+} from './middleware/session'
+import { chatRoutes } from './routes/chat'
+
+export const app = new Hono<AppEnv>()
+
+app.use(
+  '/api/*',
+  cors({
+    origin: config.appOrigins,
+    credentials: true,
+  }),
+)
+
+app.get('/api/health', (c) => c.json({ ok: true }))
+
+/** Public runtime config the frontend uses to show only enabled sign-in options. */
+app.get('/api/config', (c) =>
+  c.json({
+    socialProviders: (Object.keys(socialProviders) as Array<
+      keyof typeof socialProviders
+    >).filter((provider) => socialProviders[provider]),
+    demoAccess: true,
+  }),
+)
+
+// Better Auth owns the whole /api/auth/* subtree (sign-in, callbacks, session).
+app.all('/api/auth/*', (c) => auth.handler(c.req.raw))
+
+app.get('/api/me', sessionMiddleware, (c) => {
+  const session = c.get('session')
+  if (!session) {
+    throw new HTTPException(401, { message: 'Not signed in.' })
+  }
+  return c.json(session)
+})
+
+app.use('/api/chat/*', sessionMiddleware, requireSession)
+app.route('/api/chat', chatRoutes)
+
+app.notFound((c) => c.json({ error: 'Not found' }, 404))
+
+app.onError((error, c) => {
+  if (error instanceof HTTPException) {
+    return c.json({ error: error.message }, error.status)
+  }
+  console.error(error)
+  return c.json({ error: 'Internal server error' }, 500)
+})
+
+export type AppType = typeof app
