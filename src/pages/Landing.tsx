@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LandingHeader } from '../components/LandingHeader'
-import { EarlyAccessDialog } from '../components/EarlyAccessDialog'
+import { AuthDialog, type AuthMode } from '../components/AuthDialog'
 import { LandingFooter } from '../components/LandingFooter'
 import { Hero } from '../sections/Hero'
 import { Features } from '../sections/Features'
@@ -9,25 +9,33 @@ import { Faq } from '../sections/Faq'
 import { CtaBand } from '../sections/CtaBand'
 
 export function Landing() {
-  const [isEarlyAccessOpen, setIsEarlyAccessOpen] = useState(false)
+  const [auth, setAuth] = useState<{ open: boolean; mode: AuthMode }>({
+    open: false,
+    mode: 'signup',
+  })
 
-  const openEarlyAccess = () => setIsEarlyAccessOpen(true)
-  const closeEarlyAccess = () => setIsEarlyAccessOpen(false)
+  const openAuth = (mode: AuthMode) => setAuth({ open: true, mode })
+  const closeAuth = () => setAuth((current) => ({ ...current, open: false }))
 
   return (
     <>
-      <LandingHeader onStart={openEarlyAccess} />
+      <LandingHeader
+        onSignIn={() => openAuth('signin')}
+        onSignUp={() => openAuth('signup')}
+      />
       <main>
-        <Hero onStart={openEarlyAccess} />
+        <Hero onStart={() => openAuth('signup')} />
         <Features />
         <HowItWorks />
         <Faq />
-        <CtaBand onStart={openEarlyAccess} />
+        <CtaBand onStart={() => openAuth('signup')} />
       </main>
       <LandingFooter />
-      <EarlyAccessDialog
-        open={isEarlyAccessOpen}
-        onClose={closeEarlyAccess}
+      <AuthDialog
+        key={`${auth.mode}-${String(auth.open)}`}
+        open={auth.open}
+        mode={auth.mode}
+        onClose={closeAuth}
       />
     </>
   )

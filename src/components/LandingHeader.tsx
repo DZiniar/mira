@@ -1,5 +1,20 @@
-import { AppBar, Box, Button, Container, Stack, Toolbar } from '@mui/material'
+import { useState } from 'react'
+import {
+  AppBar,
+  Avatar,
+  Box,
+  Button,
+  Chip,
+  Container,
+  IconButton,
+  Menu,
+  MenuItem,
+  Stack,
+  Toolbar,
+  Typography,
+} from '@mui/material'
 import { Logo } from './Logo'
+import { useAuth } from '../auth/useAuth'
 
 const links = [
   { label: 'Features', href: '#features' },
@@ -8,10 +23,17 @@ const links = [
 ]
 
 type LandingHeaderProps = {
-  onStart: () => void
+  onSignIn: () => void
+  onSignUp: () => void
 }
 
-export function LandingHeader({ onStart }: LandingHeaderProps) {
+export function LandingHeader({ onSignIn, onSignUp }: LandingHeaderProps) {
+  const { session, isDemo, isPending, signOut } = useAuth()
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+
+  const closeMenu = () => setMenuAnchor(null)
+  const initial = session?.user.name.trim().charAt(0).toUpperCase() || '?'
+
   return (
     <AppBar
       position="sticky"
@@ -69,19 +91,84 @@ export function LandingHeader({ onStart }: LandingHeaderProps) {
           </Stack>
 
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-            <Button
-              color="inherit"
-              onClick={onStart}
-              sx={{
-                display: { xs: 'none', sm: 'inline-flex' },
-                color: 'text.primary',
-              }}
-            >
-              Log in
-            </Button>
-            <Button variant="contained" onClick={onStart}>
-              Start free
-            </Button>
+            {isPending ? null : session ? (
+              <>
+                {isDemo && (
+                  <Chip
+                    label="Demo"
+                    size="small"
+                    color="secondary"
+                    sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+                  />
+                )}
+                <IconButton
+                  onClick={(event) => setMenuAnchor(event.currentTarget)}
+                  aria-label="Account menu"
+                  aria-haspopup="menu"
+                  aria-expanded={Boolean(menuAnchor)}
+                  sx={{ p: 0.5 }}
+                >
+                  <Avatar
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      bgcolor: 'primary.main',
+                      color: 'primary.contrastText',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {initial}
+                  </Avatar>
+                </IconButton>
+                <Menu
+                  anchorEl={menuAnchor}
+                  open={Boolean(menuAnchor)}
+                  onClose={closeMenu}
+                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                  slotProps={{
+                    paper: {
+                      sx: { mt: 1, minWidth: 220, borderRadius: 3, p: 1 },
+                    },
+                  }}
+                >
+                  <MenuItem disabled sx={{ opacity: '1 !important' }}>
+                    <Stack sx={{ py: 1 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {session.user.name}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                        {isDemo ? 'Demo session' : session.user.email}
+                      </Typography>
+                    </Stack>
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      closeMenu()
+                      void signOut()
+                    }}
+                  >
+                    Sign out
+                  </MenuItem>
+                </Menu>
+              </>
+            ) : (
+              <>
+                <Button
+                  color="inherit"
+                  onClick={onSignIn}
+                  sx={{
+                    display: { xs: 'none', sm: 'inline-flex' },
+                    color: 'text.primary',
+                  }}
+                >
+                  Log in
+                </Button>
+                <Button variant="contained" onClick={onSignUp}>
+                  Start free
+                </Button>
+              </>
+            )}
           </Stack>
         </Toolbar>
       </Container>
