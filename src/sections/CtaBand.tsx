@@ -1,5 +1,6 @@
 import { Box, Button, Container, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
+import { radii } from '../theme'
 
 type CtaBandProps = {
   onStart: () => void
@@ -17,7 +18,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
           sx={{
             position: 'relative',
             overflow: 'hidden',
-            borderRadius: { xs: '24px', md: '32px' },
+            borderRadius: { xs: `${radii.surface}px`, md: `${radii.panel}px` },
             backgroundColor: 'primary.main',
             backgroundImage:
               'radial-gradient(70% 120% at 85% 10%, rgba(201, 104, 63, 0.35), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgba(255, 255, 255, 0.08), transparent 60%)',

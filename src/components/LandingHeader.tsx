@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 import { Logo } from './Logo'
 import { useAuth } from '../auth/useAuth'
+import { radii } from '../theme'
 
 const links = [
   { label: 'Features', href: '#features' },
@@ -128,7 +129,7 @@ export function LandingHeader({ onSignIn, onSignUp }: LandingHeaderProps) {
                   transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                   slotProps={{
                     paper: {
-                      sx: { mt: 1, minWidth: 220, borderRadius: 3, p: 1 },
+                      sx: { mt: 1, minWidth: 220, borderRadius: `${radii.control}px`, p: 1 },
                     },
                   }}
                 >

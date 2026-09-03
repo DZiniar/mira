@@ -1,11 +1,12 @@
 import { Box, Paper, Stack, Typography } from '@mui/material'
 import { MoreHorizRounded, SendRounded } from '@mui/icons-material'
+import { radii } from '../theme'
 
 const agentBubble = {
   alignSelf: 'flex-start',
   backgroundColor: '#F1EADD',
   color: 'text.primary',
-  borderRadius: '18px 18px 18px 6px',
+  borderRadius: `${radii.surface}px ${radii.surface}px ${radii.surface}px ${radii.subtle}px`,
   px: 2,
   py: 1.5,
   maxWidth: '88%',
@@ -15,7 +16,7 @@ const userBubble = {
   alignSelf: 'flex-end',
   backgroundColor: 'primary.main',
   color: '#FBF7EF',
-  borderRadius: '18px 18px 6px 18px',
+  borderRadius: `${radii.surface}px ${radii.surface}px ${radii.subtle}px ${radii.surface}px`,
   px: 2,
   py: 1.5,
   maxWidth: '88%',
@@ -44,7 +45,7 @@ export function ChatPreview() {
           gap: 1,
           px: 2,
           py: 1,
-          borderRadius: 999,
+          borderRadius: `${radii.subtle}px`,
           border: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'background.paper',
@@ -68,7 +69,7 @@ export function ChatPreview() {
       <Paper
         elevation={0}
         sx={{
-          borderRadius: '24px',
+          borderRadius: `${radii.surface}px`,
           border: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'background.paper',
@@ -93,7 +94,7 @@ export function ChatPreview() {
             sx={{
               width: 40,
               height: 40,
-              borderRadius: '12px',
+              borderRadius: `${radii.control}px`,
               backgroundColor: 'primary.main',
               color: '#FBF7EF',
               display: 'grid',
@@ -168,7 +169,7 @@ export function ChatPreview() {
                 sx={{
                   px: 1.5,
                   py: 0.5,
-                  borderRadius: 999,
+                  borderRadius: `${radii.subtle}px`,
                   border: '1px solid',
                   borderColor: 'divider',
                   fontSize: '0.8125rem',
@@ -211,7 +212,7 @@ export function ChatPreview() {
             pl: 2,
             pr: 1,
             py: 1,
-            borderRadius: '16px',
+            borderRadius: `${radii.control}px`,
             border: '1px solid',
             borderColor: 'divider',
             backgroundColor: '#FFFDF9',
@@ -228,7 +229,7 @@ export function ChatPreview() {
             sx={{
               width: 40,
               height: 40,
-              borderRadius: '12px',
+              borderRadius: `${radii.control}px`,
               backgroundColor: 'primary.main',
               color: '#FBF7EF',
               display: 'grid',
