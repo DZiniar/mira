@@ -30,7 +30,7 @@ export function DemoPage() {
   const [error, setError] = useState<string | null>(null)
 
   if (!isPending && session) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/dashboard" replace />
   }
 
   const handleDemo = async () => {
@@ -44,7 +44,7 @@ export function DemoPage() {
         return
       }
       await refetch()
-      navigate('/', { replace: true })
+      navigate('/dashboard', { replace: true })
     } catch {
       setError('Network error. Please try again.')
     } finally {

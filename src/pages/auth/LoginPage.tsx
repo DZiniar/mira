@@ -7,7 +7,7 @@ export function LoginPage() {
   const { session, isPending } = useAuth()
 
   if (!isPending && session) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/dashboard" replace />
   }
 
   return (

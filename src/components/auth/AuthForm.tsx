@@ -29,7 +29,6 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const { refetch } = useAuth()
   const { start, stop } = useTopProgress()
   const config = usePublicConfig()
-  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [pending, setPending] = useState(false)
@@ -40,17 +39,13 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
   const complete = async () => {
     await refetch()
-    navigate('/', { replace: true })
+    navigate('/dashboard', { replace: true })
   }
 
   const handleEmailSubmit = async (event: FormEvent) => {
     event.preventDefault()
     setError(null)
 
-    if (isSignUp && !name.trim()) {
-      setError('Please enter your name.')
-      return
-    }
     if (isSignUp && password.length < 8) {
       setError('Password must be at least 8 characters.')
       return
@@ -61,7 +56,9 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     try {
       const result = isSignUp
         ? await authClient.signUp.email({
-            name: name.trim(),
+            // better-auth requires a display name. We no longer ask for one,
+            // so the email local part becomes the default.
+            name: email.trim().split('@')[0] || 'Mira user',
             email: email.trim(),
             password,
           })
@@ -90,7 +87,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     try {
       const result = await authClient.signIn.social({
         provider,
-        callbackURL: `${window.location.origin}/`,
+        callbackURL: `${window.location.origin}/dashboard`,
       })
       if (result.error) {
         setError(messageFrom(result.error))
@@ -153,19 +150,6 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         onSubmit={(event) => void handleEmailSubmit(event)}
       >
         <Stack spacing={2}>
-          {isSignUp && (
-            <TextField
-              label="Name"
-              name="name"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-              fullWidth
-              disabled={pending}
-              autoFocus
-            />
-          )}
           <TextField
             label="Email"
             name="email"
@@ -177,7 +161,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             required
             fullWidth
             disabled={pending}
-            autoFocus={!isSignUp}
+            autoFocus
           />
           <TextField
             label="Password"

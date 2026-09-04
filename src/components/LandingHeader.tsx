@@ -150,6 +150,14 @@ export function LandingHeader() {
                   <MenuItem
                     onClick={() => {
                       closeMenu()
+                      navigate('/dashboard')
+                    }}
+                  >
+                    Open dashboard
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => {
+                      closeMenu()
                       void signOut()
                     }}
                   >
