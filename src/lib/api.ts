@@ -1,8 +1,14 @@
 export type SocialProvider = 'google' | 'github'
 
+export type DemoCredentials = {
+  email: string
+  password: string
+}
+
 export type PublicConfig = {
   socialProviders: SocialProvider[]
   demoAccess: boolean
+  demo: DemoCredentials | null
 }
 
 const apiBase = import.meta.env.VITE_API_URL ?? ''

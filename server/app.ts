@@ -28,7 +28,11 @@ app.get('/api/config', (c) =>
     socialProviders: (Object.keys(socialProviders) as Array<
       keyof typeof socialProviders
     >).filter((provider) => socialProviders[provider]),
-    demoAccess: true,
+    demoAccess: config.demoAccess,
+    // Public by design: the login page fills the demo credentials into the form.
+    demo: config.demoAccess
+      ? { email: config.demo.email, password: config.demo.password }
+      : null,
   }),
 )
 
