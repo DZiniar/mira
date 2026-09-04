@@ -16,6 +16,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { radii } from '../../theme'
 import { Logo } from '../Logo'
+import { DashboardNav } from './DashboardNav'
 
 export function DashboardHeader() {
   const navigate = useNavigate()
@@ -46,7 +47,11 @@ export function DashboardHeader() {
             justifyContent: 'space-between',
           }}
         >
-          <Stack direction="row" spacing={3} sx={{ alignItems: 'center' }}>
+          <Stack
+            direction="row"
+            spacing={{ xs: 1, sm: 2 }}
+            sx={{ alignItems: 'center' }}
+          >
             <Box
               component={RouterLink}
               to="/dashboard"
@@ -61,15 +66,16 @@ export function DashboardHeader() {
             >
               <Logo />
             </Box>
-            <Typography
-              variant="body2"
+            <Box
+              aria-hidden="true"
               sx={{
                 display: { xs: 'none', sm: 'block' },
-                color: 'text.secondary',
+                width: '1px',
+                height: 24,
+                backgroundColor: 'divider',
               }}
-            >
-              Workspace
-            </Typography>
+            />
+            <DashboardNav />
           </Stack>
 
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
@@ -129,6 +135,13 @@ export function DashboardHeader() {
                     {isDemo ? 'Demo session' : session?.user.email}
                   </Typography>
                 </Stack>
+              </MenuItem>
+              <MenuItem
+                component={RouterLink}
+                to="/dashboard/settings"
+                onClick={closeMenu}
+              >
+                Settings
               </MenuItem>
               <MenuItem
                 component={RouterLink}
