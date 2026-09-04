@@ -65,3 +65,27 @@ export const auth = betterAuth({
 })
 
 export type Session = typeof auth.$Infer.Session
+
+/**
+ * Makes sure the shared demo account exists. Its credentials are public on
+ * purpose: the login page fills them in for visitors who just want to look
+ * around, and the account works like a normal email/password login.
+ */
+export async function ensureDemoAccount() {
+  if (!config.demoAccess) return
+
+  try {
+    await auth.api.signUpEmail({
+      body: {
+        email: config.demo.email,
+        password: config.demo.password,
+        name: config.demo.name,
+      },
+    })
+    console.info(`[auth] demo account created: ${config.demo.email}`)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (/already exists/i.test(message)) return
+    console.error('[auth] could not create the demo account', error)
+  }
+}

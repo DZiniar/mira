@@ -15,7 +15,6 @@ import { authClient } from '../../lib/auth-client'
 import { useAuth } from '../../auth/useAuth'
 import { usePublicConfig } from '../../lib/usePublicConfig'
 import { useTopProgress } from '../../lib/useTopProgress'
-import { radii } from '../../theme'
 import type { SocialProvider } from '../../lib/api'
 
 export type AuthFormMode = 'signin' | 'signup'
@@ -35,7 +34,15 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [error, setError] = useState<string | null>(null)
 
   const socialProviders = config?.socialProviders ?? []
+  const demo = config?.demo ?? null
   const isSignUp = mode === 'signup'
+
+  const fillDemoCredentials = () => {
+    if (!demo) return
+    setError(null)
+    setEmail(demo.email)
+    setPassword(demo.password)
+  }
 
   const complete = async () => {
     await refetch()
@@ -104,6 +111,26 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
   return (
     <>
+      {!isSignUp && demo && (
+        <Typography
+          variant="body2"
+          component="p"
+          sx={{ color: 'text.secondary', mb: 3 }}
+        >
+          Or{' '}
+          <Link
+            component="button"
+            type="button"
+            variant="inherit"
+            underline="hover"
+            onClick={fillDemoCredentials}
+          >
+            use demo access
+          </Link>
+          .
+        </Typography>
+      )}
+
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error}
@@ -202,41 +229,6 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           {isSignUp ? 'Sign in' : 'Create one'}
         </Link>
       </Typography>
-
-      <Divider sx={{ my: 3 }} />
-
-      <Box
-        sx={{
-          p: 2,
-          backgroundColor: 'rgba(33, 29, 23, 0.04)',
-          borderRadius: `${radii.surface}px`,
-        }}
-      >
-        <Typography
-          variant="body2"
-          component="p"
-          sx={{ fontWeight: 600, mb: 1 }}
-        >
-          Just looking around?
-        </Typography>
-        <Typography
-          variant="caption"
-          component="p"
-          sx={{ color: 'text.secondary', mb: 2 }}
-        >
-          Start a demo session. No email, no password — you can turn it into a
-          real account later.
-        </Typography>
-        <Button
-          component={RouterLink}
-          to="/demo"
-          variant="outlined"
-          size="small"
-          fullWidth
-        >
-          Try demo access
-        </Button>
-      </Box>
     </>
   )
 }
