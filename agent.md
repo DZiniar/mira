@@ -23,7 +23,7 @@ React-приложение с чатом, где пользователь общ
 Используем **Allo** (Josh Puckett), SIL Open Font License, вариативный шрифт.
 
 - Установка: `npm i allo-font`
-- Подключение: `import 'allo-font/allo.css'` в `src/main.tsx`, без внешних CDN.
+- Подключение: `import 'allo-font/allo.css'` в `frontend/src/main.tsx`, без внешних CDN.
 - Вариативные оси: `wght` 100–900, `ROND` 0–100 (roundness), `opsz` 14–32 (оптическая размерность подстраивается автоматически).
 - Основной шрифт интерфейса задаётся через тему MUI (`typography.fontFamily`), чтобы весь UI и чат использовали Allo.
 - Есть истинный oblique (не синтетический) в каждом весе, табличные цифры, стрелки и набор символов интерфейса.
@@ -41,7 +41,7 @@ React-приложение с чатом, где пользователь общ
 - **Имя не спрашиваем.** В форме регистрации только email и пароль. better-auth требует `name`, поэтому при регистрации он берётся из локальной части email (`you@example.com` → `you`); социальные провайдеры отдают имя сами.
 - **Dashboard — точка входа после авторизации.** `/dashboard` защищён `RequireAuth`; после входа, регистрации, demo-сессии и OAuth пользователь попадает туда. Общий макет `DashboardLayout`: навбар (логотип, ссылки Chat/Settings, demo-бейдж, меню аккаунта) и контент через `Outlet`. На мобильных подписи ссылок сворачиваются в иконки с accessible name.
 - **Настройки — отдельная страница.** `/dashboard/settings` под тем же макетом: редактирование display name через `authClient.updateUser`, read-only email и карточка сессии с выходом. Тексты — на английском.
-- **Hono — каркас бэкенда.** `server/` монтирует `auth.handler` на `/api/auth/*`, отдаёт `/api/me`, `/api/config` и защищённые заглушки `/api/chat/*`. Сессия кладётся в контекст middleware, guard возвращает 401.
+- **Hono — каркас бэкенда.** `backend/` монтирует `auth.handler` на `/api/auth/*`, отдаёт `/api/me`, `/api/config` и защищённые заглушки `/api/chat/*`. Сессия кладётся в контекст middleware, guard возвращает 401.
 - **Vite проксирует `/api` на `:3000`**, поэтому в разработке cookie работают same-origin и CORS не мешает.
 - **Авторизация — отдельные страницы.** `/login`, `/signup`, `/demo` с общим макетом; роутинг на `react-router-dom`. Диалог больше не используется.
 - **Полоса загрузки сверху.** `TopProgressProvider` считает активные операции (смена маршрута, проверка сессии, вход/выход) и показывает тонкий indeterminate `LinearProgress` над хедером.
@@ -52,7 +52,7 @@ React-приложение с чатом, где пользователь общ
 ## Структура
 
 ```
-server/
+backend/
   auth.ts       better-auth: email/password, OAuth, anonymous demo-доступ
   app.ts        Hono: CORS, /api/auth/*, /api/config, /api/me, chat routes
   config.ts     env и доступность соцпровайдеров
@@ -60,19 +60,25 @@ server/
   migrate.ts    применение схемы better-auth
   middleware/   сессия и guard
   routes/       чат-заглушки
-src/
-  auth/         AuthProvider, useAuth, контекст сессии
-  components/   header, footer, chat mock, top progress, auth form
-  components/auth/ общая форма входа/регистрации
-  components/dashboard/ навбар, nav и общий макет рабочей области
-  lib/          better-auth client, публичный конфиг, progress-хуки
-  sections/     Hero, Features, HowItWorks, Faq, CtaBand
-  pages/        Landing, Dashboard, Settings
-  pages/auth/   LoginPage, SignUpPage, DemoPage, AuthPageLayout
-  auth/RequireAuth.tsx  guard для приватных маршрутов
-  theme.ts      тема MUI: палитра, типографика, дефолты компонентов
-  index.css     глобальные стили, focus, prefers-reduced-motion
+frontend/
+  index.html    Vite entry
+  public/       статические файлы (favicon)
+  vite.config.ts Vite и прокси /api на бэкенд
+  src/
+    auth/         AuthProvider, useAuth, контекст сессии
+    components/   header, footer, chat mock, top progress, auth form
+    components/auth/ общая форма входа/регистрации
+    components/dashboard/ навбар, nav и общий макет рабочей области
+    lib/          better-auth client, публичный конфиг, progress-хуки
+    sections/     Hero, Features, HowItWorks, Faq, CtaBand
+    pages/        Landing, Dashboard, Settings
+    pages/auth/   LoginPage, SignUpPage, DemoPage, AuthPageLayout
+    auth/RequireAuth.tsx  guard для приватных маршрутов
+    theme.ts      тема MUI: палитра, типографика, дефолты компонентов
+    index.css     глобальные стили, focus, prefers-reduced-motion
 ```
+
+Общий `package.json`, `.env` и `node_modules` остаются в корне проекта (`demo1/`): `backend/` и `frontend/` — это отдельные папки исходников, а не отдельные npm-пакеты.
 
 ## Стандарты отступов и размеров
 
@@ -114,7 +120,7 @@ src/
 
 ## Стандарты радиусов
 
-Интерфейс должен выглядеть собранно, а не «пузырчато»: скругления небольшие и функциональные. Единая шкала — `radii` из `src/theme.ts`.
+Интерфейс должен выглядеть собранно, а не «пузырчато»: скругления небольшие и функциональные. Единая шкала — `radii` из `frontend/src/theme.ts`.
 
 | Токен | Значение | Где применять |
 | --- | --- | --- |
@@ -133,7 +139,7 @@ src/
 ## Sticky-паттерны
 
 - **Хедер** — `AppBar position="sticky"` и остаётся сверху на всех страницах.
-- **Заголовки секций** — `SectionHeading sticky`: на `md+` заголовок закрепляется под хедером, пока контент секции прокручивается. Отступ сверху — `stickyTop` (96 px = хедер 72 px + 24 px) из `src/components/SectionHeading.tsx`.
+- **Заголовки секций** — `SectionHeading sticky`: на `md+` заголовок закрепляется под хедером, пока контент секции прокручивается. Отступ сверху — `stickyTop` (96 px = хедер 72 px + 24 px) из `frontend/src/components/SectionHeading.tsx`.
 - Sticky-заголовок имеет смысл только там, где контента заведомо больше заголовка: `Features`, `HowItWorks`, `Faq`. В коротких секциях (Hero, CTA) его не включаем.
 - Раскладка sticky-секции: две колонки `4fr / 8fr` (FAQ — `4fr / 7fr`), `alignItems: 'start'`, `columnGap: 64 px` на `md+`. Контент идёт отдельной колонкой и не подлезает под заголовок.
 - На мобильных sticky отключается (`position: { md: 'sticky' }`), заголовок стоит над контентом с обычным отступом.
