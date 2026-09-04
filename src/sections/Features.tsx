@@ -39,67 +39,81 @@ export function Features() {
       sx={{ py: { xs: 5, md: 8 }, scrollMarginTop: 88 }}
     >
       <Container maxWidth="lg">
-        <SectionHeading
-          eyebrow="Why Mira"
-          title="Built for conversations that go somewhere."
-          description="No prompt engineering. No blank page. Just a thread that keeps getting clearer."
-        />
-
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
-            gap: 3,
+            gridTemplateColumns: {
+              xs: '1fr',
+              md: 'minmax(0, 4fr) minmax(0, 8fr)',
+            },
+            columnGap: { md: 8 },
+            rowGap: { xs: 4, md: 0 },
+            alignItems: 'start',
           }}
         >
-          {features.map(({ icon: Icon, title, body }) => (
-            <Box
-              key={title}
-              sx={{
-                p: { xs: 3, md: 4 },
-                borderRadius: `${radii.surface}px`,
-                border: '1px solid',
-                borderColor: 'divider',
-                backgroundColor: 'background.paper',
-                transition:
-                  'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
-                '&:hover': {
-                  borderColor: 'rgba(33, 29, 23, 0.2)',
-                  boxShadow: '0 16px 40px -28px rgba(33, 29, 23, 0.4)',
-                  transform: 'translateY(-2px)',
-                },
-              }}
-            >
+          <SectionHeading
+            sticky
+            eyebrow="Why Mira"
+            title="Built for conversations that go somewhere."
+            description="No prompt engineering. No blank page. Just a thread that keeps getting clearer."
+          />
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+              gap: 3,
+            }}
+          >
+            {features.map(({ icon: Icon, title, body }) => (
               <Box
+                key={title}
                 sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: `${radii.control}px`,
-                  backgroundColor: 'rgba(30, 91, 69, 0.09)',
-                  color: 'primary.main',
-                  display: 'grid',
-                  placeItems: 'center',
-                  mb: 2,
+                  p: { xs: 3, md: 4 },
+                  borderRadius: `${radii.surface}px`,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  backgroundColor: 'background.paper',
+                  transition:
+                    'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
+                  '&:hover': {
+                    borderColor: 'rgba(33, 29, 23, 0.2)',
+                    boxShadow: '0 16px 40px -28px rgba(33, 29, 23, 0.4)',
+                    transform: 'translateY(-2px)',
+                  },
                 }}
               >
-                <Icon aria-hidden="true" />
+                <Box
+                  sx={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: `${radii.control}px`,
+                    backgroundColor: 'rgba(30, 91, 69, 0.09)',
+                    color: 'primary.main',
+                    display: 'grid',
+                    placeItems: 'center',
+                    mb: 2,
+                  }}
+                >
+                  <Icon aria-hidden="true" />
+                </Box>
+                <Box component="h3" sx={{ typography: 'h3', m: 0, mb: 1 }}>
+                  {title}
+                </Box>
+                <Box
+                  component="p"
+                  sx={{
+                    m: 0,
+                    typography: 'body2',
+                    color: 'text.secondary',
+                    textWrap: 'pretty',
+                  }}
+                >
+                  {body}
+                </Box>
               </Box>
-              <Box component="h3" sx={{ typography: 'h3', m: 0, mb: 1 }}>
-                {title}
-              </Box>
-              <Box
-                component="p"
-                sx={{
-                  m: 0,
-                  typography: 'body2',
-                  color: 'text.secondary',
-                  textWrap: 'pretty',
-                }}
-              >
-                {body}
-              </Box>
-            </Box>
-          ))}
+            ))}
+          </Box>
         </Box>
       </Container>
     </Box>
