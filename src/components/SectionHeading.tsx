@@ -14,7 +14,7 @@ export function SectionHeading({
   maxWidth = 720,
 }: SectionHeadingProps) {
   return (
-    <Box sx={{ maxWidth, mb: { xs: 5, md: 6 } }}>
+    <Box sx={{ maxWidth, mb: { xs: 4, md: 5 } }}>
       <Typography
         variant="overline"
         component="p"

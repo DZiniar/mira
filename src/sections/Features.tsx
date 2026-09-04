@@ -36,7 +36,7 @@ export function Features() {
     <Box
       component="section"
       id="features"
-      sx={{ py: { xs: 8, md: 12 }, scrollMarginTop: 88 }}
+      sx={{ py: { xs: 5, md: 8 }, scrollMarginTop: 88 }}
     >
       <Container maxWidth="lg">
         <SectionHeading
@@ -79,7 +79,7 @@ export function Features() {
                   color: 'primary.main',
                   display: 'grid',
                   placeItems: 'center',
-                  mb: 3,
+                  mb: 2,
                 }}
               >
                 <Icon aria-hidden="true" />

@@ -57,7 +57,14 @@ export function LandingHeader() {
             component="a"
             href="#top"
             aria-label="Mira — back to top"
-            sx={{ textDecoration: 'none', color: 'inherit', flexShrink: 0 }}
+            sx={{
+              textDecoration: 'none',
+              color: 'inherit',
+              flexShrink: 0,
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: 48,
+            }}
           >
             <Logo />
           </Box>

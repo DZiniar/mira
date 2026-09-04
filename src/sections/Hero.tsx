@@ -19,14 +19,14 @@ export function Hero({ onStart }: HeroProps) {
           'radial-gradient(60% 55% at 88% 0%, rgba(201, 104, 63, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(30, 91, 69, 0.09), transparent 70%)',
       }}
     >
-      <Container maxWidth="lg" sx={{ pt: { xs: 8, md: 12 }, pb: { xs: 8, md: 12 } }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 5, md: 8 }, pb: { xs: 5, md: 8 } }}>
         <Box
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.05fr) minmax(0, 0.95fr)' },
             alignItems: 'center',
             columnGap: { md: 8 },
-            rowGap: { xs: 8, md: 0 },
+            rowGap: { xs: 6, md: 0 },
           }}
         >
           <Box>
@@ -79,7 +79,7 @@ export function Hero({ onStart }: HeroProps) {
             <Stack
               direction={{ xs: 'column', sm: 'row' }}
               spacing={1.5}
-              sx={{ mt: 4 }}
+              sx={{ mt: 3 }}
             >
               <Button
                 variant="contained"
@@ -112,7 +112,7 @@ export function Hero({ onStart }: HeroProps) {
             <Stack
               direction={{ xs: 'column', sm: 'row' }}
               spacing={{ xs: 1, sm: 2 }}
-              sx={{ mt: 4, color: 'text.secondary' }}
+              sx={{ mt: 3, color: 'text.secondary' }}
             >
               {['Free during beta', 'No credit card'].map((item) => (
                 <Stack

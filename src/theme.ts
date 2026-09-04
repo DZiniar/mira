@@ -48,16 +48,16 @@ export const theme = createTheme({
   typography: {
     fontFamily: '"Allo", system-ui, -apple-system, "Segoe UI", sans-serif',
     h1: {
-      fontSize: 'clamp(2.9rem, 6vw, 5rem)',
-      fontWeight: 500,
-      lineHeight: 1.02,
-      letterSpacing: '-0.04em',
-    },
-    h2: {
-      fontSize: 'clamp(2.1rem, 4.2vw, 3.5rem)',
+      fontSize: 'clamp(2.5rem, 5vw, 4rem)',
       fontWeight: 500,
       lineHeight: 1.06,
-      letterSpacing: '-0.035em',
+      letterSpacing: '-0.03em',
+    },
+    h2: {
+      fontSize: 'clamp(2rem, 4.2vw, 2.75rem)',
+      fontWeight: 500,
+      lineHeight: 1.12,
+      letterSpacing: '-0.025em',
     },
     h3: {
       fontSize: '1.375rem',
@@ -77,6 +77,7 @@ export const theme = createTheme({
     overline: {
       fontSize: '0.75rem',
       fontWeight: 600,
+      lineHeight: 1.5,
       letterSpacing: '0.14em',
       textTransform: 'uppercase',
     },
@@ -166,15 +167,15 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           padding: 0,
-          minHeight: 72,
-          '&.Mui-expanded': { minHeight: 72 },
+          minHeight: 64,
+          '&.Mui-expanded': { minHeight: 64 },
           '&:hover .MuiAccordionSummary-expandIconWrapper': {
             color: ink,
           },
         },
         content: {
-          margin: '16px 0',
-          '&.Mui-expanded': { margin: '16px 0' },
+          margin: '12px 0',
+          '&.Mui-expanded': { margin: '12px 0' },
         },
         expandIconWrapper: {
           color: inkMuted,
@@ -187,7 +188,7 @@ export const theme = createTheme({
         root: {
           padding: 0,
           paddingInlineEnd: 48,
-          paddingBottom: 24,
+          paddingBottom: 16,
           color: inkMuted,
         },
       },
