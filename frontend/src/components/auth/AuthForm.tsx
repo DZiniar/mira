@@ -122,7 +122,8 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             component="button"
             type="button"
             variant="inherit"
-            underline="hover"
+            underline="always"
+            sx={{ fontWeight: 600 }}
             onClick={fillDemoCredentials}
           >
             use demo access

@@ -43,8 +43,8 @@ export function DashboardSidebar({
           alignSelf: 'flex-start',
           position: 'sticky',
           top: 0,
-          height: '100vh',
-          borderRight: '1px solid',
+          height: '100dvh',
+          borderInlineEnd: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'rgba(247, 242, 232, 0.82)',
           backdropFilter: 'blur(14px)',
@@ -77,8 +77,25 @@ export function DashboardSidebar({
 
 function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <Stack sx={{ height: '100%', px: 2, py: 2 }}>
-      <Box sx={{ px: 1, minHeight: 48, display: 'flex', alignItems: 'center' }}>
+    <Stack
+      sx={{
+        height: '100%',
+        minHeight: 0,
+        px: 2,
+        py: 2,
+        overflowY: 'auto',
+        overscrollBehavior: 'contain',
+      }}
+    >
+      <Box
+        sx={{
+          px: 1,
+          minHeight: 48,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
         <Box
           component={RouterLink}
           to="/dashboard"
@@ -96,21 +113,35 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
         </Box>
       </Box>
 
-      <Box sx={{ mt: 3 }}>
+      {/*
+        Only the navigation column scrolls. The account block stays pinned
+        above the bottom edge, so sign-out never scrolls out of reach on a
+        short viewport.
+      */}
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          mt: 3,
+          mb: 2,
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+        }}
+      >
         <Typography
           variant="overline"
           component="p"
-          sx={{ px: 1.5, mb: 1, color: 'text.secondary' }}
+          sx={{ px: 1, mb: 1, color: 'text.secondary' }}
         >
           Workspace
         </Typography>
         <DashboardNav onNavigate={onNavigate} />
       </Box>
 
-      <Box sx={{ flex: 1 }} />
-
-      <Divider sx={{ mb: 1.5 }} />
-      <AccountBlock onNavigate={onNavigate} />
+      <Divider sx={{ mb: 1.5, flexShrink: 0 }} />
+      <Box sx={{ flexShrink: 0 }}>
+        <AccountBlock onNavigate={onNavigate} />
+      </Box>
     </Stack>
   )
 }
@@ -172,7 +203,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
           label="Demo"
           size="small"
           color="secondary"
-          sx={{ alignSelf: 'flex-start', ml: 1, mt: 1 }}
+          sx={{ alignSelf: 'flex-start', marginInlineStart: 1, mt: 1 }}
         />
       )}
 

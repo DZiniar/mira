@@ -64,21 +64,21 @@ export function AuthPageLayout({
           flex: 1,
           minHeight: 0,
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          px: 3,
+          px: { xs: 3, sm: 4 },
           py: { xs: 2, md: 3 },
           // The card fits the viewport on normal screens; on very short ones
-          // the area stays scrollable without showing a scrollbar.
+          // the area scrolls. The card is centred with auto margins rather
+          // than flex centring, so its top edge stays reachable when it
+          // overflows.
           overflowY: 'auto',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
+          scrollbarWidth: 'thin',
         }}
       >
         <Box
           sx={{
             width: '100%',
             maxWidth: 440,
+            m: 'auto',
             p: { xs: 3, md: 4 },
             backgroundColor: 'background.paper',
             border: '1px solid',
