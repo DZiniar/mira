@@ -14,13 +14,14 @@ export function LandingFooter() {
       sx={{
         borderTop: '1px solid',
         borderColor: 'divider',
-        py: { xs: 6, md: 8 },
+        py: { xs: 5, md: 6 },
       }}
     >
       <Container maxWidth="lg">
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          spacing={{ xs: 4, sm: 3 }}          sx={{
+          spacing={{ xs: 3, sm: 3 }}
+          sx={{
             justifyContent: 'space-between',
             alignItems: { xs: 'flex-start', sm: 'center' },
           }}
@@ -50,6 +51,9 @@ export function LandingFooter() {
                   color: 'text.secondary',
                   textDecoration: 'none',
                   fontSize: '0.9375rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  minHeight: 44,
                   transition: 'color 160ms ease',
                   '&:hover': { color: 'text.primary' },
                 }}
@@ -65,7 +69,7 @@ export function LandingFooter() {
           spacing={1}
           sx={{
             justifyContent: 'space-between',
-            mt: 4,
+            mt: 3,
             pt: 3,
             borderTop: '1px solid',
             borderColor: 'divider',

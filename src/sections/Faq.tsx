@@ -43,7 +43,7 @@ export function Faq() {
       component="section"
       id="faq"
       sx={{
-        py: { xs: 8, md: 12 },
+        py: { xs: 5, md: 8 },
         scrollMarginTop: 88,
         borderTop: '1px solid',
         borderColor: 'divider',
@@ -55,7 +55,6 @@ export function Faq() {
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 4fr) minmax(0, 7fr)' },
             columnGap: { md: 8 },
-            rowGap: 4,
             alignItems: 'start',
           }}
         >

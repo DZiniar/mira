@@ -11,7 +11,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
     <Box
       component="section"
       id="start"
-      sx={{ pt: 0, pb: { xs: 8, md: 12 }, scrollMarginTop: 88 }}
+      sx={{ pt: 0, pb: { xs: 5, md: 8 }, scrollMarginTop: 88 }}
     >
       <Container maxWidth="lg">
         <Box
@@ -24,7 +24,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
               'radial-gradient(70% 120% at 85% 10%, rgba(201, 104, 63, 0.35), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgba(255, 255, 255, 0.08), transparent 60%)',
             color: '#FBF7EF',
             px: { xs: 3, sm: 6, md: 8 },
-            py: { xs: 6, md: 8 },
+            py: { xs: 5, md: 6 },
             textAlign: 'center',
             display: 'flex',
             flexDirection: 'column',
@@ -34,7 +34,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
           <Typography
             variant="overline"
             component="p"
-            sx={{ color: 'rgba(251, 247, 239, 0.68)', mb: 2 }}
+            sx={{ color: 'rgba(251, 247, 239, 0.8)', mb: 2 }}
           >
             Early access
           </Typography>
@@ -65,7 +65,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
             onClick={onStart}
             endIcon={<ArrowForwardRounded />}
             sx={{
-              mt: 4,
+              mt: 3,
               minHeight: 52,
               px: 3,
               backgroundColor: '#FBF7EF',

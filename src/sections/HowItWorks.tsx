@@ -25,7 +25,7 @@ export function HowItWorks() {
       component="section"
       id="how-it-works"
       sx={{
-        py: { xs: 8, md: 12 },
+        py: { xs: 5, md: 8 },
         scrollMarginTop: 88,
         borderTop: '1px solid',
         borderColor: 'divider',
@@ -42,7 +42,7 @@ export function HowItWorks() {
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
-            gap: 4,
+            gap: 3,
           }}
         >
           {steps.map(({ number, title, body }) => (
