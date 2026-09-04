@@ -19,14 +19,16 @@ export function AuthPageLayout({
   return (
     <Box
       sx={{
-        minHeight: '100vh',
+        height: '100vh',
+        '@supports (height: 100dvh)': { height: '100dvh' },
+        overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         backgroundImage:
           'radial-gradient(60% 55% at 88% 0%, rgba(201, 104, 63, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(30, 91, 69, 0.09), transparent 70%)',
       }}
     >
-      <Container maxWidth="lg" sx={{ py: 3 }}>
+      <Container maxWidth="lg" sx={{ flexShrink: 0, py: 2 }}>
         <Stack
           direction="row"
           spacing={2}
@@ -56,18 +58,24 @@ export function AuthPageLayout({
       <Box
         sx={{
           flex: 1,
+          minHeight: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           px: 3,
-          pb: { xs: 8, md: 12 },
+          py: 2,
+          // The card fits the viewport on normal screens; on very short ones
+          // the area stays scrollable without showing a scrollbar.
+          overflowY: 'auto',
+          scrollbarWidth: 'none',
+          '&::-webkit-scrollbar': { display: 'none' },
         }}
       >
         <Box
           sx={{
             width: '100%',
             maxWidth: 440,
-            p: { xs: 3, sm: 4 },
+            p: 3,
             backgroundColor: 'background.paper',
             border: '1px solid',
             borderColor: 'divider',
@@ -90,7 +98,7 @@ export function AuthPageLayout({
         </Box>
       </Box>
 
-      <Box component="footer" sx={{ pb: 3, textAlign: 'center' }}>
+      <Box component="footer" sx={{ flexShrink: 0, pb: 2, textAlign: 'center' }}>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           © 2026 Mira · demo project
         </Typography>
