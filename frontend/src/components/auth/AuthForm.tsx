@@ -209,7 +209,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           variant="contained"
           fullWidth
           disabled={pending}
-          sx={{ mt: 3 }}
+          sx={{ mt: 2 }}
         >
           {pending ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
         </Button>
@@ -218,7 +218,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       <Typography
         variant="body2"
         component="p"
-        sx={{ mt: 2, color: 'text.secondary', textAlign: 'center' }}
+        sx={{ mt: 3, color: 'text.secondary', textAlign: 'center' }}
       >
         {isSignUp ? 'Already have an account?' : 'New to Mira?'}{' '}
         <Link

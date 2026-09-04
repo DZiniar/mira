@@ -28,11 +28,15 @@ export function AuthPageLayout({
           'radial-gradient(60% 55% at 88% 0%, rgba(201, 104, 63, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(30, 91, 69, 0.09), transparent 70%)',
       }}
     >
-      <Container maxWidth="lg" sx={{ flexShrink: 0, py: 2 }}>
+      <Container maxWidth="lg" sx={{ flexShrink: 0 }}>
         <Stack
           direction="row"
           spacing={2}
-          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            height: { xs: 64, md: 72 },
+          }}
         >
           <Box
             component={RouterLink}
@@ -63,7 +67,7 @@ export function AuthPageLayout({
           alignItems: 'center',
           justifyContent: 'center',
           px: 3,
-          py: 2,
+          py: { xs: 2, md: 3 },
           // The card fits the viewport on normal screens; on very short ones
           // the area stays scrollable without showing a scrollbar.
           overflowY: 'auto',
@@ -75,16 +79,16 @@ export function AuthPageLayout({
           sx={{
             width: '100%',
             maxWidth: 440,
-            p: 3,
+            p: { xs: 3, md: 4 },
             backgroundColor: 'background.paper',
             border: '1px solid',
             borderColor: 'divider',
-            borderRadius: `${radii.panel}px`,
+            borderRadius: `${radii.surface}px`,
             boxShadow:
               '0 1px 2px rgba(33, 29, 23, 0.04), 0 32px 80px -40px rgba(33, 29, 23, 0.28)',
           }}
         >
-          <Typography variant="h3" component="h1" sx={{ mb: 1.5 }}>
+          <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
             {title}
           </Typography>
           <Typography
@@ -98,7 +102,10 @@ export function AuthPageLayout({
         </Box>
       </Box>
 
-      <Box component="footer" sx={{ flexShrink: 0, pb: 2, textAlign: 'center' }}>
+      <Box
+        component="footer"
+        sx={{ flexShrink: 0, pb: { xs: 2, md: 3 }, textAlign: 'center' }}
+      >
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           © 2026 Mira · demo project
         </Typography>
