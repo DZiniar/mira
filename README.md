@@ -8,7 +8,7 @@ Landing page and auth shell for **Mira**, an AI agent for conversations that lea
 - **MUI** — components, theme, layout
 - **Allo** (`allo-font`) — interface typeface
 - **better-auth** — email/password, Google/GitHub OAuth, demo (anonymous) sessions
-- **Hono + Node** — API skeleton (`server/`), SQLite via `better-sqlite3`
+- **Hono + Node** — API skeleton (`backend/`), SQLite via `better-sqlite3`
 - **assistant-ui** — chat UI (next step)
 
 > Allo ships Latin-only glyphs, so this build uses English copy. For a Russian version, a Cyrillic fallback font is required — see `agent.md`.
@@ -43,7 +43,7 @@ A thin indeterminate progress bar at the top of the viewport reacts to route cha
 ## Structure
 
 ```
-server/
+backend/
   auth.ts             Better Auth config (email/password, OAuth, anonymous)
   app.ts              Hono app: CORS, auth mount, /api/me, chat routes
   config.ts           env parsing and provider availability
@@ -51,17 +51,23 @@ server/
   migrate.ts          applies the Better Auth schema
   middleware/         session lookup + auth guard
   routes/chat.ts      chat API skeleton (threads, messages)
-src/
-  auth/               AuthProvider + useAuth (session state, sign out)
-  components/         header, footer, chat mock, top progress, auth form
-  components/auth/    shared sign-in/sign-up form
-  lib/                better-auth client, public config, progress hooks
-  sections/           landing sections (hero, features, how it works, FAQ, CTA)
-  pages/              Landing page composition
-  pages/auth/         /login, /signup, /demo + shared auth layout
-  theme.ts            MUI theme: palette, typography (Allo), component defaults
-  index.css           global resets, focus, motion preferences
+frontend/
+  index.html          Vite entry document
+  public/             static assets (favicon)
+  vite.config.ts      Vite config; proxies /api to the backend
+  src/
+    auth/               AuthProvider + useAuth (session state, sign out)
+    components/         header, footer, chat mock, top progress, auth form
+    components/auth/    shared sign-in/sign-up form
+    lib/                better-auth client, public config, progress hooks
+    sections/           landing sections (hero, features, how it works, FAQ, CTA)
+    pages/              Landing page composition
+    pages/auth/         /login, /signup, /demo + shared auth layout
+    theme.ts            MUI theme: palette, typography (Allo), component defaults
+    index.css           global resets, focus, motion preferences
 ```
+
+The shared `package.json`, `.env` and `node_modules` stay at the project root (`demo1/`); backend and frontend are separate source folders, not separate packages.
 
 ## Routes
 

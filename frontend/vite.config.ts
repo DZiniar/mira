@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // .env lives next to package.json, one level above the frontend root.
+    envDir: '..',
     server: {
       // Keep the browser on one origin in development: cookies work without CORS.
       proxy: {
