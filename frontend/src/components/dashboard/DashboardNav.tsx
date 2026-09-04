@@ -1,6 +1,7 @@
-import { Box, Button } from '@mui/material'
+import { List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material'
 import { ForumOutlined, SettingsOutlined } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
+import { radii } from '../../theme'
 
 const items = [
   { label: 'Chat', to: '/dashboard', icon: <ForumOutlined fontSize="small" />, end: true },
@@ -12,18 +13,24 @@ const items = [
   },
 ]
 
+type DashboardNavProps = {
+  /** Called after a destination is picked, e.g. to close the mobile drawer. */
+  onNavigate?: () => void
+}
+
 /**
- * Workspace navigation. Labels collapse to icons on small screens, so every
- * item keeps an explicit accessible name and a 44 px touch target.
+ * Vertical workspace navigation shown in the sidebar. Every row keeps a
+ * 44 px touch target and exposes its current page through `aria-current`.
  */
-export function DashboardNav() {
+export function DashboardNav({ onNavigate }: DashboardNavProps) {
   const { pathname } = useLocation()
 
   return (
-    <Box
+    <List
       component="nav"
       aria-label="Workspace"
-      sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+      disablePadding
+      sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}
     >
       {items.map((item) => {
         const active = item.end
@@ -31,39 +38,45 @@ export function DashboardNav() {
           : pathname.startsWith(item.to)
 
         return (
-          <Button
+          <ListItemButton
             key={item.to}
             component={RouterLink}
             to={item.to}
-            color="inherit"
-            aria-label={item.label}
+            selected={active}
             aria-current={active ? 'page' : undefined}
-            startIcon={item.icon}
+            onClick={onNavigate}
             sx={{
               minHeight: 44,
-              px: { xs: 1, sm: 2 },
-              py: 1,
-              fontWeight: active ? 600 : 500,
+              px: 1.5,
+              borderRadius: `${radii.control}px`,
               color: active ? 'text.primary' : 'text.secondary',
-              backgroundColor: active ? 'rgba(30, 91, 69, 0.08)' : 'transparent',
               '&:hover': {
                 color: 'text.primary',
-                backgroundColor: active
-                  ? 'rgba(30, 91, 69, 0.12)'
-                  : 'rgba(33, 29, 23, 0.05)',
+                backgroundColor: 'rgba(33, 29, 23, 0.05)',
               },
-              '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } },
+              '&.Mui-selected': {
+                color: 'text.primary',
+                backgroundColor: 'rgba(30, 91, 69, 0.08)',
+              },
+              '&.Mui-selected:hover': {
+                backgroundColor: 'rgba(30, 91, 69, 0.12)',
+              },
             }}
           >
-            <Box
-              component="span"
-              sx={{ display: { xs: 'none', sm: 'inline' } }}
-            >
-              {item.label}
-            </Box>
-          </Button>
+            <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}>
+              {item.icon}
+            </ListItemIcon>
+            <ListItemText
+              primary={item.label}
+              slotProps={{
+                primary: {
+                  sx: { fontSize: '0.9375rem', fontWeight: active ? 600 : 500 },
+                },
+              }}
+            />
+          </ListItemButton>
         )
       })}
-    </Box>
+    </List>
   )
 }

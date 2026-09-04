@@ -57,8 +57,9 @@ frontend/
   vite.config.ts      Vite config; proxies /api to the backend
   src/
     auth/               AuthProvider + useAuth (session state, sign out)
-    components/         header, footer, chat mock, top progress, auth form
+    components/         landing header, footer, chat mock, top progress, auth form
     components/auth/    shared sign-in/sign-up form
+    components/dashboard/ sidebar, navigation, mobile bar, workspace layout
     lib/                better-auth client, public config, progress hooks
     sections/           landing sections (hero, features, how it works, FAQ, CTA)
     pages/              Landing page composition
@@ -75,8 +76,10 @@ The shared `package.json`, `.env` and `node_modules` stay at the project root (`
 - `/login` — sign in (email/password, social, demo link)
 - `/signup` — create an account
 - `/demo` — start a demo session
+- `/dashboard` — authenticated workspace (chat panel); sidebar navigation on desktop, drawer on mobile
+- `/dashboard/settings` — profile and session settings
 - `*` — redirect to `/`
 
 ## Status
 
-Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat skeleton. The agent runtime and real chat UI are next.
+Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat skeleton. The workspace at `/dashboard` uses a sidebar layout with Chat and Settings, an account menu and a demo badge; the chat panel is still a placeholder. The agent runtime and real chat UI are next.
