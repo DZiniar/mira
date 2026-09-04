@@ -47,7 +47,7 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
             onClick={onNavigate}
             sx={{
               minHeight: 44,
-              px: 1.5,
+              px: 1,
               borderRadius: `${radii.control}px`,
               color: active ? 'text.primary' : 'text.secondary',
               '&:hover': {
