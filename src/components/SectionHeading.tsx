@@ -5,16 +5,33 @@ type SectionHeadingProps = {
   title: string
   description?: string
   maxWidth?: number
+  /** Pin the heading under the header while the section content scrolls (md+). */
+  sticky?: boolean
 }
+
+/** Header height (72) + 24 px breathing room. */
+export const stickyTop = 96
 
 export function SectionHeading({
   eyebrow,
   title,
   description,
   maxWidth = 720,
+  sticky = false,
 }: SectionHeadingProps) {
   return (
-    <Box sx={{ maxWidth, mb: { xs: 4, md: 5 } }}>
+    <Box
+      sx={{
+        maxWidth,
+        mb: sticky ? 0 : { xs: 4, md: 5 },
+        ...(sticky && {
+          position: { md: 'sticky' },
+          top: { md: `${stickyTop}px` },
+          alignSelf: 'start',
+          zIndex: 1,
+        }),
+      }}
+    >
       <Typography
         variant="overline"
         component="p"

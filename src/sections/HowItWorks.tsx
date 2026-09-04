@@ -32,58 +32,76 @@ export function HowItWorks() {
       }}
     >
       <Container maxWidth="lg">
-        <SectionHeading
-          eyebrow="How it works"
-          title="Three steps, then it is just talking."
-          description="Mira is designed to get out of the way. The conversation is the interface."
-        />
-
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
-            gap: 3,
+            gridTemplateColumns: {
+              xs: '1fr',
+              md: 'minmax(0, 4fr) minmax(0, 8fr)',
+            },
+            columnGap: { md: 8 },
+            rowGap: { xs: 4, md: 0 },
+            alignItems: 'start',
           }}
         >
-          {steps.map(({ number, title, body }) => (
-            <Box
-              key={number}
-              sx={{
-                pt: 3,
-                borderTop: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
+          <SectionHeading
+            sticky
+            eyebrow="How it works"
+            title="Three steps, then it is just talking."
+            description="Mira is designed to get out of the way. The conversation is the interface."
+          />
+
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 4,
+            }}
+          >
+            {steps.map(({ number, title, body }) => (
               <Box
-                aria-hidden="true"
+                key={number}
                 sx={{
-                  fontSize: '2.25rem',
-                  fontWeight: 500,
-                  lineHeight: 1,
-                  letterSpacing: '-0.04em',
-                  color: 'secondary.main',
-                  mb: 2,
+                  display: 'grid',
+                  gridTemplateColumns: '56px minmax(0, 1fr)',
+                  columnGap: 3,
+                  pt: 3,
+                  borderTop: '1px solid',
+                  borderColor: 'divider',
                 }}
               >
-                {number}
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    fontSize: '2.25rem',
+                    fontWeight: 500,
+                    lineHeight: 1,
+                    letterSpacing: '-0.04em',
+                    color: 'secondary.main',
+                  }}
+                >
+                  {number}
+                </Box>
+                <Box>
+                  <Box component="h3" sx={{ typography: 'h3', m: 0, mb: 1 }}>
+                    {title}
+                  </Box>
+                  <Box
+                    component="p"
+                    sx={{
+                      m: 0,
+                      typography: 'body2',
+                      color: 'text.secondary',
+                      maxWidth: 520,
+                      textWrap: 'pretty',
+                    }}
+                  >
+                    {body}
+                  </Box>
+                </Box>
               </Box>
-              <Box component="h3" sx={{ typography: 'h3', m: 0, mb: 1 }}>
-                {title}
-              </Box>
-              <Box
-                component="p"
-                sx={{
-                  m: 0,
-                  typography: 'body2',
-                  color: 'text.secondary',
-                  maxWidth: 340,
-                  textWrap: 'pretty',
-                }}
-              >
-                {body}
-              </Box>
-            </Box>
-          ))}
+            ))}
+          </Box>
         </Box>
       </Container>
     </Box>

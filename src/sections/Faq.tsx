@@ -55,16 +55,16 @@ export function Faq() {
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 4fr) minmax(0, 7fr)' },
             columnGap: { md: 8 },
+            rowGap: { xs: 4, md: 0 },
             alignItems: 'start',
           }}
         >
-          <Box sx={{ position: { md: 'sticky' }, top: { md: 112 } }}>
-            <SectionHeading
-              eyebrow="FAQ"
-              title="The short version."
-              description="Still curious? Start a conversation — the best way to understand Mira is to talk to her."
-            />
-          </Box>
+          <SectionHeading
+            sticky
+            eyebrow="FAQ"
+            title="The short version."
+            description="Still curious? Start a conversation — the best way to understand Mira is to talk to her."
+          />
 
           <Box>
             {faqs.map(({ question, answer }, index) => (
