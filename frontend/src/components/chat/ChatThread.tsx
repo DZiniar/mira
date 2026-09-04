@@ -1,0 +1,270 @@
+import { Box, Stack, Typography } from '@mui/material'
+import {
+  AutoAwesomeRounded,
+  SendRounded,
+  StopRounded,
+} from '@mui/icons-material'
+import {
+  AuiIf,
+  ComposerPrimitive,
+  MessagePartPrimitive,
+  MessagePrimitive,
+  ThreadPrimitive,
+} from '@assistant-ui/react'
+import { radii } from '../../theme'
+
+const userBubble = {
+  alignSelf: 'flex-end',
+  backgroundColor: 'primary.main',
+  color: '#FBF7EF',
+  borderRadius: `${radii.surface}px ${radii.surface}px ${radii.subtle}px ${radii.surface}px`,
+  px: 2,
+  py: 1.5,
+  maxWidth: '82%',
+} as const
+
+const assistantBubble = {
+  alignSelf: 'flex-start',
+  backgroundColor: '#F1EADD',
+  color: 'text.primary',
+  borderRadius: `${radii.surface}px ${radii.surface}px ${radii.surface}px ${radii.subtle}px`,
+  px: 2,
+  py: 1.5,
+  maxWidth: '82%',
+} as const
+
+function MessageText() {
+  return (
+    <Typography component="p" variant="body2" sx={{ whiteSpace: 'pre-line' }}>
+      <MessagePartPrimitive.Text />
+      <MessagePartPrimitive.InProgress>
+        <Box
+          component="span"
+          aria-hidden="true"
+          sx={{
+            display: 'inline-block',
+            width: 6,
+            height: 6,
+            ml: 0.5,
+            borderRadius: '50%',
+            backgroundColor: 'currentColor',
+            animation: 'mira-typing 1.2s ease-in-out infinite',
+            verticalAlign: 'middle',
+          }}
+        />
+      </MessagePartPrimitive.InProgress>
+    </Typography>
+  )
+}
+
+const messageParts = { Text: MessageText }
+
+function UserMessage() {
+  return (
+    <MessagePrimitive.Root>
+      <Stack sx={{ alignItems: 'flex-end' }}>
+        <Box sx={userBubble}>
+          <MessagePrimitive.Parts components={messageParts} />
+        </Box>
+      </Stack>
+    </MessagePrimitive.Root>
+  )
+}
+
+function AssistantMessage() {
+  return (
+    <MessagePrimitive.Root>
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 32,
+            height: 32,
+            flexShrink: 0,
+            borderRadius: `${radii.control}px`,
+            backgroundColor: 'primary.main',
+            color: 'primary.contrastText',
+            display: 'grid',
+            placeItems: 'center',
+            fontSize: '0.875rem',
+            fontWeight: 600,
+          }}
+        >
+          M
+        </Box>
+        <Box sx={assistantBubble}>
+          <MessagePrimitive.Parts components={messageParts} />
+        </Box>
+      </Stack>
+    </MessagePrimitive.Root>
+  )
+}
+
+function EmptyThread() {
+  return (
+    <ThreadPrimitive.Empty>
+      <Stack
+        spacing={2}
+        sx={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          px: { xs: 3, md: 6 },
+          py: { xs: 6, md: 8 },
+          textAlign: 'center',
+        }}
+      >
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 56,
+            height: 56,
+            borderRadius: `${radii.surface}px`,
+            display: 'grid',
+            placeItems: 'center',
+            backgroundColor: 'rgba(30, 91, 69, 0.08)',
+            color: 'primary.main',
+          }}
+        >
+          <AutoAwesomeRounded />
+        </Box>
+        <Box sx={{ maxWidth: 420 }}>
+          <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
+            Ready when you are
+          </Typography>
+          <Typography
+            variant="body2"
+            component="p"
+            sx={{ color: 'text.secondary' }}
+          >
+            Ask anything to start a conversation. Replies stream in as the API
+            sends them.
+          </Typography>
+        </Box>
+      </Stack>
+    </ThreadPrimitive.Empty>
+  )
+}
+
+function Composer() {
+  return (
+    <Box
+      sx={{
+        px: { xs: 2, md: 3 },
+        pt: 2,
+        pb: { xs: 2, md: 3 },
+        '& form': {
+          display: 'flex',
+          alignItems: 'flex-end',
+          gap: 1,
+          pl: 2,
+          pr: 1,
+          py: 1,
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: `${radii.control}px`,
+          backgroundColor: '#FFFDF9',
+          transition: 'border-color 200ms ease',
+          '&:focus-within': {
+            borderColor: 'rgba(33, 29, 23, 0.3)',
+          },
+        },
+        '& textarea': {
+          flex: 1,
+          minWidth: 0,
+          py: 1,
+          border: 0,
+          outline: 'none',
+          resize: 'none',
+          background: 'transparent',
+          font: 'inherit',
+          fontSize: '0.9375rem',
+          lineHeight: 1.6,
+          color: 'text.primary',
+          '&::placeholder': { color: 'text.secondary', opacity: 1 },
+        },
+        '& button': {
+          width: 40,
+          height: 40,
+          flexShrink: 0,
+          display: 'grid',
+          placeItems: 'center',
+          border: 0,
+          borderRadius: `${radii.control}px`,
+          backgroundColor: 'primary.main',
+          color: 'primary.contrastText',
+          cursor: 'pointer',
+          transition: 'background-color 200ms ease, color 200ms ease',
+          '&:hover:not(:disabled)': { backgroundColor: 'primary.dark' },
+          '&:disabled': {
+            backgroundColor: 'rgba(33, 29, 23, 0.08)',
+            color: 'text.secondary',
+            cursor: 'default',
+          },
+        },
+      }}
+    >
+      <ComposerPrimitive.Root>
+        <ComposerPrimitive.Input
+          placeholder="Ask Mira anything…"
+          aria-label="Message Mira"
+          rows={1}
+          maxRows={6}
+        />
+        <AuiIf condition={(state) => state.thread.isRunning}>
+          <ComposerPrimitive.Cancel aria-label="Stop generating">
+            <StopRounded fontSize="small" />
+          </ComposerPrimitive.Cancel>
+        </AuiIf>
+        <AuiIf condition={(state) => !state.thread.isRunning}>
+          <ComposerPrimitive.Send aria-label="Send message">
+            <SendRounded fontSize="small" />
+          </ComposerPrimitive.Send>
+        </AuiIf>
+      </ComposerPrimitive.Root>
+      <Typography
+        variant="caption"
+        component="p"
+        sx={{ mt: 1, color: 'text.secondary' }}
+      >
+        The agent is not connected yet; replies are streamed by the API.
+      </Typography>
+    </Box>
+  )
+}
+
+/** Chat panel body: message list plus composer, built from assistant-ui primitives. */
+export function ChatThread() {
+  return (
+    <Box sx={{ flex: 1, minHeight: 0 }}>
+      <ThreadPrimitive.Root
+        style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+      >
+        <ThreadPrimitive.Viewport
+          autoScroll
+          style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}
+        >
+          <Box
+            sx={{
+              minHeight: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              px: { xs: 2, md: 3 },
+              pt: { xs: 3, md: 4 },
+            }}
+          >
+            <EmptyThread />
+            <Stack spacing={2}>
+              <ThreadPrimitive.Messages>
+                {({ message }) =>
+                  message.role === 'user' ? <UserMessage /> : <AssistantMessage />
+                }
+              </ThreadPrimitive.Messages>
+            </Stack>
+          </Box>
+        </ThreadPrimitive.Viewport>
+        <Composer />
+      </ThreadPrimitive.Root>
+    </Box>
+  )
+}

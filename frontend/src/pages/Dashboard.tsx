@@ -1,6 +1,7 @@
 import { Box, Container, Paper, Stack, Typography } from '@mui/material'
-import { AutoAwesomeRounded, SendRounded } from '@mui/icons-material'
 import { radii } from '../theme'
+import { ChatProvider } from '../components/chat/ChatProvider'
+import { ChatThread } from '../components/chat/ChatThread'
 
 export function Dashboard() {
   return (
@@ -66,96 +67,9 @@ export function Dashboard() {
           </Box>
         </Stack>
 
-        <Stack
-          spacing={2}
-          sx={{
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            px: { xs: 3, md: 6 },
-            py: { xs: 6, md: 8 },
-            textAlign: 'center',
-          }}
-        >
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 56,
-              height: 56,
-              borderRadius: `${radii.surface}px`,
-              display: 'grid',
-              placeItems: 'center',
-              backgroundColor: 'rgba(30, 91, 69, 0.08)',
-              color: 'primary.main',
-            }}
-          >
-            <AutoAwesomeRounded />
-          </Box>
-          <Box sx={{ maxWidth: 420 }}>
-            <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
-              Ready when you are
-            </Typography>
-            <Typography
-              variant="body2"
-              component="p"
-              sx={{ color: 'text.secondary' }}
-            >
-              This is where your conversation with Mira will live. The chat
-              panel is set up and waiting for the agent.
-            </Typography>
-          </Box>
-        </Stack>
-
-        <Box
-          sx={{
-            px: { xs: 2, md: 3 },
-            pb: { xs: 2, md: 3 },
-          }}
-        >
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{
-              alignItems: 'flex-end',
-              pl: 2,
-              pr: 1,
-              py: 1,
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: `${radii.control}px`,
-              backgroundColor: '#FFFDF9',
-            }}
-          >
-            <Typography
-              variant="body2"
-              sx={{ flex: 1, py: 1, color: 'text.secondary' }}
-            >
-              Ask Mira anything…
-            </Typography>
-            <Box
-              aria-hidden="true"
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: `${radii.control}px`,
-                display: 'grid',
-                placeItems: 'center',
-                flexShrink: 0,
-                backgroundColor: 'rgba(33, 29, 23, 0.06)',
-                color: 'text.secondary',
-              }}
-            >
-              <SendRounded fontSize="small" />
-            </Box>
-          </Stack>
-          <Typography
-            variant="caption"
-            component="p"
-            sx={{ mt: 1, color: 'text.secondary' }}
-          >
-            The composer is a placeholder until the chat is connected.
-          </Typography>
-        </Box>
+        <ChatProvider>
+          <ChatThread />
+        </ChatProvider>
       </Paper>
     </Container>
   )
