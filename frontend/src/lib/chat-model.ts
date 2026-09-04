@@ -1,5 +1,6 @@
 import type { ChatModelAdapter, ThreadMessage } from '@assistant-ui/react'
 import { streamChatReply } from './chat'
+import { getAgentStatus, setAgentStatus } from './chat-status'
 
 function textOf(message: ThreadMessage | undefined): string {
   if (!message || !('content' in message)) return ''
@@ -11,7 +12,8 @@ function textOf(message: ThreadMessage | undefined): string {
 
 /**
  * assistant-ui model adapter backed by our API. The runtime expects each update
- * to carry the full answer so far, not just the latest delta.
+ * to carry the full answer so far, not just the latest delta. Status events are
+ * not message content: they go to the agent status store instead.
  */
 export const miraChatModel: ChatModelAdapter = {
   async *run({ messages, abortSignal }) {
@@ -20,12 +22,22 @@ export const miraChatModel: ChatModelAdapter = {
       .find((message) => message.role === 'user')
 
     let answer = ''
-    for await (const chunk of streamChatReply(
-      textOf(lastUserMessage),
-      abortSignal,
-    )) {
-      answer += chunk
-      yield { content: [{ type: 'text', text: answer }] }
+    try {
+      for await (const event of streamChatReply(
+        textOf(lastUserMessage),
+        abortSignal,
+      )) {
+        if (event.type === 'status') {
+          setAgentStatus(event.status)
+          continue
+        }
+
+        answer += event.delta
+        yield { content: [{ type: 'text', text: answer }] }
+      }
+    } finally {
+      // A cancelled or failed run never reports a final status.
+      if (getAgentStatus() !== 'completed') setAgentStatus('idle')
     }
   },
 }

@@ -34,7 +34,8 @@ React-приложение с чатом, где пользователь общ
 
 - **MUI — единственная UI-библиотека.** Компоненты чата из assistant-ui оборачиваются/стилизуются через тему MUI, а не тянут второй дизайн-системой.
 - **assistant-ui — слой чата.** Используется `useLocalRuntime` с адаптером `miraChatModel`, примитивы `Thread`, `Message`, `Composer`; кастомный рендер под MUI (`components/chat/ChatThread.tsx`).
-- **Бэкенд стримит plain text.** `POST /api/chat/messages` отвечает `text/plain` потоком (`hono/streaming`), без SSE и протокола: адаптер читает тело через `TextDecoderStream` и отдаёт накопленный текст в runtime. Агент пока не подключён — ответ фиксированный, разбитый на слова с паузой 40 мс.
+- **Бэкенд стримит NDJSON.** `POST /api/chat/messages` отвечает `application/x-ndjson` (`hono/streaming`): по одному JSON-событию на строку, без SSE. События двух типов — `{ type: 'status', status }` и `{ type: 'text', delta }`, поэтому статус агента и текст ответа идут по одному соединению. Клиент (`lib/chat.ts`) буферизует неполные строки и отдаёт события в runtime; адаптер накапливает текст, а статусы складывает в стор `lib/chat-status.ts`. Агент пока не подключён — ответ фиксированный, разбитый на слова с паузой 40 мс.
+- **Статусы агента.** Набор: `planning`, `thinking`, `executing`, `tool_calling`, `waiting`, `retrying`, `completed` (плюс клиентский `idle`). Бэкенд шлёт `planning → thinking → waiting → executing → completed`, текст идёт на этапе `executing`. Статус показывается в шапке чата (`components/chat/AgentStatus.tsx`) вместо заголовка «New conversation», в `idle` возвращается заголовок. Отменённый или упавший прогон сбрасывает статус в `idle`. Набор дублируется в `backend/routes/chat.ts` и `frontend/src/lib/chat-status.ts` — меняй оба места.
 - **better-auth — авторизация.** Сессии и защита чата; чат доступен только авторизованным пользователям.
 - **Два способа входа.** Обычный вход/регистрация (email + пароль, Google/GitHub при наличии ключей) и демо-доступ через плагин anonymous: гостевая сессия без email, которую позже можно привязать к аккаунту (`onLinkAccount`).
 - **Демо-доступ прямо на логине.** Вместо отдельного блока «Just looking around?» под описанием формы стоит строка «Or use demo access.»; клик подставляет публичные логин и пароль общего демо-аккаунта, и пользователь входит как в обычный аккаунт. Аккаунт (`DEMO_EMAIL` / `DEMO_PASSWORD`, по умолчанию `demo@mira.dev` / `mira-demo-2026`) создаётся при старте API в `ensureDemoAccount()`. Логин и пароль отдаются фронтенду через `/api/config` — это осознанно публичные демо-данные, секретом они не являются.
@@ -70,9 +71,9 @@ frontend/
     auth/         AuthProvider, useAuth, контекст сессии
     components/   header, footer, chat mock, top progress, auth form
     components/auth/ общая форма входа/регистрации
-    components/chat/ провайдер runtime и лента чата (thread, сообщения, композер)
+    components/chat/ провайдер runtime, лента чата (thread, сообщения, композер) и индикатор статуса агента
     components/dashboard/ сайдбар, nav, мобильный хедер и общий макет рабочей области
-    lib/          better-auth client, публичный конфиг, progress-хуки, транспорт чата и model adapter
+    lib/          better-auth client, публичный конфиг, progress-хуки, транспорт чата, стор статусов и model adapter
     sections/     Hero, Features, HowItWorks, Faq, CtaBand
     pages/        Landing, Dashboard, Settings
     pages/auth/   LoginPage, SignUpPage, DemoPage, AuthPageLayout
