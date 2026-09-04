@@ -1,5 +1,6 @@
 import { Box, Container, Paper, Stack, Typography } from '@mui/material'
 import { radii } from '../theme'
+import { AgentStatus } from '../components/chat/AgentStatus'
 import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
 
@@ -61,9 +62,7 @@ export function Dashboard() {
             <Typography sx={{ fontWeight: 600, lineHeight: 1.2 }}>
               Mira
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              New conversation
-            </Typography>
+            <AgentStatus />
           </Box>
         </Stack>
 

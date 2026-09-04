@@ -1,14 +1,41 @@
+import { isAgentStatus, type AgentRunStatus } from './chat-status'
+
 const apiBase = import.meta.env.VITE_API_URL ?? ''
 
+/** One event of the newline-delimited JSON stream returned by the API. */
+export type ChatEvent =
+  | { type: 'status'; status: AgentRunStatus }
+  | { type: 'text'; delta: string }
+
+function parseEvent(line: string): ChatEvent | null {
+  let payload: unknown
+  try {
+    payload = JSON.parse(line)
+  } catch {
+    return null
+  }
+
+  if (typeof payload !== 'object' || payload === null) return null
+  const event = payload as Record<string, unknown>
+
+  if (event.type === 'status' && isAgentStatus(event.status)) {
+    return { type: 'status', status: event.status }
+  }
+  if (event.type === 'text' && typeof event.delta === 'string') {
+    return { type: 'text', delta: event.delta }
+  }
+  return null
+}
+
 /**
- * Minimal chat transport: posts the user message and yields the decoded reply
- * text as it arrives. The backend answers with a plain text stream, so there is
- * no protocol to parse yet.
+ * Minimal chat transport: posts the user message and yields the events the API
+ * streams back, in order. The backend answers with NDJSON, so a chunk can end
+ * in the middle of a line and lines are buffered until complete.
  */
 export async function* streamChatReply(
   message: string,
   signal: AbortSignal,
-): AsyncGenerator<string> {
+): AsyncGenerator<ChatEvent> {
   const response = await fetch(`${apiBase}/api/chat/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -25,11 +52,29 @@ export async function* streamChatReply(
     .pipeThrough(new TextDecoderStream())
     .getReader()
 
+  let buffer = ''
   try {
     for (;;) {
       const { done, value } = await reader.read()
-      if (done) return
-      if (value) yield value
+      if (done) break
+
+      buffer += value
+      let newline = buffer.indexOf('\n')
+      while (newline !== -1) {
+        const line = buffer.slice(0, newline).trim()
+        buffer = buffer.slice(newline + 1)
+        if (line) {
+          const event = parseEvent(line)
+          if (event) yield event
+        }
+        newline = buffer.indexOf('\n')
+      }
+    }
+
+    const tail = buffer.trim()
+    if (tail) {
+      const event = parseEvent(tail)
+      if (event) yield event
     }
   } finally {
     reader.releaseLock()
