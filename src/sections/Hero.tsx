@@ -110,9 +110,9 @@ export function Hero({ onStart }: HeroProps) {
             </Typography>
 
             <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={{ xs: 1, sm: 2 }}
-              sx={{ mt: 3, color: 'text.secondary' }}
+              direction="row"
+              spacing={2}
+              sx={{ mt: 3, color: 'text.secondary', flexWrap: 'wrap', rowGap: 1 }}
             >
               {['Free during beta', 'No credit card'].map((item) => (
                 <Stack
