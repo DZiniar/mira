@@ -31,12 +31,14 @@ npm run preview            # preview production build
 
 ## Auth
 
-Two ways in, both in the same dialog:
+Two ways in, on dedicated pages:
 
-1. **Email/password or social sign-in** — `better-auth` email provider plus Google/GitHub when their credentials are set.
-2. **Demo access** — `better-auth` anonymous plugin creates a throwaway session with no email or password. It can later be linked to a real account (the `onLinkAccount` hook is the place to move chat data).
+1. **`/login` and `/signup`** — `better-auth` email/password plus Google/GitHub when their credentials are set.
+2. **`/demo`** — `better-auth` anonymous plugin creates a throwaway session with no email or password. It can later be linked to a real account (the `onLinkAccount` hook is the place to move chat data).
 
 Google/GitHub buttons only appear when `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (or the GitHub equivalents) are configured. Callback URL to register: `http://localhost:3000/api/auth/callback/google` (and `/github`).
+
+A thin indeterminate progress bar at the top of the viewport reacts to route changes, the initial session check and auth requests.
 
 ## Structure
 
@@ -51,14 +53,24 @@ server/
   routes/chat.ts      chat API skeleton (threads, messages)
 src/
   auth/               AuthProvider + useAuth (session state, sign out)
-  components/         header, footer, chat mock, auth dialog, shared bits
-  lib/                better-auth client, public config fetch
+  components/         header, footer, chat mock, top progress, auth form
+  components/auth/    shared sign-in/sign-up form
+  lib/                better-auth client, public config, progress hooks
   sections/           landing sections (hero, features, how it works, FAQ, CTA)
   pages/              Landing page composition
+  pages/auth/         /login, /signup, /demo + shared auth layout
   theme.ts            MUI theme: palette, typography (Allo), component defaults
   index.css           global resets, focus, motion preferences
 ```
 
+## Routes
+
+- `/` — landing
+- `/login` — sign in (email/password, social, demo link)
+- `/signup` — create an account
+- `/demo` — start a demo session
+- `*` — redirect to `/`
+
 ## Status
 
-Landing page is in place. The auth dialog supports sign-up, sign-in, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat skeleton. The agent runtime and real chat UI are next.
+Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat skeleton. The agent runtime and real chat UI are next.

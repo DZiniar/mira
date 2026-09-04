@@ -38,6 +38,8 @@ React-приложение с чатом, где пользователь общ
 - **Два способа входа.** Обычный вход/регистрация (email + пароль, Google/GitHub при наличии ключей) и демо-доступ через плагин anonymous: гостевая сессия без email, которую позже можно привязать к аккаунту (`onLinkAccount`).
 - **Hono — каркас бэкенда.** `server/` монтирует `auth.handler` на `/api/auth/*`, отдаёт `/api/me`, `/api/config` и защищённые заглушки `/api/chat/*`. Сессия кладётся в контекст middleware, guard возвращает 401.
 - **Vite проксирует `/api` на `:3000`**, поэтому в разработке cookie работают same-origin и CORS не мешает.
+- **Авторизация — отдельные страницы.** `/login`, `/signup`, `/demo` с общим макетом; роутинг на `react-router-dom`. Диалог больше не используется.
+- **Полоса загрузки сверху.** `TopProgressProvider` считает активные операции (смена маршрута, проверка сессии, вход/выход) и показывает тонкий indeterminate `LinearProgress` над хедером.
 - **SQLite для демо.** `AUTH_DB_PATH` (по умолчанию `./data/auth.db`); схема создаётся `npm run auth:migrate`. Для продакшена БД меняется через адаптер better-auth.
 - **Тема MUI — единый источник** цветов, типографики (Allo) и радиусов; без хардкода стилей в компонентах.
 - **Бренд демо — Mira.** Лендинг на английском, продукт позиционируется как AI-агент для разговоров.
@@ -55,10 +57,12 @@ server/
   routes/       чат-заглушки
 src/
   auth/         AuthProvider, useAuth, контекст сессии
-  components/   header, footer, chat mock, auth dialog, logo
-  lib/          better-auth client, загрузка публичного конфига
+  components/   header, footer, chat mock, top progress, auth form
+  components/auth/ общая форма входа/регистрации
+  lib/          better-auth client, публичный конфиг, progress-хуки
   sections/     Hero, Features, HowItWorks, Faq, CtaBand
   pages/        Landing
+  pages/auth/   LoginPage, SignUpPage, DemoPage, AuthPageLayout
   theme.ts      тема MUI: палитра, типографика, дефолты компонентов
   index.css     глобальные стили, focus, prefers-reduced-motion
 ```
@@ -108,7 +112,7 @@ src/
 
 Готов базовый лендинг: Vite + React + TypeScript, тема MUI со шрифтом Allo, адаптивная страница (hero с макетом чата, возможности, как это работает, FAQ, CTA, футер).
 
-Подключена авторизация: `better-auth` + Hono API. Диалог входа/регистрации поддерживает email + пароль, Google/GitHub (если заданы ключи) и демо-доступ через anonymous-плагин. В шапке — состояние пользователя, бейдж демо-сессии и выход. Бэкенд-каркас: `/api/auth/*`, `/api/me`, `/api/config`, защищённые `/api/chat/*` (заглушки под будущий агент).
+Подключена авторизация: `better-auth` + Hono API. Вход и регистрация вынесены на отдельные страницы `/login` и `/signup`, демо-доступ — на `/demo`; форма поддерживает email + пароль, Google/GitHub (если заданы ключи) и анонимную сессию. В шапке — состояние пользователя, бейдж демо-сессии и выход. Сверху показывается индикатор загрузки для переходов и auth-запросов. Бэкенд-каркас: `/api/auth/*`, `/api/me`, `/api/config`, защищённые `/api/chat/*` (заглушки под будущий агент).
 
 Следующие этапы: assistant-ui (рабочий чат), затем подключение агента к `/api/chat`.
 
