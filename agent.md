@@ -33,7 +33,8 @@ React-приложение с чатом, где пользователь общ
 ## Ключевые решения
 
 - **MUI — единственная UI-библиотека.** Компоненты чата из assistant-ui оборачиваются/стилизуются через тему MUI, а не тянут второй дизайн-системой.
-- **assistant-ui — слой чата.** Используется его runtime, примитивы сообщений и ввода; кастомный рендер под MUI.
+- **assistant-ui — слой чата.** Используется `useLocalRuntime` с адаптером `miraChatModel`, примитивы `Thread`, `Message`, `Composer`; кастомный рендер под MUI (`components/chat/ChatThread.tsx`).
+- **Бэкенд стримит plain text.** `POST /api/chat/messages` отвечает `text/plain` потоком (`hono/streaming`), без SSE и протокола: адаптер читает тело через `TextDecoderStream` и отдаёт накопленный текст в runtime. Агент пока не подключён — ответ фиксированный, разбитый на слова с паузой 40 мс.
 - **better-auth — авторизация.** Сессии и защита чата; чат доступен только авторизованным пользователям.
 - **Два способа входа.** Обычный вход/регистрация (email + пароль, Google/GitHub при наличии ключей) и демо-доступ через плагин anonymous: гостевая сессия без email, которую позже можно привязать к аккаунту (`onLinkAccount`).
 - **Демо-доступ прямо на логине.** Вместо отдельного блока «Just looking around?» под описанием формы стоит строка «Or use demo access.»; клик подставляет публичные логин и пароль общего демо-аккаунта, и пользователь входит как в обычный аккаунт. Аккаунт (`DEMO_EMAIL` / `DEMO_PASSWORD`, по умолчанию `demo@mira.dev` / `mira-demo-2026`) создаётся при старте API в `ensureDemoAccount()`. Логин и пароль отдаются фронтенду через `/api/config` — это осознанно публичные демо-данные, секретом они не являются.
@@ -42,7 +43,7 @@ React-приложение с чатом, где пользователь общ
 - **Dashboard — точка входа после авторизации.** `/dashboard` защищён `RequireAuth`; после входа, регистрации, demo-сессии и OAuth пользователь попадает туда. Общий макет `DashboardLayout`: боковой навбар (`DashboardSidebar`) шириной 264 px и контент через `Outlet`. В сайдбаре — логотип, секция Workspace со ссылками Chat/Settings, demo-бейдж и блок аккаунта с меню.
 - **Сайдбар адаптивный.** На `md+` — sticky-рейл на всю высоту экрана; на мобильных он скрыт, а сверху появляется компактный `DashboardHeader` с кнопкой меню, логотипом и demo-бейджем. Кнопка открывает сайдбар как temporary `Drawer`; переход по ссылке закрывает его.
 - **Настройки — отдельная страница.** `/dashboard/settings` под тем же макетом: редактирование display name через `authClient.updateUser`, read-only email и карточка сессии с выходом. Тексты — на английском.
-- **Hono — каркас бэкенда.** `backend/` монтирует `auth.handler` на `/api/auth/*`, отдаёт `/api/me`, `/api/config` и защищённые заглушки `/api/chat/*`. Сессия кладётся в контекст middleware, guard возвращает 401.
+- **Hono — каркас бэкенда.** `backend/` монтирует `auth.handler` на `/api/auth/*`, отдаёт `/api/me`, `/api/config` и защищённые `/api/chat/*`. Сессия кладётся в контекст middleware, guard возвращает 401.
 - **Vite проксирует `/api` на `:3000`**, поэтому в разработке cookie работают same-origin и CORS не мешает.
 - **Авторизация — отдельные страницы.** `/login`, `/signup`, `/demo` с общим макетом; роутинг на `react-router-dom`. Диалог больше не используется.
 - **Полоса загрузки сверху.** `TopProgressProvider` считает активные операции (смена маршрута, проверка сессии, вход/выход) и показывает тонкий indeterminate `LinearProgress` над хедером.
@@ -69,8 +70,9 @@ frontend/
     auth/         AuthProvider, useAuth, контекст сессии
     components/   header, footer, chat mock, top progress, auth form
     components/auth/ общая форма входа/регистрации
+    components/chat/ провайдер runtime и лента чата (thread, сообщения, композер)
     components/dashboard/ сайдбар, nav, мобильный хедер и общий макет рабочей области
-    lib/          better-auth client, публичный конфиг, progress-хуки
+    lib/          better-auth client, публичный конфиг, progress-хуки, транспорт чата и model adapter
     sections/     Hero, Features, HowItWorks, Faq, CtaBand
     pages/        Landing, Dashboard, Settings
     pages/auth/   LoginPage, SignUpPage, DemoPage, AuthPageLayout
@@ -160,6 +162,17 @@ frontend/
 - В `sx` значение `top` задаём строкой с `px` (`top: { md: `${stickyTop}px` }`): числа MUI умножает на шаг spacing. Без этого sticky «уезжает» за экран.
 - Sticky-элемент не должен перекрывать хедер, фокус-рамки и соседние блоки: задаём `zIndex: 1` и держим отступ от края.
 
+## Чат
+
+Панель чата в `/dashboard` — это assistant-ui поверх собственного бэкенда.
+
+- `ChatProvider` создаёт runtime через `useLocalRuntime(miraChatModel)` и оборачивает ленту в `AssistantRuntimeProvider`.
+- `ChatThread` собирает UI из примитивов: `ThreadPrimitive.Root/Viewport/Messages/Empty`, `MessagePrimitive.Root/Parts`, `ComposerPrimitive.Root/Input/Send/Cancel`. Стили — `sx` внутри компонента, цвета и радиусы из темы.
+- Текст сообщений рендерится своим `MessageText`: `MessagePartPrimitive.Text` внутри `Typography variant="body2"` с `whiteSpace: pre-line`, индикатор стриминга — `MessagePartPrimitive.InProgress`.
+- Пока идёт ответ, кнопка отправки заменяется на `ComposerPrimitive.Cancel` (`AuiIf` по `thread.isRunning`); отмена прокидывается в `fetch` через `abortSignal`.
+- `lib/chat.ts` — минимальный транспорт: `POST /api/chat/messages` и чтение тела через `TextDecoderStream`. `lib/chat-model.ts` — адаптер, который отдаёт runtime накопленный текст (assistant-ui ждёт полный ответ на каждом шаге, а не дельту).
+- Бэкенд пока не вызывает модель: `streamText` пишет фиксированный ответ по словам. История и `threadId` не используются.
+
 ## Правила работы с репозиторием
 
 - **Коммитить все действия.** Любое изменение файлов (код, конфиги, документация) завершается коммитом в git. После выполненной задачи не должно оставаться незакоммиченных изменений.
@@ -181,7 +194,9 @@ frontend/
 
 Навигация рабочей области перенесена в боковой сайдбар: sticky-рейл 264 px на десктопе, temporary `Drawer` на мобильных с компактным верхним баром и кнопкой меню. Блок аккаунта, demo-бейдж и выход переехали в сайдбар.
 
-Следующие этапы: assistant-ui (рабочий чат в панели dashboard), затем подключение агента к `/api/chat`.
+Панель чата в dashboard переведена на assistant-ui: сообщения, пустое состояние и композер собраны из его примитивов и стилизованы MUI, ответы идут потоком из `POST /api/chat/messages`. Runtime пока отвечает фиксированным текстом, без модели и истории.
+
+Следующий этап: подключить к `/api/chat` настоящего агента (модель, история диалога) вместо заглушки.
 
 ## Настройка авторизации
 
