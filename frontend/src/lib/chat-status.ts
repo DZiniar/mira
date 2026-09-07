@@ -1,8 +1,9 @@
+import { useSyncExternalStore } from 'react'
+
 /**
  * Agent run status, streamed by the API while a reply is generated.
  * Keep the list in sync with `backend/routes/chat.ts`.
- */
-export const agentRunStatuses = [
+ */export const agentRunStatuses = [
   'planning',
   'thinking',
   'executing',
@@ -36,13 +37,17 @@ export const agentStatusLabels: Record<AgentRunStatus, string> = {
 
 /**
  * The chat has one active run, so the status lives in a small module-level
- * store: the transport writes it, the dashboard header subscribes to it.
+ * store: the transport writes it, the chat UI subscribes to it.
  */
 let currentStatus: AgentStatus = 'idle'
 const listeners = new Set<() => void>()
 
 export function getAgentStatus(): AgentStatus {
   return currentStatus
+}
+
+export function useAgentStatus(): AgentStatus {
+  return useSyncExternalStore(subscribeAgentStatus, getAgentStatus)
 }
 
 export function setAgentStatus(next: AgentStatus): void {
