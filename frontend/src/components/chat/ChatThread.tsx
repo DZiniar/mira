@@ -10,8 +10,10 @@ import {
   MessagePartPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAuiState,
 } from '@assistant-ui/react'
 import { radii } from '../../theme'
+import { useAgentStatus } from '../../lib/chat-status'
 import { AgentStatus } from './AgentStatus'
 
 const userBubble = {
@@ -73,6 +75,17 @@ function UserMessage() {
 }
 
 function AssistantMessage() {
+  const message = useAuiState((state) => state.message)
+  const status = useAgentStatus()
+  const hasText = message.content.some(
+    (part) => part.type === 'text' && part.text.trim() !== '',
+  )
+  const isRunning = message.status?.type === 'running'
+
+  // Before the first token the bubble holds the agent status instead of text.
+  const showStatus = !hasText && status !== 'idle' && status !== 'completed'
+  if (isRunning && !hasText && !showStatus) return null
+
   return (
     <MessagePrimitive.Root>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
@@ -94,7 +107,11 @@ function AssistantMessage() {
           M
         </Box>
         <Box sx={assistantBubble}>
-          <MessagePrimitive.Parts components={messageParts} />
+          {hasText ? (
+            <MessagePrimitive.Parts components={messageParts} />
+          ) : (
+            <AgentStatus />
+          )}
         </Box>
       </Stack>
     </MessagePrimitive.Root>
@@ -262,7 +279,6 @@ export function ChatThread() {
                 }
               </ThreadPrimitive.Messages>
             </Stack>
-            <AgentStatus />
           </Box>
         </ThreadPrimitive.Viewport>
         <Composer />

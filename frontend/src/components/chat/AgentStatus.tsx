@@ -1,19 +1,13 @@
-import { useSyncExternalStore } from 'react'
 import { Box, Typography } from '@mui/material'
 import {
   agentStatusLabels,
-  getAgentStatus,
-  subscribeAgentStatus,
+  useAgentStatus,
 } from '../../lib/chat-status'
 
-function useAgentStatus() {
-  return useSyncExternalStore(subscribeAgentStatus, getAgentStatus)
-}
-
 /**
- * Live agent status, rendered inside the thread while a run is in flight and
- * after it completes. Idle renders nothing: the panel header already says the
- * conversation is new.
+ * Live agent status as a dot plus label. Rendered inside the assistant bubble
+ * while the run has not produced any text yet, so the user sees what the agent
+ * is doing before the first token arrives.
  */
 export function AgentStatus() {
   const status = useAgentStatus()
@@ -24,13 +18,7 @@ export function AgentStatus() {
   return (
     <Box
       aria-live="polite"
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        mt: 2,
-        color: 'text.secondary',
-      }}
+      sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
     >
       <Box
         aria-hidden="true"
@@ -45,7 +33,9 @@ export function AgentStatus() {
             : 'mira-status-pulse 1.4s ease-in-out infinite',
         }}
       />
-      <Typography variant="caption">{agentStatusLabels[status]}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        {agentStatusLabels[status]}
+      </Typography>
     </Box>
   )
 }
