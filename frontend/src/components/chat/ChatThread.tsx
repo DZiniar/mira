@@ -81,10 +81,14 @@ function AssistantMessage() {
     (part) => part.type === 'text' && part.text.trim() !== '',
   )
   const isRunning = message.status?.type === 'running'
+  const isInterrupted =
+    message.status?.type === 'incomplete' &&
+    message.status.reason === 'cancelled'
 
   // Before the first token the bubble holds the agent status instead of text.
   const showStatus = !hasText && status !== 'idle' && status !== 'completed'
-  if (isRunning && !hasText && !showStatus) return null
+  // An interrupted run that produced no text leaves no content worth a bubble.
+  if (!hasText && (isInterrupted || (isRunning && !showStatus))) return null
 
   return (
     <MessagePrimitive.Root>
@@ -108,7 +112,18 @@ function AssistantMessage() {
         </Box>
         <Box sx={assistantBubble}>
           {hasText ? (
-            <MessagePrimitive.Parts components={messageParts} />
+            <>
+              <MessagePrimitive.Parts components={messageParts} />
+              {isInterrupted && (
+                <Typography
+                  variant="caption"
+                  component="p"
+                  sx={{ mt: 1, color: 'text.secondary' }}
+                >
+                  Interrupted
+                </Typography>
+              )}
+            </>
           ) : (
             <AgentStatus />
           )}
