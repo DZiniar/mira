@@ -1,6 +1,7 @@
 import type { ChatModelAdapter, ThreadMessage } from '@assistant-ui/react'
 import { streamChatReply } from './chat'
 import { getAgentStatus, setAgentStatus } from './chat-status'
+import { addTokenUsage } from './token-usage'
 
 function textOf(message: ThreadMessage | undefined): string {
   if (!message || !('content' in message)) return ''
@@ -29,6 +30,11 @@ export const miraChatModel: ChatModelAdapter = {
       )) {
         if (event.type === 'status') {
           setAgentStatus(event.status)
+          continue
+        }
+
+        if (event.type === 'usage') {
+          addTokenUsage(event.inputTokens, event.outputTokens)
           continue
         }
 

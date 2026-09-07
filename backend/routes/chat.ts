@@ -24,10 +24,19 @@ export type AgentStatus = (typeof agentStatuses)[number]
 type ChatEvent =
   | { type: 'status'; status: AgentStatus }
   | { type: 'text'; delta: string }
+  | { type: 'usage'; inputTokens: number; outputTokens: number }
 
 /** Splits a reply into word-sized chunks so the client can watch it stream. */
 function toChunks(text: string): string[] {
   return text.match(/\s*\S+/g) ?? []
+}
+
+/**
+ * Placeholder token estimate until a real model reports usage: roughly four
+ * characters per token, which is close enough to show the token spend.
+ */
+function estimateTokens(text: string): number {
+  return Math.max(1, Math.ceil(text.trim().length / 4))
 }
 
 /**
@@ -88,6 +97,11 @@ export const chatRoutes = new Hono<AppEnv>()
           await stream.sleep(40)
         }
 
+        await emit({
+          type: 'usage',
+          inputTokens: estimateTokens(message),
+          outputTokens: estimateTokens(reply),
+        })
         await emit({ type: 'status', status: 'completed' })
       })
     },

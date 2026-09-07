@@ -34,7 +34,8 @@ React-приложение с чатом, где пользователь общ
 
 - **MUI — единственная UI-библиотека.** Компоненты чата из assistant-ui оборачиваются/стилизуются через тему MUI, а не тянут второй дизайн-системой.
 - **assistant-ui — слой чата.** Используется `useLocalRuntime` с адаптером `miraChatModel`, примитивы `Thread`, `Message`, `Composer`; кастомный рендер под MUI (`components/chat/ChatThread.tsx`).
-- **Бэкенд стримит NDJSON.** `POST /api/chat/messages` отвечает `application/x-ndjson` (`hono/streaming`): по одному JSON-событию на строку, без SSE. События двух типов — `{ type: 'status', status }` и `{ type: 'text', delta }`, поэтому статус агента и текст ответа идут по одному соединению. Клиент (`lib/chat.ts`) буферизует неполные строки и отдаёт события в runtime; адаптер накапливает текст, а статусы складывает в стор `lib/chat-status.ts`. Агент пока не подключён — ответ фиксированный, разбитый на слова с паузой 40 мс.
+- **Бэкенд стримит NDJSON.** `POST /api/chat/messages` отвечает `application/x-ndjson` (`hono/streaming`): по одному JSON-событию на строку, без SSE. События трёх типов — `{ type: 'status', status }`, `{ type: 'text', delta }` и `{ type: 'usage', inputTokens, outputTokens }`, поэтому статус агента, текст ответа и расход токенов идут по одному соединению. Клиент (`lib/chat.ts`) буферизует неполные строки и отдаёт события в runtime; адаптер накапливает текст, статусы складывает в стор `lib/chat-status.ts`, а расход — в стор `lib/token-usage.ts`. Агент пока не подключён — ответ фиксированный, разбитый на слова с паузой 40 мс.
+- **Расход токенов — пока в localStorage.** После текста бэкенд шлёт событие `usage` с оценкой (≈4 символа на токен, пока реальная модель не отдаёт usage). Клиент прибавляет `inputTokens` / `outputTokens` к счётчику в сторе `lib/token-usage.ts` (ключ `mira.token-usage.v1`, с подпиской через `useSyncExternalStore` и синхронизацией между вкладками). Сумма показывается справа в шапке панели чата (`components/chat/TokenUsage.tsx`); в `title` — разбивка на отправленные, полученные и число ответов. Данные живут только в браузере: очистка localStorage обнуляет счётчик. Когда появится настоящий агент, в это событие пойдут реальные цифры из ответа модели, а хранение можно будет перенести на бэкенд.
 - **Статусы агента.** Набор: `planning`, `thinking`, `executing`, `tool_calling`, `waiting`, `retrying`, `completed` (плюс клиентский `idle`). Бэкенд шлёт `planning → thinking → waiting → executing → completed`, текст идёт на этапе `executing`. Статус показывается в самом пузыре ассистента, пока в нём нет текста (`components/chat/AgentStatus.tsx`): точка + подпись вместо сообщения, до первого токена. Как только приходит текст, подпись уступает место `MessagePrimitive.Parts`. Отменённый или упавший прогон сбрасывает статус в `idle`. Набор дублируется в `backend/routes/chat.ts` и `frontend/src/lib/chat-status.ts` — меняй оба места.
 - **better-auth — авторизация.** Сессии и защита чата; чат доступен только авторизованным пользователям.
 - **Два способа входа.** Обычный вход/регистрация (email + пароль, Google/GitHub при наличии ключей) и демо-доступ через плагин anonymous: гостевая сессия без email, которую позже можно привязать к аккаунту (`onLinkAccount`).
@@ -73,7 +74,7 @@ frontend/
     components/auth/ общая форма входа/регистрации
     components/chat/ провайдер runtime, лента чата (thread, сообщения, композер) и статус агента в пузыре
     components/dashboard/ сайдбар, nav, мобильный хедер и общий макет рабочей области
-    lib/          better-auth client, публичный конфиг, progress-хуки, транспорт чата, стор статусов и model adapter
+    lib/          better-auth client, публичный конфиг, progress-хуки, транспорт чата, сторы статусов и расхода токенов, model adapter
     sections/     Hero, Features, HowItWorks, Faq, CtaBand
     pages/        Landing, Dashboard, Settings
     pages/auth/   LoginPage, SignUpPage, DemoPage, AuthPageLayout
@@ -174,6 +175,7 @@ frontend/
 - Текст сообщений рендерится своим `MessageText`: `MessagePartPrimitive.Text` внутри `Typography variant="body2"` с `whiteSpace: pre-line`, индикатор стриминга — `MessagePartPrimitive.InProgress`.
 - Пока идёт ответ, кнопка отправки заменяется на `ComposerPrimitive.Cancel` (`AuiIf` по `thread.isRunning`); отмена прокидывается в `fetch` через `abortSignal`.
 - `lib/chat.ts` — минимальный транспорт: `POST /api/chat/messages` и чтение тела через `TextDecoderStream`. `lib/chat-model.ts` — адаптер, который отдаёт runtime накопленный текст (assistant-ui ждёт полный ответ на каждом шаге, а не дельту).
+- Расход токенов приходит последним событием перед `completed` и копится в `localStorage` (`lib/token-usage.ts`); счётчик с разбивкой — в шапке панели (`components/chat/TokenUsage.tsx`). Оценка токенов на бэкенде — заглушка до подключения модели.
 - Бэкенд пока не вызывает модель: `streamText` пишет фиксированный ответ по словам. История и `threadId` не используются.
 
 ## Правила работы с репозиторием
@@ -197,7 +199,7 @@ frontend/
 
 Навигация рабочей области перенесена в боковой сайдбар: sticky-рейл 264 px на десктопе, temporary `Drawer` на мобильных с компактным верхним баром и кнопкой меню. Блок аккаунта, demo-бейдж и выход переехали в сайдбар.
 
-Панель чата в dashboard переведена на assistant-ui: сообщения, пустое состояние и композер собраны из его примитивов и стилизованы MUI, ответы идут потоком из `POST /api/chat/messages`. Runtime пока отвечает фиксированным текстом, без модели и истории.
+Панель чата в dashboard переведена на assistant-ui: сообщения, пустое состояние и композер собраны из его примитивов и стилизованы MUI, ответы идут потоком из `POST /api/chat/messages`. Runtime пока отвечает фиксированным текстом, без модели и истории. В шапке панели показывается расход токенов (оценка с бэкенда, накопление в localStorage).
 
 Следующий этап: подключить к `/api/chat` настоящего агента (модель, история диалога) вместо заглушки.
 
