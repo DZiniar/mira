@@ -12,6 +12,7 @@ import {
   ThreadPrimitive,
 } from '@assistant-ui/react'
 import { radii } from '../../theme'
+import { AgentStatus } from './AgentStatus'
 
 const userBubble = {
   alignSelf: 'flex-end',
@@ -261,6 +262,7 @@ export function ChatThread() {
                 }
               </ThreadPrimitive.Messages>
             </Stack>
+            <AgentStatus />
           </Box>
         </ThreadPrimitive.Viewport>
         <Composer />
