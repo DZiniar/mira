@@ -1,7 +1,50 @@
+import { useEffect, useRef, useState } from 'react'
 import { Box, Typography } from '@mui/material'
 import { useTokenUsage } from '../../lib/token-usage'
 
 const tokenFormat = new Intl.NumberFormat('en-US')
+
+/** Count-up duration: long enough to notice, short enough to not lag behind. */
+const countDuration = 600
+
+/**
+ * Eases the displayed total towards the stored one. Users with reduced motion
+ * get the final number on the next frame. Starts at the current total on mount,
+ * so a page load does not replay the whole history.
+ */
+function useAnimatedTokens(target: number): number {
+  const [display, setDisplay] = useState(target)
+  const shown = useRef(target)
+
+  useEffect(() => {
+    const from = shown.current
+    if (from === target) return
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    const duration = reducedMotion ? 0 : countDuration
+
+    let frame = 0
+    const startedAt = performance.now()
+
+    const tick = (now: number) => {
+      const progress =
+        duration === 0 ? 1 : Math.min(1, (now - startedAt) / duration)
+      const eased = 1 - (1 - progress) ** 3
+      const next = Math.round(from + (target - from) * eased)
+
+      shown.current = next
+      setDisplay(next)
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target])
+
+  return display
+}
 
 /**
  * Token spend of the finished replies, read from the localStorage-backed
@@ -10,6 +53,7 @@ const tokenFormat = new Intl.NumberFormat('en-US')
 export function TokenUsage() {
   const usage = useTokenUsage()
   const total = usage.inputTokens + usage.outputTokens
+  const animatedTotal = useAnimatedTokens(total)
   const replyWord = usage.replies === 1 ? 'reply' : 'replies'
   const details = `${tokenFormat.format(usage.inputTokens)} sent, ${tokenFormat.format(
     usage.outputTokens,
@@ -32,7 +76,7 @@ export function TokenUsage() {
         component="p"
         sx={{ fontWeight: 600, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}
       >
-        {tokenFormat.format(total)}
+        {tokenFormat.format(animatedTotal)}
       </Typography>
     </Box>
   )
