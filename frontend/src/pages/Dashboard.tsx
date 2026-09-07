@@ -2,6 +2,7 @@ import { Box, Container, Paper, Stack, Typography } from '@mui/material'
 import { radii } from '../theme'
 import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
+import { TokenUsage } from '../components/chat/TokenUsage'
 
 export function Dashboard() {
   return (
@@ -65,6 +66,7 @@ export function Dashboard() {
               New conversation
             </Typography>
           </Box>
+          <TokenUsage />
         </Stack>
 
         <ChatProvider>

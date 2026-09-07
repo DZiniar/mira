@@ -6,6 +6,11 @@ const apiBase = import.meta.env.VITE_API_URL ?? ''
 export type ChatEvent =
   | { type: 'status'; status: AgentRunStatus }
   | { type: 'text'; delta: string }
+  | { type: 'usage'; inputTokens: number; outputTokens: number }
+
+function isTokenCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+}
 
 function parseEvent(line: string): ChatEvent | null {
   let payload: unknown
@@ -23,6 +28,17 @@ function parseEvent(line: string): ChatEvent | null {
   }
   if (event.type === 'text' && typeof event.delta === 'string') {
     return { type: 'text', delta: event.delta }
+  }
+  if (
+    event.type === 'usage' &&
+    isTokenCount(event.inputTokens) &&
+    isTokenCount(event.outputTokens)
+  ) {
+    return {
+      type: 'usage',
+      inputTokens: event.inputTokens,
+      outputTokens: event.outputTokens,
+    }
   }
   return null
 }
