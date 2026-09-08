@@ -8,6 +8,7 @@ import { DashboardLayout } from './components/dashboard/DashboardLayout'
 import { Dashboard } from './pages/Dashboard'
 import { Landing } from './pages/Landing'
 import { Settings } from './pages/Settings'
+import { UsageAnalytics } from './pages/UsageAnalytics'
 import { DemoPage } from './pages/auth/DemoPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { SignUpPage } from './pages/auth/SignUpPage'
@@ -31,6 +32,7 @@ function App() {
                 }
               >
                 <Route index element={<Dashboard />} />
+                <Route path="usage" element={<UsageAnalytics />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
               <Route path="/login" element={<LoginPage />} />
