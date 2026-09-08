@@ -1,8 +1,12 @@
-import { Box, Stack, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
 import {
   AutoAwesomeRounded,
+  CompareArrowsRounded,
+  MailOutlineRounded,
   SendRounded,
   StopRounded,
+  SummarizeRounded,
+  TodayRounded,
 } from '@mui/icons-material'
 import {
   AuiIf,
@@ -35,6 +39,25 @@ const assistantBubble = {
   py: 1.5,
   maxWidth: '82%',
 } as const
+
+const starterPrompts = [
+  {
+    icon: TodayRounded,
+    label: 'Plan my week and pick the top three priorities',
+  },
+  {
+    icon: MailOutlineRounded,
+    label: 'Draft a friendly follow-up email to a client',
+  },
+  {
+    icon: CompareArrowsRounded,
+    label: 'Compare two options and recommend one',
+  },
+  {
+    icon: SummarizeRounded,
+    label: 'Summarize my notes into next steps',
+  },
+] as const
 
 function MessageText() {
   return (
@@ -174,6 +197,29 @@ function EmptyThread() {
             sends them.
           </Typography>
         </Box>
+        <Stack spacing={1} sx={{ width: '100%', maxWidth: 420, mt: 1 }}>
+          {starterPrompts.map(({ icon: Icon, label }) => (
+            <ThreadPrimitive.Suggestion
+              key={label}
+              prompt={label}
+              send
+              render={
+                <Button
+                  variant="outlined"
+                  startIcon={<Icon />}
+                  sx={{
+                    justifyContent: 'flex-start',
+                    px: 2,
+                    textAlign: 'left',
+                    color: 'text.primary',
+                  }}
+                />
+              }
+            >
+              {label}
+            </ThreadPrimitive.Suggestion>
+          ))}
+        </Stack>
       </Stack>
     </ThreadPrimitive.Empty>
   )
