@@ -15,7 +15,7 @@ export function DashboardLayout() {
   return (
     <Box
       sx={{
-        minHeight: '100vh',
+        height: '100dvh',
         display: 'flex',
         backgroundImage:
           'radial-gradient(60% 45% at 90% 0%, rgba(201, 104, 63, 0.1), transparent 70%), radial-gradient(50% 50% at 0% 30%, rgba(30, 91, 69, 0.08), transparent 70%)',
@@ -29,12 +29,24 @@ export function DashboardLayout() {
         sx={{
           flex: 1,
           minWidth: 0,
+          minHeight: 0,
           display: 'flex',
           flexDirection: 'column',
         }}
       >
         <DashboardHeader onOpenNav={() => setMobileOpen(true)} />
-        <Outlet />
+        <Box
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflowY: 'auto',
+            overscrollBehavior: 'contain',
+          }}
+        >
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   )
