@@ -11,6 +11,7 @@ export function Dashboard() {
       component="main"
       sx={{
         flex: 1,
+        minHeight: 0,
         display: 'flex',
         py: { xs: 2, md: 4 },
       }}
@@ -21,7 +22,8 @@ export function Dashboard() {
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          minHeight: { xs: 480, md: 640 },
+          minWidth: 0,
+          minHeight: { xs: 480, md: 0 },
           overflow: 'hidden',
           border: '1px solid',
           borderColor: 'divider',
