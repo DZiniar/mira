@@ -1,10 +1,16 @@
 import { List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material'
-import { ForumOutlined, SettingsOutlined } from '@mui/icons-material'
+import { ForumOutlined, InsightsOutlined, SettingsOutlined } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { radii } from '../../theme'
 
 const items = [
   { label: 'Chat', to: '/dashboard', icon: <ForumOutlined fontSize="small" />, end: true },
+  {
+    label: 'Usage & Analytics',
+    to: '/dashboard/usage',
+    icon: <InsightsOutlined fontSize="small" />,
+    end: false,
+  },
   {
     label: 'Settings',
     to: '/dashboard/settings',
