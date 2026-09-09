@@ -1,4 +1,5 @@
-import { Box, Button, Stack, Typography } from '@mui/material'
+import { useState } from 'react'
+import { Box, Button, Snackbar, Stack, Typography } from '@mui/material'
 import {
   AutoAwesomeRounded,
   CompareArrowsRounded,
@@ -14,10 +15,18 @@ import {
   MessagePartPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAui,
   useAuiState,
+  type ThreadMessage,
 } from '@assistant-ui/react'
 import { radii } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
+import {
+  chatCommandsHelp,
+  matchingChatCommands,
+  resolveChatCommand,
+  type ChatCommand,
+} from '../../lib/chat-commands'
 import { AgentStatus } from './AgentStatus'
 
 const userBubble = {
@@ -62,6 +71,23 @@ const starterPrompts = [
     prompt: 'Summarize my notes into next steps.',
   },
 ] as const
+
+/** Text of the newest assistant reply, used by the `/copy` command. */
+function lastAssistantText(messages: readonly ThreadMessage[]): string {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index]
+    if (message.role !== 'assistant') continue
+
+    const text = message.content
+      .filter((part) => part.type === 'text')
+      .map((part) => part.text)
+      .join('\n')
+      .trim()
+    if (text) return text
+  }
+
+  return ''
+}
 
 function MessageText() {
   return (
@@ -238,7 +264,148 @@ function EmptyThread() {
   )
 }
 
+function CommandMenu({
+  commands,
+  onSelect,
+}: {
+  commands: readonly ChatCommand[]
+  onSelect: (command: ChatCommand) => void
+}) {
+  return (
+    <Box
+      role="group"
+      aria-label="Chat commands"
+      sx={{
+        mb: 1,
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: `${radii.control}px`,
+        backgroundColor: '#FFFDF9',
+        overflow: 'hidden',
+      }}
+    >
+      {commands.map((command, index) => (
+        <Box
+          key={command.name}
+          component="button"
+          type="button"
+          // Keep the caret in the composer while picking with the mouse.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => onSelect(command)}
+          sx={{
+            display: 'flex',
+            alignItems: 'baseline',
+            gap: 1.5,
+            width: '100%',
+            minHeight: 44,
+            px: 2,
+            py: 1,
+            border: 0,
+            borderTop: index === 0 ? 0 : '1px solid',
+            borderColor: 'divider',
+            backgroundColor: 'transparent',
+            font: 'inherit',
+            textAlign: 'left',
+            cursor: 'pointer',
+            '&:hover': { backgroundColor: 'rgba(33, 29, 23, 0.04)' },
+          }}
+        >
+          <Typography
+            component="span"
+            variant="body2"
+            sx={{ minWidth: 64, fontWeight: 600, color: 'primary.main' }}
+          >
+            /{command.name}
+          </Typography>
+          <Typography
+            component="span"
+            variant="caption"
+            sx={{ color: 'text.secondary' }}
+          >
+            {command.description}
+          </Typography>
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
 function Composer() {
+  const aui = useAui()
+  const text = useAuiState((state) => state.thread.composer.text)
+  const [notice, setNotice] = useState<string | null>(null)
+  const matchingCommands = matchingChatCommands(text)
+
+  const appendAssistant = (message: string) => {
+    aui.thread.append({
+      role: 'assistant',
+      content: [{ type: 'text', text: message }],
+    })
+  }
+
+  const runCommand = (command: ChatCommand) => {
+    aui.thread.composer().setText('')
+
+    switch (command.name) {
+      case 'clear':
+        if (aui.thread.getState().isRunning) aui.thread.cancelRun()
+        aui.thread.reset()
+        return
+      case 'help':
+        appendAssistant(chatCommandsHelp())
+        return
+      case 'stop':
+        if (aui.thread.getState().isRunning) aui.thread.cancelRun()
+        else appendAssistant('Nothing is running right now.')
+        return
+      case 'copy': {
+        const reply = lastAssistantText(aui.thread.getState().messages)
+        if (!reply) {
+          appendAssistant('There is no reply to copy yet.')
+          return
+        }
+        if (!navigator.clipboard) {
+          appendAssistant('The clipboard is not available in this browser.')
+          return
+        }
+        void navigator.clipboard.writeText(reply).then(
+          () => setNotice('Last reply copied to the clipboard.'),
+          () =>
+            appendAssistant('The reply could not be copied to the clipboard.'),
+        )
+        return
+      }
+    }
+  }
+
+  /**
+   * Runs slash commands before assistant-ui turns the draft into a message.
+   * Returns whether the draft was consumed as a command.
+   */
+  const handleCommand = (event: { preventDefault(): void }): boolean => {
+    const draft = text.trim()
+    // A lone slash only opens the command menu; Enter should not send it.
+    if (draft === '/') {
+      event.preventDefault()
+      return true
+    }
+
+    const resolution = resolveChatCommand(text)
+    if (!resolution) return false
+
+    event.preventDefault()
+    if (resolution.type === 'unknown') {
+      aui.thread.composer().setText('')
+      appendAssistant(
+        `Unknown command ${resolution.input}. Type /help to see the available commands.`,
+      )
+      return true
+    }
+
+    runCommand(resolution.command)
+    return true
+  }
+
   return (
     <Box
       sx={{
@@ -275,7 +442,7 @@ function Composer() {
           color: 'text.primary',
           '&::placeholder': { color: 'text.secondary', opacity: 1 },
         },
-        '& button': {
+        '& form button': {
           width: 40,
           height: 40,
           flexShrink: 0,
@@ -296,9 +463,16 @@ function Composer() {
         },
       }}
     >
-      <ComposerPrimitive.Root>
+      {matchingCommands.length > 0 && (
+        <CommandMenu commands={matchingCommands} onSelect={runCommand} />
+      )}
+      <ComposerPrimitive.Root
+        onSubmit={(event) => {
+          handleCommand(event)
+        }}
+      >
         <ComposerPrimitive.Input
-          placeholder="Ask Mira anything…"
+          placeholder="Ask Mira anything… (type / for commands)"
           aria-label="Message Mira"
           rows={1}
           maxRows={6}
@@ -309,7 +483,14 @@ function Composer() {
           </ComposerPrimitive.Cancel>
         </AuiIf>
         <AuiIf condition={(state) => !state.thread.isRunning}>
-          <ComposerPrimitive.Send aria-label="Send message">
+          <ComposerPrimitive.Send
+            aria-label="Send message"
+            onClickCapture={(event) => {
+              // The send button calls the runtime directly, not the form.
+              if (!handleCommand(event)) return
+              event.stopPropagation()
+            }}
+          >
             <SendRounded fontSize="small" />
           </ComposerPrimitive.Send>
         </AuiIf>
@@ -319,8 +500,15 @@ function Composer() {
         component="p"
         sx={{ mt: 1, color: 'text.secondary' }}
       >
-        The agent is not connected yet; replies are streamed by the API.
+        The agent is not connected yet; replies are streamed by the API. Type /
+        for commands.
       </Typography>
+      <Snackbar
+        open={notice !== null}
+        autoHideDuration={3200}
+        onClose={() => setNotice(null)}
+        message={notice}
+      />
     </Box>
   )
 }
