@@ -128,13 +128,6 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
           overscrollBehavior: 'contain',
         }}
       >
-        <Typography
-          variant="overline"
-          component="p"
-          sx={{ px: 1, mb: 1, color: 'text.secondary' }}
-        >
-          Workspace
-        </Typography>
         <DashboardNav onNavigate={onNavigate} />
       </Box>
 

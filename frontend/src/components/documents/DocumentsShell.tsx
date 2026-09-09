@@ -1,0 +1,109 @@
+import type { ReactNode } from 'react'
+import { Box, Container, Paper, Stack, Typography } from '@mui/material'
+import { radii } from '../../theme'
+
+const cardSx = {
+  p: { xs: 3, md: 4 },
+  border: '1px solid',
+  borderColor: 'divider',
+  borderRadius: `${radii.surface}px`,
+  backgroundColor: 'background.paper',
+  boxShadow:
+    '0 1px 2px rgba(33, 29, 23, 0.04), 0 28px 64px -36px rgba(33, 29, 23, 0.2)',
+} as const
+
+type DocumentsShellProps = {
+  title: string
+  description: string
+  children?: ReactNode
+}
+
+/**
+ * Shared frame for the Documents section. Keeps the overline, page title and
+ * lead paragraph in the same rhythm as Settings and Usage & Analytics.
+ */
+export function DocumentsShell({
+  title,
+  description,
+  children,
+}: DocumentsShellProps) {
+  return (
+    <Container
+      maxWidth="md"
+      component="main"
+      sx={{ flex: 1, py: { xs: 3, md: 4 } }}
+    >
+      <Box sx={{ mb: { xs: 3, md: 4 } }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+          Documents
+        </Typography>
+        <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
+          {title}
+        </Typography>
+        <Typography
+          variant="body2"
+          component="p"
+          sx={{ color: 'text.secondary', maxWidth: 520 }}
+        >
+          {description}
+        </Typography>
+      </Box>
+
+      {children}
+    </Container>
+  )
+}
+
+type DocumentsEmptyStateProps = {
+  icon: ReactNode
+  title: string
+  description: string
+}
+
+/**
+ * Placeholder shown while the section has no data. The icon tile keeps the
+ * 48 px size used by the landing cards.
+ */
+export function DocumentsEmptyState({
+  icon,
+  title,
+  description,
+}: DocumentsEmptyStateProps) {
+  return (
+    <Paper elevation={0} sx={cardSx}>
+      <Stack
+        spacing={1.5}
+        sx={{ alignItems: 'center', textAlign: 'center', py: { xs: 4, md: 6 } }}
+      >
+        <Box
+          aria-hidden
+          sx={{
+            width: 48,
+            height: 48,
+            display: 'grid',
+            placeItems: 'center',
+            borderRadius: `${radii.control}px`,
+            backgroundColor: 'rgba(30, 91, 69, 0.08)',
+            color: 'primary.main',
+          }}
+        >
+          {icon}
+        </Box>
+        <Typography
+          variant="h3"
+          component="h2"
+          sx={{ fontSize: '1.125rem' }}
+        >
+          {title}
+        </Typography>
+        <Typography
+          variant="body2"
+          component="p"
+          sx={{ color: 'text.secondary', maxWidth: 400 }}
+        >
+          {description}
+        </Typography>
+      </Stack>
+    </Paper>
+  )
+}

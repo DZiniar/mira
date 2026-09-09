@@ -43,19 +43,23 @@ const assistantBubble = {
 const starterPrompts = [
   {
     icon: TodayRounded,
-    label: 'Plan my week and pick the top three priorities',
+    label: 'Plan my week',
+    prompt: 'Help me plan my week and pick the top three priorities.',
   },
   {
     icon: MailOutlineRounded,
-    label: 'Draft a friendly follow-up email to a client',
+    label: 'Draft an email',
+    prompt: 'Draft a friendly follow-up email to a client.',
   },
   {
     icon: CompareArrowsRounded,
-    label: 'Compare two options and recommend one',
+    label: 'Compare options',
+    prompt: 'Compare two options for me and recommend one.',
   },
   {
     icon: SummarizeRounded,
-    label: 'Summarize my notes into next steps',
+    label: 'Summarize notes',
+    prompt: 'Summarize my notes into next steps.',
   },
 ] as const
 
@@ -166,7 +170,7 @@ function EmptyThread() {
           alignItems: 'center',
           justifyContent: 'center',
           px: { xs: 3, md: 6 },
-          py: { xs: 6, md: 8 },
+          py: { xs: 4, md: 5 },
           textAlign: 'center',
         }}
       >
@@ -197,11 +201,20 @@ function EmptyThread() {
             sends them.
           </Typography>
         </Box>
-        <Stack spacing={1} sx={{ width: '100%', maxWidth: 420, mt: 1 }}>
-          {starterPrompts.map(({ icon: Icon, label }) => (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+            gap: 1,
+            width: '100%',
+            maxWidth: 520,
+            mt: 1,
+          }}
+        >
+          {starterPrompts.map(({ icon: Icon, label, prompt }) => (
             <ThreadPrimitive.Suggestion
               key={label}
-              prompt={label}
+              prompt={prompt}
               send
               render={
                 <Button
@@ -219,7 +232,7 @@ function EmptyThread() {
               {label}
             </ThreadPrimitive.Suggestion>
           ))}
-        </Stack>
+        </Box>
       </Stack>
     </ThreadPrimitive.Empty>
   )
