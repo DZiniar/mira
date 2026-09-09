@@ -3,6 +3,7 @@ import { radii } from '../theme'
 import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
 import { TokenUsage } from '../components/chat/TokenUsage'
+import { Logo } from '../components/Logo'
 
 export function Dashboard() {
   return (
@@ -44,27 +45,13 @@ export function Dashboard() {
             borderColor: 'divider',
           }}
         >
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 40,
-              height: 40,
-              borderRadius: `${radii.control}px`,
-              backgroundColor: 'primary.main',
-              color: 'primary.contrastText',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '1.0625rem',
-              fontWeight: 600,
-            }}
-          >
-            M
-          </Box>
           <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 600, lineHeight: 1.2 }}>
-              Mira
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            <Logo fontSize="1.375rem" />
+            <Typography
+              variant="caption"
+              component="p"
+              sx={{ mt: 0.5, color: 'text.secondary' }}
+            >
               New conversation
             </Typography>
           </Box>

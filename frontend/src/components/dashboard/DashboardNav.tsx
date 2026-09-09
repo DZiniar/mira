@@ -27,18 +27,6 @@ const groups = [
         icon: <ForumOutlined fontSize="small" />,
         end: true,
       },
-      {
-        label: 'Usage & Analytics',
-        to: '/dashboard/usage',
-        icon: <InsightsOutlined fontSize="small" />,
-        end: false,
-      },
-      {
-        label: 'Settings',
-        to: '/dashboard/settings',
-        icon: <SettingsOutlined fontSize="small" />,
-        end: false,
-      },
     ],
   },
   {
@@ -61,6 +49,23 @@ const groups = [
         to: '/dashboard/documents',
         icon: <DescriptionOutlined fontSize="small" />,
         end: true,
+      },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      {
+        label: 'Usage & Analytics',
+        to: '/dashboard/usage',
+        icon: <InsightsOutlined fontSize="small" />,
+        end: false,
+      },
+      {
+        label: 'Settings',
+        to: '/dashboard/settings',
+        icon: <SettingsOutlined fontSize="small" />,
+        end: false,
       },
     ],
   },
