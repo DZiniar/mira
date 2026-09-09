@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Box, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import { useTokenUsage } from '../../lib/token-usage'
 
 const tokenFormat = new Intl.NumberFormat('en-US')
@@ -60,24 +60,25 @@ export function TokenUsage() {
   )} received in ${usage.replies} ${replyWord}. Stored in this browser.`
 
   return (
-    <Box
+    <Stack
+      direction="row"
+      spacing={1}
       title={details}
-      sx={{ ml: 'auto', flexShrink: 0, textAlign: 'right' }}
+      sx={{ ml: 'auto', flexShrink: 0, alignItems: 'baseline' }}
     >
-      <Typography
-        variant="caption"
-        component="p"
-        sx={{ color: 'text.secondary' }}
-      >
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         Tokens used
       </Typography>
       <Typography
         variant="body2"
-        component="p"
-        sx={{ fontWeight: 600, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}
+        sx={{
+          fontWeight: 600,
+          lineHeight: 1.2,
+          fontVariantNumeric: 'tabular-nums',
+        }}
       >
         {tokenFormat.format(animatedTotal)}
       </Typography>
-    </Box>
+    </Stack>
   )
 }

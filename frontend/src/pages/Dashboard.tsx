@@ -45,7 +45,7 @@ export function Dashboard() {
             borderColor: 'divider',
           }}
         >
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
             <Logo fontSize="1.375rem" />
             <Typography
               variant="caption"
