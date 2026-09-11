@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Box, Button, Snackbar, Stack, Typography } from '@mui/material'
 import {
+  AutoAwesomeRounded,
   CompareArrowsRounded,
   MailOutlineRounded,
   SendRounded,
@@ -27,7 +28,6 @@ import {
   type ChatCommand,
 } from '../../lib/chat-commands'
 import { AgentStatus } from './AgentStatus'
-import { Logo } from '../Logo'
 
 const userBubble = {
   alignSelf: 'flex-end',
@@ -200,7 +200,20 @@ function EmptyThread() {
           textAlign: 'center',
         }}
       >
-        <Logo fontSize="2.5rem" />
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 56,
+            height: 56,
+            borderRadius: `${radii.surface}px`,
+            display: 'grid',
+            placeItems: 'center',
+            backgroundColor: 'rgba(30, 91, 69, 0.08)',
+            color: 'primary.main',
+          }}
+        >
+          <AutoAwesomeRounded />
+        </Box>
         <Box sx={{ maxWidth: 420 }}>
           <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
             Ready when you are
@@ -265,8 +278,8 @@ function CommandMenu({
       sx={{
         // Float above the composer: opening the menu must not move the thread.
         position: 'absolute',
-        left: { xs: 2, md: 3 },
-        right: { xs: 2, md: 3 },
+        left: { xs: 3, md: 6 },
+        right: { xs: 3, md: 6 },
         bottom: '100%',
         zIndex: 2,
         border: '1px solid',
