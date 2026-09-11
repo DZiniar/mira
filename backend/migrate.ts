@@ -1,5 +1,6 @@
 import { getMigrations } from 'better-auth/db/migration'
 import { auth } from './auth'
+import { initChatSchema } from './chat-store'
 
 const { runMigrations, toBeCreated, toBeAdded } = await getMigrations(
   auth.options,
@@ -13,4 +14,5 @@ for (const table of toBeAdded) {
 }
 
 await runMigrations()
-console.info('Auth schema is up to date.')
+initChatSchema()
+console.info('Auth and chat schemas are up to date.')

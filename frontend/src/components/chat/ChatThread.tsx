@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Box, Button, Snackbar, Stack, Typography } from '@mui/material'
 import {
-  AutoAwesomeRounded,
   CompareArrowsRounded,
   MailOutlineRounded,
   SendRounded,
@@ -28,6 +27,7 @@ import {
   type ChatCommand,
 } from '../../lib/chat-commands'
 import { AgentStatus } from './AgentStatus'
+import { Logo } from '../Logo'
 
 const userBubble = {
   alignSelf: 'flex-end',
@@ -200,20 +200,7 @@ function EmptyThread() {
           textAlign: 'center',
         }}
       >
-        <Box
-          aria-hidden="true"
-          sx={{
-            width: 56,
-            height: 56,
-            borderRadius: `${radii.surface}px`,
-            display: 'grid',
-            placeItems: 'center',
-            backgroundColor: 'rgba(30, 91, 69, 0.08)',
-            color: 'primary.main',
-          }}
-        >
-          <AutoAwesomeRounded />
-        </Box>
+        <Logo fontSize="2.5rem" />
         <Box sx={{ maxWidth: 420 }}>
           <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
             Ready when you are
@@ -336,7 +323,11 @@ function CommandMenu({
   )
 }
 
-function Composer() {
+function Composer({
+  onNewConversation,
+}: {
+  onNewConversation?: (() => void) | undefined
+}) {
   const aui = useAui()
   const text = useAuiState((state) => state.thread.composer.text)
   const [notice, setNotice] = useState<string | null>(null)
@@ -356,6 +347,8 @@ function Composer() {
       case 'clear':
         if (aui.thread.getState().isRunning) aui.thread.cancelRun()
         aui.thread.reset()
+        // The next message starts a new saved conversation.
+        onNewConversation?.()
         return
       case 'help':
         appendAssistant(chatCommandsHelp())
@@ -521,7 +514,11 @@ function Composer() {
 }
 
 /** Chat panel body: message list plus composer, built from assistant-ui primitives. */
-export function ChatThread() {
+export function ChatThread({
+  onNewConversation,
+}: {
+  onNewConversation?: (() => void) | undefined
+}) {
   return (
     <Box sx={{ flex: 1, minHeight: 0 }}>
       <ThreadPrimitive.Root
@@ -550,7 +547,7 @@ export function ChatThread() {
             </Stack>
           </Box>
         </ThreadPrimitive.Viewport>
-        <Composer />
+        <Composer onNewConversation={onNewConversation} />
       </ThreadPrimitive.Root>
     </Box>
   )

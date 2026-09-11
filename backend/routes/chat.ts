@@ -3,6 +3,14 @@ import { zValidator } from '@hono/zod-validator'
 import { z } from 'zod'
 import { stream } from 'hono/streaming'
 import type { AppEnv } from '../middleware/session'
+import {
+  addChatMessage,
+  createChatThread,
+  getChatThread,
+  listChatThreads,
+  titleFromMessage,
+  type ChatThreadSummary,
+} from '../chat-store'
 
 /**
  * Statuses the agent reports while it works on a reply. Keep in sync with
@@ -22,6 +30,7 @@ export type AgentStatus = (typeof agentStatuses)[number]
 
 /** One line of the newline-delimited JSON stream returned by `POST /messages`. */
 type ChatEvent =
+  | { type: 'thread'; threadId: string; title: string }
   | { type: 'status'; status: AgentStatus }
   | { type: 'text'; delta: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
@@ -40,15 +49,24 @@ function estimateTokens(text: string): number {
 }
 
 /**
- * Chat API skeleton. The agent runtime is not connected yet, so the backend
- * streams a fixed stand-in reply: it proves the auth boundary and the streaming
- * pipeline end to end.
+ * Chat API. Conversations are stored in SQLite per user: every request either
+ * opens an existing thread or creates one, the user message is written before
+ * the reply starts streaming, and the assistant answer is saved when the run
+ * ends (or with the text produced so far when it is cancelled).
  */
 export const chatRoutes = new Hono<AppEnv>()
   .get('/threads', (c) => {
     const session = c.get('session')!
-    // TODO: load threads for session.user.id from the database.
-    return c.json({ threads: [], ownerId: session.user.id })
+    return c.json({ threads: listChatThreads(session.user.id) })
+  })
+  .get('/threads/:threadId', (c) => {
+    const session = c.get('session')!
+    const thread = getChatThread(session.user.id, c.req.param('threadId'))
+
+    if (!thread) {
+      return c.json({ error: 'Conversation not found.' }, 404)
+    }
+    return c.json(thread)
   })
   .post(
     '/messages',
@@ -60,14 +78,30 @@ export const chatRoutes = new Hono<AppEnv>()
       }),
     ),
     (c) => {
-      c.get('session')
-      const { message } = c.req.valid('json')
+      const session = c.get('session')!
+      const { threadId: requestedThreadId, message } = c.req.valid('json')
+
+      let thread: ChatThreadSummary
+      if (requestedThreadId) {
+        const existing = getChatThread(session.user.id, requestedThreadId)
+        if (!existing) {
+          return c.json({ error: 'Conversation not found.' }, 404)
+        }
+        thread = existing
+      } else {
+        thread = createChatThread(
+          session.user.id,
+          titleFromMessage(message),
+        )
+      }
+
+      addChatMessage(thread.id, 'user', message)
 
       c.header('Content-Type', 'application/x-ndjson; charset=utf-8')
       c.header('Cache-Control', 'no-store')
 
-      // NDJSON stream: one JSON event per line, so status updates and reply
-      // text travel over one connection and the client can tell them apart.
+      // NDJSON stream: one JSON event per line, so the thread id, status
+      // updates, reply text and usage travel over one connection.
       return stream(c, async (stream) => {
         const emit = async (event: ChatEvent) => {
           if (stream.aborted) return false
@@ -81,28 +115,58 @@ export const chatRoutes = new Hono<AppEnv>()
           return !stream.aborted
         }
 
-        if (!(await step('planning', 400))) return
-        if (!(await step('thinking', 600))) return
-        if (!(await step('waiting', 400))) return
-        if (!(await emit({ type: 'status', status: 'executing' }))) return
-
-        const reply = [
-          'Mira is not connected to an agent yet.',
-          'This reply is streamed live by the API, so the chat pipeline works end to end.',
-          `You sent: "${message}"`,
-        ].join(' ')
-
-        for (const chunk of toChunks(reply)) {
-          if (!(await emit({ type: 'text', delta: chunk }))) return
-          await stream.sleep(40)
+        let answer = ''
+        let saved = false
+        const saveAnswer = () => {
+          if (saved || answer.trim() === '') return
+          addChatMessage(thread.id, 'assistant', answer)
+          saved = true
         }
 
-        await emit({
-          type: 'usage',
-          inputTokens: estimateTokens(message),
-          outputTokens: estimateTokens(reply),
-        })
-        await emit({ type: 'status', status: 'completed' })
+        try {
+          // The client needs the id of a freshly created thread to keep
+          // appending to it; for an existing one this is the same id.
+          if (
+            !(await emit({
+              type: 'thread',
+              threadId: thread.id,
+              title: thread.title,
+            }))
+          ) {
+            return
+          }
+
+          if (!(await step('planning', 400))) return
+          if (!(await step('thinking', 600))) return
+          if (!(await step('waiting', 400))) return
+          if (!(await emit({ type: 'status', status: 'executing' }))) return
+
+          const reply = [
+            'Mira is not connected to an agent yet.',
+            'This reply is streamed live by the API and saved to your history, so the chat pipeline works end to end.',
+            `You sent: "${message}"`,
+          ].join(' ')
+
+          for (const chunk of toChunks(reply)) {
+            if (!(await emit({ type: 'text', delta: chunk }))) return
+            answer += chunk
+            await stream.sleep(40)
+          }
+
+          await emit({
+            type: 'usage',
+            inputTokens: estimateTokens(message),
+            outputTokens: estimateTokens(reply),
+          })
+
+          // Save before `completed`: the list refresh triggered by that event
+          // must already see the finished reply.
+          saveAnswer()
+          await emit({ type: 'status', status: 'completed' })
+        } finally {
+          // A cancelled run keeps the part the user has already seen.
+          saveAnswer()
+        }
       })
     },
   )
