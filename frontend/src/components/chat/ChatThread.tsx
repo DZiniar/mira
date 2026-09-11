@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Box, Button, Snackbar, Stack, Typography } from '@mui/material'
 import {
-  AutoAwesomeRounded,
   CompareArrowsRounded,
   MailOutlineRounded,
   SendRounded,
@@ -28,6 +27,7 @@ import {
   type ChatCommand,
 } from '../../lib/chat-commands'
 import { AgentStatus } from './AgentStatus'
+import { Logo } from '../Logo'
 
 const userBubble = {
   alignSelf: 'flex-end',
@@ -200,20 +200,7 @@ function EmptyThread() {
           textAlign: 'center',
         }}
       >
-        <Box
-          aria-hidden="true"
-          sx={{
-            width: 56,
-            height: 56,
-            borderRadius: `${radii.surface}px`,
-            display: 'grid',
-            placeItems: 'center',
-            backgroundColor: 'rgba(30, 91, 69, 0.08)',
-            color: 'primary.main',
-          }}
-        >
-          <AutoAwesomeRounded />
-        </Box>
+        <Logo fontSize="2.5rem" />
         <Box sx={{ maxWidth: 420 }}>
           <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
             Ready when you are
@@ -276,11 +263,17 @@ function CommandMenu({
       role="group"
       aria-label="Chat commands"
       sx={{
-        mb: 1,
+        // Float above the composer: opening the menu must not move the thread.
+        position: 'absolute',
+        left: { xs: 2, md: 3 },
+        right: { xs: 2, md: 3 },
+        bottom: '100%',
+        zIndex: 2,
         border: '1px solid',
         borderColor: 'divider',
         borderRadius: `${radii.control}px`,
         backgroundColor: '#FFFDF9',
+        boxShadow: '0 16px 40px -20px rgba(33, 29, 23, 0.28)',
         overflow: 'hidden',
       }}
     >
@@ -409,6 +402,7 @@ function Composer() {
   return (
     <Box
       sx={{
+        position: 'relative',
         px: { xs: 2, md: 3 },
         pt: 2,
         pb: { xs: 2, md: 3 },
