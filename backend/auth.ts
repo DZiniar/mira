@@ -1,15 +1,7 @@
-import { mkdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import Database from 'better-sqlite3'
 import { betterAuth } from 'better-auth'
 import { anonymous } from 'better-auth/plugins'
 import { config, socialProviders } from './config'
-
-const databaseFile = resolve(process.cwd(), config.databasePath)
-mkdirSync(dirname(databaseFile), { recursive: true })
-
-const db = new Database(databaseFile)
-db.pragma('journal_mode = WAL')
+import { db } from './db'
 
 export const auth = betterAuth({
   appName: 'Mira',

@@ -4,6 +4,7 @@ const apiBase = import.meta.env.VITE_API_URL ?? ''
 
 /** One event of the newline-delimited JSON stream returned by the API. */
 export type ChatEvent =
+  | { type: 'thread'; threadId: string; title: string }
   | { type: 'status'; status: AgentRunStatus }
   | { type: 'text'; delta: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
@@ -23,6 +24,13 @@ function parseEvent(line: string): ChatEvent | null {
   if (typeof payload !== 'object' || payload === null) return null
   const event = payload as Record<string, unknown>
 
+  if (
+    event.type === 'thread' &&
+    typeof event.threadId === 'string' &&
+    typeof event.title === 'string'
+  ) {
+    return { type: 'thread', threadId: event.threadId, title: event.title }
+  }
   if (event.type === 'status' && isAgentStatus(event.status)) {
     return { type: 'status', status: event.status }
   }
@@ -50,12 +58,19 @@ function parseEvent(line: string): ChatEvent | null {
  */
 export async function* streamChatReply(
   message: string,
-  signal: AbortSignal,
+  {
+    threadId,
+    signal,
+  }: {
+    /** Existing conversation to continue; omit to start a new one. */
+    threadId?: string | null
+    signal: AbortSignal
+  },
 ): AsyncGenerator<ChatEvent> {
   const response = await fetch(`${apiBase}/api/chat/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify(threadId ? { message, threadId } : { message }),
     credentials: 'include',
     signal,
   })

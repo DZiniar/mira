@@ -1,8 +1,10 @@
 import { serve } from '@hono/node-server'
 import { app } from './app'
 import { ensureDemoAccount } from './auth'
+import { initChatSchema } from './chat-store'
 import { config } from './config'
 
+initChatSchema()
 await ensureDemoAccount()
 
 serve({ fetch: app.fetch, port: config.port }, (info) => {
