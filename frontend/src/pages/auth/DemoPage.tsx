@@ -95,7 +95,7 @@ export function DemoPage() {
         sx={{
           mt: 3,
           p: 2,
-          backgroundColor: 'rgba(33, 29, 23, 0.04)',
+          backgroundColor: 'rgba(29, 26, 21, 0.04)',
           borderRadius: `${radii.surface}px`,
         }}
       >

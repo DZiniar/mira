@@ -37,7 +37,7 @@ export function LandingHeader() {
       position="sticky"
       elevation={0}
       sx={{
-        backgroundColor: 'rgba(247, 242, 232, 0.82)',
+        backgroundColor: 'rgba(247, 242, 231, 0.82)',
         backdropFilter: 'blur(14px)',
         borderBottom: '1px solid',
         borderColor: 'divider',

@@ -1,3 +1,5 @@
+import { chartColors } from '../theme'
+
 /**
  * Placeholder usage data for the analytics page. The backend does not store
  * conversation history yet, so the page ships with a fixed demo dataset that
@@ -159,10 +161,4 @@ export const usagePeriods: { value: UsagePeriod; label: string }[] = [
 ]
 
 /** Brand-aligned series colours shared by the charts and their legends. */
-export const usageChartColors = [
-  '#1E5B45',
-  '#A8502D',
-  '#6C8A78',
-  '#C9855F',
-  '#8A7A62',
-] as const
+export const usageChartColors = chartColors
