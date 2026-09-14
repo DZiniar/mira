@@ -8,6 +8,7 @@ import {
   DialogTitle,
   IconButton,
   Snackbar,
+  Stack,
   TextField,
   Tooltip,
   Typography,
@@ -21,11 +22,20 @@ import {
   ShareOutlined,
 } from '@mui/icons-material'
 import { createChatShareLink, downloadChatExport } from '../../lib/chat-share'
+import { radii } from '../../theme'
 
 const headerAction = {
-  width: 44,
-  height: 44,
+  position: 'relative',
+  width: 36,
+  height: 36,
+  borderRadius: `${radii.control}px`,
   color: 'text.secondary',
+  // 36 px is the visual size; the hit area stays a 44 px touch target.
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    inset: -4,
+  },
   '&:hover': { color: 'text.primary', backgroundColor: 'rgba(29, 26, 21, 0.06)' },
   '&.Mui-disabled': { color: 'rgba(29, 26, 21, 0.25)' },
 } as const
@@ -96,30 +106,36 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
 
   return (
     <>
-      <Tooltip title="Export conversation">
-        <span>
-          <IconButton
-            aria-label="Export conversation"
-            disabled={!threadId}
-            onClick={exportConversation}
-            sx={{ ...headerAction, display: { xs: 'none', sm: 'inline-flex' } }}
-          >
-            <FileDownloadOutlined fontSize="small" />
-          </IconButton>
-        </span>
-      </Tooltip>
-      <Tooltip title="Share conversation">
-        <span>
-          <IconButton
-            aria-label="Share conversation"
-            disabled={!threadId}
-            onClick={openShareDialog}
-            sx={headerAction}
-          >
-            <ShareOutlined fontSize="small" />
-          </IconButton>
-        </span>
-      </Tooltip>
+      <Stack
+        direction="row"
+        spacing={0.5}
+        sx={{ alignItems: 'center', flexShrink: 0 }}
+      >
+        <Tooltip title="Export conversation" placement="bottom">
+          <span style={{ display: 'inline-flex' }}>
+            <IconButton
+              aria-label="Export conversation"
+              disabled={!threadId}
+              onClick={exportConversation}
+              sx={{ ...headerAction, display: { xs: 'none', sm: 'inline-flex' } }}
+            >
+              <FileDownloadOutlined fontSize="small" />
+            </IconButton>
+          </span>
+        </Tooltip>
+        <Tooltip title="Share conversation" placement="bottom">
+          <span style={{ display: 'inline-flex' }}>
+            <IconButton
+              aria-label="Share conversation"
+              disabled={!threadId}
+              onClick={openShareDialog}
+              sx={headerAction}
+            >
+              <ShareOutlined fontSize="small" />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </Stack>
 
       <Dialog
         open={open}

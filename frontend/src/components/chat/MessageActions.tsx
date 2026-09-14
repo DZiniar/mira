@@ -17,9 +17,18 @@ import { requestChatRegeneration } from '../../lib/chat-model'
 import { radii } from '../../theme'
 
 const actionButton = {
-  width: 44,
-  height: 44,
+  position: 'relative',
+  width: 36,
+  height: 36,
+  p: 0.5,
+  borderRadius: `${radii.control}px`,
   color: 'text.secondary',
+  // 36 px is the visual size; the hit area stays a 44 px touch target.
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    inset: -4,
+  },
   '&:hover': {
     color: 'text.primary',
     backgroundColor: 'rgba(29, 26, 21, 0.06)',
@@ -31,7 +40,7 @@ function CopyAction() {
   const copied = useAuiState((state) => state.message.isCopied)
 
   return (
-    <Tooltip title={copied ? 'Copied' : 'Copy message'}>
+    <Tooltip title={copied ? 'Copied' : 'Copy message'} placement="bottom">
       <ActionBarPrimitive.Copy
         copiedDuration={1600}
         aria-label="Copy message"
@@ -45,7 +54,7 @@ function CopyAction() {
 
 function EditAction() {
   return (
-    <Tooltip title="Edit message">
+    <Tooltip title="Edit message" placement="bottom">
       <ActionBarPrimitive.Edit
         aria-label="Edit message"
         render={<IconButton sx={actionButton} />}
@@ -58,7 +67,7 @@ function EditAction() {
 
 function RegenerateAction() {
   return (
-    <Tooltip title="Regenerate reply">
+    <Tooltip title="Regenerate reply" placement="bottom">
       <ActionBarPrimitive.Reload
         aria-label="Regenerate reply"
         onClick={() => requestChatRegeneration()}
@@ -86,7 +95,7 @@ function BranchControls() {
         paddingInline: 4,
       }}
     >
-      <Tooltip title="Previous version">
+      <Tooltip title="Previous version" placement="bottom">
         <BranchPickerPrimitive.Previous
           aria-label="Previous version"
           render={<IconButton sx={actionButton} />}
@@ -101,7 +110,7 @@ function BranchControls() {
       >
         <BranchPickerPrimitive.Number /> / <BranchPickerPrimitive.Count />
       </Typography>
-      <Tooltip title="Next version">
+      <Tooltip title="Next version" placement="bottom">
         <BranchPickerPrimitive.Next
           aria-label="Next version"
           render={<IconButton sx={actionButton} />}
@@ -113,7 +122,18 @@ function BranchControls() {
   )
 }
 
-function ActionsRow({ children }: { children: ReactNode }) {
+/**
+ * Action row under a bubble. The negative inline margin cancels the icon
+ * button's own padding, so the first icon sits flush with the bubble edge
+ * instead of floating a few pixels away from it.
+ */
+function ActionsRow({
+  edge,
+  children,
+}: {
+  edge: 'start' | 'end'
+  children: ReactNode
+}) {
   return (
     <Stack
       className="mira-message-actions"
@@ -122,6 +142,9 @@ function ActionsRow({ children }: { children: ReactNode }) {
       sx={{
         alignItems: 'center',
         flexWrap: 'wrap',
+        mt: 0.25,
+        ml: edge === 'start' ? '-8px' : 0,
+        mr: edge === 'end' ? '-8px' : 0,
         opacity: 0,
         pointerEvents: 'none',
         transition: 'opacity 160ms ease',
@@ -137,7 +160,7 @@ function ActionsRow({ children }: { children: ReactNode }) {
 /** Copy and edit controls shown under a user message. */
 export function UserMessageActions() {
   return (
-    <ActionsRow>
+    <ActionsRow edge="end">
       <CopyAction />
       <EditAction />
     </ActionsRow>
@@ -152,7 +175,7 @@ export function AssistantMessageActions() {
   if (isRunning) return null
 
   return (
-    <ActionsRow>
+    <ActionsRow edge="start">
       <CopyAction />
       <RegenerateAction />
       <BranchControls />

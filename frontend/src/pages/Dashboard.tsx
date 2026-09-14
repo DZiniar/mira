@@ -131,8 +131,9 @@ export function Dashboard() {
           spacing={1.5}
           sx={{
             alignItems: 'center',
+            minHeight: 64,
             px: { xs: 2, md: 3 },
-            py: 2,
+            py: 1.5,
             borderBottom: '1px solid',
             borderColor: 'divider',
           }}
