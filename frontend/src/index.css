@@ -6,7 +6,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #f7f2e7;
+  background-color: #ffffff;
 }
 
 body {
@@ -17,12 +17,12 @@ body {
 }
 
 ::selection {
-  background-color: #1b5841;
-  color: #fbf8f0;
+  background-color: #0969da;
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid #1b5841;
+  outline: 2px solid #0969da;
   outline-offset: 3px;
   border-radius: 4px;
 }

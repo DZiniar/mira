@@ -31,9 +31,9 @@ const actionButton = {
   },
   '&:hover': {
     color: 'text.primary',
-    backgroundColor: 'rgba(29, 26, 21, 0.06)',
+    backgroundColor: 'rgba(31, 35, 40, 0.06)',
   },
-  '&.Mui-disabled': { color: 'rgba(29, 26, 21, 0.25)' },
+  '&.Mui-disabled': { color: 'rgba(31, 35, 40, 0.25)' },
 } as const
 
 function CopyAction() {
@@ -90,7 +90,7 @@ function BranchControls() {
         display: 'flex',
         alignItems: 'center',
         gap: 4,
-        border: '1px solid rgba(29, 26, 21, 0.12)',
+        border: '1px solid rgba(31, 35, 40, 0.12)',
         borderRadius: `${radii.subtle}px`,
         paddingInline: 4,
       }}

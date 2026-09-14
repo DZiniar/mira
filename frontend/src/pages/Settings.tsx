@@ -26,7 +26,7 @@ const cardSx = {
   borderRadius: `${radii.surface}px`,
   backgroundColor: 'background.paper',
   boxShadow:
-    '0 1px 2px rgba(29, 26, 21, 0.04), 0 28px 64px -36px rgba(29, 26, 21, 0.2)',
+    '0 1px 2px rgba(31, 35, 40, 0.04), 0 28px 64px -36px rgba(31, 35, 40, 0.2)',
 } as const
 
 const sectionTitleSx = { fontSize: '1.125rem', mb: 0.5 } as const

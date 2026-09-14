@@ -9,7 +9,7 @@ const cardSx = {
   borderRadius: `${radii.surface}px`,
   backgroundColor: 'background.paper',
   boxShadow:
-    '0 1px 2px rgba(29, 26, 21, 0.04), 0 28px 64px -36px rgba(29, 26, 21, 0.2)',
+    '0 1px 2px rgba(31, 35, 40, 0.04), 0 28px 64px -36px rgba(31, 35, 40, 0.2)',
 } as const
 
 type DocumentsShellProps = {
@@ -83,7 +83,7 @@ export function DocumentsEmptyState({
             display: 'grid',
             placeItems: 'center',
             borderRadius: `${radii.control}px`,
-            backgroundColor: 'rgba(27, 88, 65, 0.08)',
+            backgroundColor: 'rgba(9, 105, 218, 0.08)',
             color: 'primary.main',
           }}
         >
