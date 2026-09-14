@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { HTTPException } from 'hono/http-exception'
 import { auth } from './auth'
+import { getSharedChatThread } from './chat-store'
 import { config, socialProviders } from './config'
 import {
   requireSession,
@@ -45,6 +46,15 @@ app.get('/api/me', sessionMiddleware, (c) => {
     throw new HTTPException(401, { message: 'Not signed in.' })
   }
   return c.json(session)
+})
+
+// Public read-only conversation behind a share token; no session required.
+app.get('/api/shared/:token', (c) => {
+  const thread = getSharedChatThread(c.req.param('token'))
+  if (!thread) {
+    return c.json({ error: 'Conversation not found.' }, 404)
+  }
+  return c.json(thread)
 })
 
 app.use('/api/chat/*', sessionMiddleware, requireSession)

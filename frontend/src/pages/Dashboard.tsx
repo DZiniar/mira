@@ -15,6 +15,7 @@ import type { ThreadMessageLike } from '@assistant-ui/react'
 import { radii } from '../theme'
 import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
+import { ChatThreadActions } from '../components/chat/ChatThreadActions'
 import { RecentThreads } from '../components/chat/RecentThreads'
 import { TokenUsage } from '../components/chat/TokenUsage'
 import { Logo } from '../components/Logo'
@@ -219,6 +220,12 @@ export function Dashboard() {
                   </Typography>
                 )}
               </Stack>
+
+              <ChatThreadActions
+                key={currentThreadId ?? 'new'}
+                threadId={currentThreadId}
+                title={title || 'Mira conversation'}
+              />
 
               <Stack
                 direction="row"

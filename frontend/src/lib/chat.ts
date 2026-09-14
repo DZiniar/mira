@@ -60,17 +60,24 @@ export async function* streamChatReply(
   message: string,
   {
     threadId,
+    regenerate,
     signal,
   }: {
     /** Existing conversation to continue; omit to start a new one. */
     threadId?: string | null
+    /** Ask for another answer to the last stored prompt, without saving it twice. */
+    regenerate?: boolean
     signal: AbortSignal
   },
 ): AsyncGenerator<ChatEvent> {
   const response = await fetch(`${apiBase}/api/chat/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(threadId ? { message, threadId } : { message }),
+    body: JSON.stringify({
+      message,
+      ...(threadId ? { threadId } : {}),
+      ...(regenerate ? { regenerate: true } : {}),
+    }),
     credentials: 'include',
     signal,
   })

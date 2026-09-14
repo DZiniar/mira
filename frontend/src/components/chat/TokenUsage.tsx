@@ -66,7 +66,10 @@ export function TokenUsage() {
       title={details}
       sx={{ ml: 'auto', flexShrink: 0, alignItems: 'baseline' }}
     >
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+      <Typography
+        variant="caption"
+        sx={{ display: { xs: 'none', sm: 'block' }, color: 'text.secondary' }}
+      >
         Tokens used
       </Typography>
       <Typography

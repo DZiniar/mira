@@ -5,10 +5,12 @@ import { stream } from 'hono/streaming'
 import type { AppEnv } from '../middleware/session'
 import {
   addChatMessage,
+  createChatShare,
   createChatThread,
   getChatThread,
   listChatThreads,
   titleFromMessage,
+  type ChatThreadDetail,
   type ChatThreadSummary,
 } from '../chat-store'
 
@@ -48,6 +50,16 @@ function estimateTokens(text: string): number {
   return Math.max(1, Math.ceil(text.trim().length / 4))
 }
 
+/** Markdown transcript of a conversation, used by the export action. */
+function threadToMarkdown(thread: ChatThreadDetail): string {
+  const lines = [`# ${thread.title}`, '']
+  for (const message of thread.messages) {
+    const author = message.role === 'user' ? 'You' : 'Mira'
+    lines.push(`**${author}**`, '', message.content, '')
+  }
+  return lines.join('\n').trimEnd() + '\n'
+}
+
 /**
  * Chat API. Conversations are stored in SQLite per user: every request either
  * opens an existing thread or creates one, the user message is written before
@@ -68,6 +80,27 @@ export const chatRoutes = new Hono<AppEnv>()
     }
     return c.json(thread)
   })
+  .get('/threads/:threadId/export', (c) => {
+    const session = c.get('session')!
+    const thread = getChatThread(session.user.id, c.req.param('threadId'))
+
+    if (!thread) {
+      return c.json({ error: 'Conversation not found.' }, 404)
+    }
+    return c.text(threadToMarkdown(thread), 200, {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': 'no-store',
+    })
+  })
+  .post('/threads/:threadId/share', (c) => {
+    const session = c.get('session')!
+    const token = createChatShare(session.user.id, c.req.param('threadId'))
+
+    if (!token) {
+      return c.json({ error: 'Conversation not found.' }, 404)
+    }
+    return c.json({ token })
+  })
   .post(
     '/messages',
     zValidator(
@@ -75,11 +108,17 @@ export const chatRoutes = new Hono<AppEnv>()
       z.object({
         threadId: z.string().min(1).optional(),
         message: z.string().trim().min(1).max(4000),
+        /**
+         * Set when the client asks for another answer to the last user
+         * message: the message is already stored and must not be duplicated.
+         */
+        regenerate: z.boolean().optional(),
       }),
     ),
     (c) => {
       const session = c.get('session')!
-      const { threadId: requestedThreadId, message } = c.req.valid('json')
+      const { threadId: requestedThreadId, message, regenerate } =
+        c.req.valid('json')
 
       let thread: ChatThreadSummary
       if (requestedThreadId) {
@@ -95,7 +134,11 @@ export const chatRoutes = new Hono<AppEnv>()
         )
       }
 
-      addChatMessage(thread.id, 'user', message)
+      // A regenerated reply belongs to the prompt already saved in the
+      // thread; only a fresh message is appended to the history.
+      if (!(regenerate && requestedThreadId)) {
+        addChatMessage(thread.id, 'user', message)
+      }
 
       c.header('Content-Type', 'application/x-ndjson; charset=utf-8')
       c.header('Cache-Control', 'no-store')

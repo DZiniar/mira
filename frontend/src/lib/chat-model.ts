@@ -8,6 +8,17 @@ import {
 } from './chat-threads'
 import { addTokenUsage } from './token-usage'
 
+/**
+ * Set by the "Regenerate" action, read by the next run. The runtime gives the
+ * adapter no hint that it is re-running an existing message, while the API
+ * must know not to store the same prompt twice.
+ */
+let pendingRegeneration = false
+
+export function requestChatRegeneration(): void {
+  pendingRegeneration = true
+}
+
 function textOf(message: ThreadMessage | undefined): string {
   if (!message || !('content' in message)) return ''
   return message.content
@@ -24,6 +35,10 @@ function textOf(message: ThreadMessage | undefined): string {
  */
 export const miraChatModel: ChatModelAdapter = {
   async *run({ messages, abortSignal }) {
+    // Read once: a run that fails must not turn the next send into a reload.
+    const regenerate = pendingRegeneration
+    pendingRegeneration = false
+
     const lastUserMessage = [...messages]
       .reverse()
       .find((message) => message.role === 'user')
@@ -36,6 +51,7 @@ export const miraChatModel: ChatModelAdapter = {
     try {
       for await (const event of streamChatReply(textOf(lastUserMessage), {
         threadId,
+        regenerate,
         signal: abortSignal,
       })) {
         if (event.type === 'thread') {

@@ -8,6 +8,7 @@ import { DashboardLayout } from './components/dashboard/DashboardLayout'
 import { Dashboard } from './pages/Dashboard'
 import { Landing } from './pages/Landing'
 import { Settings } from './pages/Settings'
+import { SharedChat } from './pages/SharedChat'
 import { UsageAnalytics } from './pages/UsageAnalytics'
 import { AgentsPage } from './pages/documents/AgentsPage'
 import { DocumentsPage } from './pages/documents/DocumentsPage'
@@ -46,6 +47,7 @@ function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignUpPage />} />
               <Route path="/demo" element={<DemoPage />} />
+              <Route path="/share/:token" element={<SharedChat />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AuthProvider>
