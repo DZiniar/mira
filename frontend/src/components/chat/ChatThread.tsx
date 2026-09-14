@@ -36,7 +36,7 @@ import { Logo } from '../Logo'
 const userBubble = {
   alignSelf: 'flex-end',
   backgroundColor: 'primary.main',
-  color: '#FBF8F0',
+  color: 'primary.contrastText',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.subtle}px ${radii.surface}px`,
   px: 2,
   py: 1.5,
@@ -45,7 +45,7 @@ const userBubble = {
 
 const assistantBubble = {
   alignSelf: 'flex-start',
-  backgroundColor: '#F1E9DB',
+  backgroundColor: 'grey.50',
   color: 'text.primary',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.surface}px ${radii.subtle}px`,
   px: 2,
@@ -128,9 +128,9 @@ function UserEditComposer() {
           sx={{
             width: '82%',
             border: '1px solid',
-            borderColor: 'rgba(29, 26, 21, 0.24)',
+            borderColor: 'rgba(31, 35, 40, 0.24)',
             borderRadius: `${radii.surface}px`,
-            backgroundColor: '#FFFDF8',
+            backgroundColor: 'background.paper',
             px: 1.5,
             py: 1,
           }}
@@ -359,8 +359,8 @@ function CommandMenu({
         border: '1px solid',
         borderColor: 'divider',
         borderRadius: `${radii.control}px`,
-        backgroundColor: '#FFFDF8',
-        boxShadow: '0 16px 40px -20px rgba(29, 26, 21, 0.28)',
+        backgroundColor: 'background.paper',
+        boxShadow: '0 16px 40px -20px rgba(31, 35, 40, 0.28)',
         overflow: 'hidden',
       }}
     >
@@ -387,7 +387,7 @@ function CommandMenu({
             font: 'inherit',
             textAlign: 'left',
             cursor: 'pointer',
-            '&:hover': { backgroundColor: 'rgba(29, 26, 21, 0.04)' },
+            '&:hover': { backgroundColor: 'rgba(31, 35, 40, 0.04)' },
           }}
         >
           <Typography
@@ -509,10 +509,10 @@ function Composer({
           border: '1px solid',
           borderColor: 'divider',
           borderRadius: `${radii.control}px`,
-          backgroundColor: '#FFFDF8',
+          backgroundColor: 'background.paper',
           transition: 'border-color 200ms ease',
           '&:focus-within': {
-            borderColor: 'rgba(29, 26, 21, 0.3)',
+            borderColor: 'rgba(31, 35, 40, 0.3)',
           },
         },
         '& textarea': {
@@ -543,7 +543,7 @@ function Composer({
           transition: 'background-color 200ms ease, color 200ms ease',
           '&:hover:not(:disabled)': { backgroundColor: 'primary.dark' },
           '&:disabled': {
-            backgroundColor: 'rgba(29, 26, 21, 0.08)',
+            backgroundColor: 'rgba(31, 35, 40, 0.08)',
             color: 'text.secondary',
             cursor: 'default',
           },

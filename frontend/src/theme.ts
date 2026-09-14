@@ -1,59 +1,60 @@
 import { createTheme } from '@mui/material/styles'
 
 /**
- * Brand palette: warm paper neutrals, a deep evergreen as the primary and
- * burnt clay as the accent. The ramps below are the only place colour
- * literals live in the theme, so the UI keeps one warm temperature.
+ * Primer-style roles, not hues. Every token is named for the job it does, so a
+ * component never has to know which palette it sits in. Literals live here and
+ * nowhere else; the rest of the app reads roles from the theme or from `brand`.
  */
 export const brand = {
-  ink: '#1D1A15',
-  inkMuted: '#5F584C',
-  cream: '#F7F2E7',
-  sand: '#F1E9DB',
-  surface: '#FFFDF8',
-  surfaceRaised: '#FFFFFF',
-  green: '#1B5841',
-  greenDark: '#133F2E',
-  greenLight: '#2E7A5C',
-  greenWash: '#DCE9E1',
-  clay: '#AF5028',
-  clayDark: '#8C3D1C',
-  clayLight: '#C9744C',
-  clayWash: '#F4E1D4',
-  gold: '#B8862F',
-  teal: '#4E6E7E',
-  onGreen: '#FBF8F0',
-  onClay: '#FFF8F2',
+  canvas: '#FFFFFF',
+  muted: '#F6F8FA',
+  border: '#D1D9E0',
+  text: '#1F2328',
+  textMuted: '#59636E',
+  accent: '#0969DA',
+  accentHover: '#0550AE',
+  accentLight: '#218BFF',
+  accentSoft: '#DDF4FF',
+  success: '#1F883D',
+  successHover: '#1A7F37',
+  successLight: '#4AC26B',
+  danger: '#CF222E',
+  dangerHover: '#A40E26',
+  dangerLight: '#FF8182',
+  done: '#8250DF',
+  doneHover: '#6639BA',
+  doneLight: '#A475F9',
+  attention: '#9A6700',
+  attentionHover: '#7D4E00',
+  attentionLight: '#BF8700',
+  onEmphasis: '#FFFFFF',
 } as const
 
-/** Builds an ink-tinted overlay so surfaces stay warm instead of grey. */
-export const inkAlpha = (alpha: number) =>
-  `rgba(29, 26, 21, ${alpha})`
+/** Builds a neutral overlay from the text token instead of pure black. */
+export const textAlpha = (alpha: number) => `rgba(31, 35, 40, ${alpha})`
 
-/** Builds a green-tinted wash for selected or highlighted surfaces. */
-export const greenAlpha = (alpha: number) =>
-  `rgba(27, 88, 65, ${alpha})`
+/** Builds an accent-tinted wash for selected or highlighted surfaces. */
+export const accentAlpha = (alpha: number) => `rgba(9, 105, 218, ${alpha})`
 
-/** Builds a clay-tinted glow used by hero and CTA gradients. */
-export const clayAlpha = (alpha: number) =>
-  `rgba(175, 80, 40, ${alpha})`
+/** Builds a done-tinted glow used by hero and CTA gradients. */
+export const doneAlpha = (alpha: number) => `rgba(130, 80, 223, ${alpha})`
 
-const ink = brand.ink
-const inkMuted = brand.inkMuted
-const cream = brand.cream
-const surface = brand.surface
-const green = brand.green
-const greenDark = brand.greenDark
-const terracotta = brand.clay
-const hairline = inkAlpha(0.12)
+const canvas = brand.canvas
+const muted = brand.muted
+const text = brand.text
+const textMuted = brand.textMuted
+const accent = brand.accent
+const accentHover = brand.accentHover
+const done = brand.done
+const hairline = brand.border
 
 /** Colour-blind-friendly series colours shared by charts and legends. */
 export const chartColors = [
-  brand.green,
-  brand.clay,
-  '#6F8F7B',
-  '#C08A3E',
-  brand.teal,
+  brand.accent,
+  brand.success,
+  brand.danger,
+  brand.done,
+  brand.attention,
 ] as const
 
 /**
@@ -71,72 +72,72 @@ export const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: green,
-      dark: greenDark,
-      light: brand.greenLight,
-      contrastText: brand.onGreen,
+      main: accent,
+      dark: accentHover,
+      light: brand.accentLight,
+      contrastText: brand.onEmphasis,
     },
     secondary: {
-      main: terracotta,
-      dark: brand.clayDark,
-      light: brand.clayLight,
-      contrastText: brand.onClay,
+      main: done,
+      dark: brand.doneHover,
+      light: brand.doneLight,
+      contrastText: brand.onEmphasis,
     },
     error: {
-      main: '#A32A1F',
-      dark: '#7E1D15',
-      light: '#C6554A',
-      contrastText: '#FFF8F5',
+      main: brand.danger,
+      dark: brand.dangerHover,
+      light: brand.dangerLight,
+      contrastText: brand.onEmphasis,
     },
     warning: {
-      main: '#9A6A12',
-      dark: '#78500A',
-      light: '#C08A3E',
-      contrastText: '#FFF9EF',
+      main: brand.attention,
+      dark: brand.attentionHover,
+      light: brand.attentionLight,
+      contrastText: brand.onEmphasis,
     },
     info: {
-      main: '#3F6678',
-      dark: '#2F4D5C',
-      light: '#648895',
-      contrastText: '#F5FAFC',
+      main: accent,
+      dark: accentHover,
+      light: brand.accentLight,
+      contrastText: brand.onEmphasis,
     },
     success: {
-      main: '#2C6A4E',
-      dark: '#1F5139',
-      light: '#4E8A6C',
-      contrastText: '#F5FBF7',
+      main: brand.success,
+      dark: brand.successHover,
+      light: brand.successLight,
+      contrastText: brand.onEmphasis,
     },
     background: {
-      default: cream,
-      paper: surface,
+      default: canvas,
+      paper: canvas,
     },
     text: {
-      primary: ink,
-      secondary: inkMuted,
-      disabled: inkAlpha(0.4),
+      primary: text,
+      secondary: textMuted,
+      disabled: textAlpha(0.4),
     },
     divider: hairline,
     grey: {
-      50: '#FAF6EE',
-      100: brand.sand,
-      200: '#E8DFCF',
-      300: '#D7CBB5',
-      400: '#B5AA96',
-      500: '#8C8272',
-      600: '#6B6355',
-      700: '#514A3F',
-      800: '#36302A',
-      900: brand.ink,
+      50: muted,
+      100: '#EAEEF2',
+      200: brand.border,
+      300: '#AFB8C1',
+      400: '#8C959F',
+      500: '#6E7781',
+      600: '#57606A',
+      700: '#424A53',
+      800: '#32383F',
+      900: brand.text,
     },
     action: {
-      hover: inkAlpha(0.05),
+      hover: textAlpha(0.05),
       hoverOpacity: 0.05,
-      selected: greenAlpha(0.1),
+      selected: accentAlpha(0.1),
       selectedOpacity: 0.1,
-      focus: greenAlpha(0.16),
+      focus: accentAlpha(0.16),
       focusOpacity: 0.16,
-      disabled: inkAlpha(0.34),
-      disabledBackground: inkAlpha(0.08),
+      disabled: textAlpha(0.34),
+      disabledBackground: textAlpha(0.08),
       disabledOpacity: 0.34,
     },
   },
@@ -190,7 +191,7 @@ export const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: {
-          backgroundColor: cream,
+          backgroundColor: canvas,
           fontFeatureSettings: '"kern", "liga"',
         },
       },
@@ -224,24 +225,24 @@ export const theme = createTheme({
           '&.MuiButton-containedPrimary': {
             boxShadow: 'none',
             '&:hover': {
-              backgroundColor: greenDark,
+              backgroundColor: accentHover,
               boxShadow: 'none',
             },
           },
         },
         outlined: {
           borderColor: hairline,
-          color: ink,
+          color: text,
           backgroundColor: 'transparent',
           '&:hover': {
-            borderColor: inkAlpha(0.28),
-            backgroundColor: inkAlpha(0.04),
+            borderColor: textAlpha(0.28),
+            backgroundColor: textAlpha(0.03),
           },
         },
         text: {
           padding: '12px',
           '&:hover': {
-            backgroundColor: inkAlpha(0.05),
+            backgroundColor: textAlpha(0.05),
           },
         },
       },
@@ -268,7 +269,7 @@ export const theme = createTheme({
           minHeight: 64,
           '&.Mui-expanded': { minHeight: 64 },
           '&:hover .MuiAccordionSummary-expandIconWrapper': {
-            color: ink,
+            color: text,
           },
         },
         content: {
@@ -276,7 +277,7 @@ export const theme = createTheme({
           '&.Mui-expanded': { margin: '12px 0' },
         },
         expandIconWrapper: {
-          color: inkMuted,
+          color: textMuted,
           transition: 'transform 200ms ease, color 200ms ease',
         },
       },
@@ -287,7 +288,7 @@ export const theme = createTheme({
           padding: 0,
           paddingInlineEnd: 48,
           paddingBottom: 16,
-          color: inkMuted,
+          color: textMuted,
         },
       },
     },
@@ -298,7 +299,7 @@ export const theme = createTheme({
           border: `1px solid ${hairline}`,
           backgroundImage: 'none',
           boxShadow:
-            '0 1px 2px rgba(29, 26, 21, 0.04), 0 32px 80px -32px rgba(29, 26, 21, 0.32)',
+            '0 1px 2px rgba(31, 35, 40, 0.04), 0 32px 80px -32px rgba(31, 35, 40, 0.32)',
         },
       },
     },
@@ -325,12 +326,12 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: radii.control,
-          backgroundColor: brand.surface,
+          backgroundColor: canvas,
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: hairline,
           },
           '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: inkAlpha(0.3),
+            borderColor: textAlpha(0.3),
           },
         },
       },

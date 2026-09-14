@@ -77,8 +77,8 @@ export function Features() {
                   transition:
                     'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
                   '&:hover': {
-                    borderColor: 'rgba(29, 26, 21, 0.2)',
-                    boxShadow: '0 16px 40px -28px rgba(29, 26, 21, 0.4)',
+                    borderColor: 'rgba(31, 35, 40, 0.2)',
+                    boxShadow: '0 16px 40px -28px rgba(31, 35, 40, 0.4)',
                     transform: 'translateY(-2px)',
                   },
                 }}
@@ -88,7 +88,7 @@ export function Features() {
                     width: 48,
                     height: 48,
                     borderRadius: `${radii.control}px`,
-                    backgroundColor: 'rgba(27, 88, 65, 0.09)',
+                    backgroundColor: 'rgba(9, 105, 218, 0.09)',
                     color: 'primary.main',
                     display: 'grid',
                     placeItems: 'center',

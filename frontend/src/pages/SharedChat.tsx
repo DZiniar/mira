@@ -20,7 +20,7 @@ import { radii } from '../theme'
 const userBubble = {
   alignSelf: 'flex-end',
   backgroundColor: 'primary.main',
-  color: '#FBF8F0',
+  color: 'primary.contrastText',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.subtle}px ${radii.surface}px`,
   px: 2,
   py: 1.5,
@@ -29,7 +29,7 @@ const userBubble = {
 
 const assistantBubble = {
   alignSelf: 'flex-start',
-  backgroundColor: '#F1E9DB',
+  backgroundColor: 'grey.50',
   color: 'text.primary',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.surface}px ${radii.subtle}px`,
   px: 2,

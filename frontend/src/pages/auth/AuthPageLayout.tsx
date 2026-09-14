@@ -25,7 +25,7 @@ export function AuthPageLayout({
         display: 'flex',
         flexDirection: 'column',
         backgroundImage:
-          'radial-gradient(60% 55% at 88% 0%, rgba(175, 80, 40, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(27, 88, 65, 0.09), transparent 70%)',
+          'radial-gradient(60% 55% at 88% 0%, rgba(130, 80, 223, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(9, 105, 218, 0.09), transparent 70%)',
       }}
     >
       <Container maxWidth="lg" sx={{ flexShrink: 0 }}>
@@ -85,7 +85,7 @@ export function AuthPageLayout({
             borderColor: 'divider',
             borderRadius: `${radii.surface}px`,
             boxShadow:
-              '0 1px 2px rgba(29, 26, 21, 0.04), 0 32px 80px -40px rgba(29, 26, 21, 0.28)',
+              '0 1px 2px rgba(31, 35, 40, 0.04), 0 32px 80px -40px rgba(31, 35, 40, 0.28)',
           }}
         >
           <Typography variant="h3" component="h1" sx={{ mb: 1 }}>

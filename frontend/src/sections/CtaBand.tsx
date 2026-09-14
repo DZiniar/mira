@@ -21,8 +21,8 @@ export function CtaBand({ onStart }: CtaBandProps) {
             borderRadius: { xs: `${radii.surface}px`, md: `${radii.panel}px` },
             backgroundColor: 'primary.main',
             backgroundImage:
-              'radial-gradient(70% 120% at 85% 10%, rgba(175, 80, 40, 0.35), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgba(255, 255, 255, 0.08), transparent 60%)',
-            color: '#FBF8F0',
+              'radial-gradient(70% 120% at 85% 10%, rgba(130, 80, 223, 0.35), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgba(255, 255, 255, 0.08), transparent 60%)',
+            color: 'primary.contrastText',
             px: { xs: 3, sm: 6, md: 8 },
             py: { xs: 5, md: 6 },
             textAlign: 'center',
@@ -34,7 +34,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
           <Typography
             variant="overline"
             component="p"
-            sx={{ color: 'rgba(251, 248, 240, 0.8)', mb: 2 }}
+            sx={{ color: 'rgba(255, 255, 255, 0.8)', mb: 2 }}
           >
             Early access
           </Typography>
@@ -52,7 +52,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
             sx={{
               mt: 3,
               maxWidth: 520,
-              color: 'rgba(251, 248, 240, 0.78)',
+              color: 'rgba(255, 255, 255, 0.78)',
               textWrap: 'pretty',
             }}
           >
@@ -68,7 +68,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
               mt: 3,
               minHeight: 52,
               px: 3,
-              backgroundColor: '#FBF8F0',
+              backgroundColor: 'primary.contrastText',
               color: 'primary.main',
               '&:hover': {
                 backgroundColor: '#FFFFFF',

@@ -160,7 +160,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
           py: 1,
           gap: 1.5,
           alignItems: 'center',
-          '&:hover': { backgroundColor: 'rgba(29, 26, 21, 0.05)' },
+          '&:hover': { backgroundColor: 'rgba(31, 35, 40, 0.05)' },
         }}
       >
         <Avatar
