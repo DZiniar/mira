@@ -16,6 +16,7 @@ import {
 } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
 import { radii } from '../../theme'
+import { RecentChatList } from './RecentChatList'
 
 const groups = [
   {
@@ -158,6 +159,10 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
               </ListItemButton>
             )
           })}
+
+          {group.label === 'Workspace' && (
+            <RecentChatList onNavigate={onNavigate ?? (() => undefined)} />
+          )}
         </Fragment>
       ))}
     </List>
