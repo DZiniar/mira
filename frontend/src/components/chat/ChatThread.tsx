@@ -27,6 +27,10 @@ import {
   type ChatCommand,
 } from '../../lib/chat-commands'
 import { AgentStatus } from './AgentStatus'
+import {
+  AssistantMessageActions,
+  UserMessageActions,
+} from './MessageActions'
 import { Logo } from '../Logo'
 
 const userBubble = {
@@ -115,13 +119,82 @@ function MessageText() {
 
 const messageParts = { Text: MessageText }
 
-function UserMessage() {
+/** Inline form that replaces a user message while it is being edited. */
+function UserEditComposer() {
   return (
     <MessagePrimitive.Root>
-      <Stack sx={{ alignItems: 'flex-end' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <Box
+          sx={{
+            width: '82%',
+            border: '1px solid',
+            borderColor: 'rgba(33, 29, 23, 0.24)',
+            borderRadius: `${radii.surface}px`,
+            backgroundColor: '#FFFDF9',
+            px: 1.5,
+            py: 1,
+          }}
+        >
+          <ComposerPrimitive.Root>
+            <ComposerPrimitive.Input
+              autoFocus
+              rows={2}
+              aria-label="Edit message"
+              style={{
+                width: '100%',
+                border: 0,
+                outline: 'none',
+                resize: 'none',
+                background: 'transparent',
+                font: 'inherit',
+                fontSize: '0.9375rem',
+                lineHeight: 1.6,
+                color: 'inherit',
+              }}
+            />
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ justifyContent: 'flex-end', mt: 1 }}
+            >
+              <ComposerPrimitive.Cancel
+                render={<Button variant="text" size="small" />}
+              >
+                Cancel
+              </ComposerPrimitive.Cancel>
+              <ComposerPrimitive.Send
+                render={<Button variant="contained" size="small" />}
+              >
+                Save
+              </ComposerPrimitive.Send>
+            </Stack>
+          </ComposerPrimitive.Root>
+        </Box>
+      </Box>
+    </MessagePrimitive.Root>
+  )
+}
+
+function UserMessage() {
+  const isEditing = useAuiState((state) => state.message.composer.isEditing)
+  if (isEditing) return <UserEditComposer />
+
+  return (
+    <MessagePrimitive.Root>
+      <Stack
+        sx={{
+          alignItems: 'flex-end',
+          '&:hover .mira-message-actions, &:focus-within .mira-message-actions':
+            {
+              opacity: 1,
+              pointerEvents: 'auto',
+            },
+        }}
+      >
         <Box sx={userBubble}>
           <MessagePrimitive.Parts components={messageParts} />
         </Box>
+        <UserMessageActions />
       </Stack>
     </MessagePrimitive.Root>
   )
@@ -145,7 +218,18 @@ function AssistantMessage() {
 
   return (
     <MessagePrimitive.Root>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{
+          alignItems: 'flex-start',
+          '&:hover .mira-message-actions, &:focus-within .mira-message-actions':
+            {
+              opacity: 1,
+              pointerEvents: 'auto',
+            },
+        }}
+      >
         <Box
           aria-hidden="true"
           sx={{
@@ -163,24 +247,27 @@ function AssistantMessage() {
         >
           M
         </Box>
-        <Box sx={assistantBubble}>
-          {hasText ? (
-            <>
-              <MessagePrimitive.Parts components={messageParts} />
-              {isInterrupted && (
-                <Typography
-                  variant="caption"
-                  component="p"
-                  sx={{ mt: 1, color: 'text.secondary' }}
-                >
-                  Interrupted
-                </Typography>
-              )}
-            </>
-          ) : (
-            <AgentStatus />
-          )}
-        </Box>
+        <Stack sx={{ alignItems: 'flex-start', minWidth: 0 }}>
+          <Box sx={assistantBubble}>
+            {hasText ? (
+              <>
+                <MessagePrimitive.Parts components={messageParts} />
+                {isInterrupted && (
+                  <Typography
+                    variant="caption"
+                    component="p"
+                    sx={{ mt: 1, color: 'text.secondary' }}
+                  >
+                    Interrupted
+                  </Typography>
+                )}
+              </>
+            ) : (
+              <AgentStatus />
+            )}
+          </Box>
+          {hasText && <AssistantMessageActions />}
+        </Stack>
       </Stack>
     </MessagePrimitive.Root>
   )

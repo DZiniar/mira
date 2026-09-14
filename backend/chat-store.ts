@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { db } from './db'
 
 export type ChatRole = 'user' | 'assistant'
@@ -53,6 +53,13 @@ export function initChatSchema(): void {
 
     CREATE INDEX IF NOT EXISTS chat_messages_thread_created
       ON chat_messages (thread_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS chat_shares (
+      token TEXT PRIMARY KEY,
+      thread_id TEXT NOT NULL UNIQUE
+        REFERENCES chat_threads (id) ON DELETE CASCADE,
+      created_at INTEGER NOT NULL
+    );
   `)
 }
 
@@ -123,11 +130,7 @@ export function listChatThreads(
   return rows.map(toSummary)
 }
 
-/** One conversation with all of its messages; `null` if it is not the user's. */
-export function getChatThread(
-  userId: string,
-  threadId: string,
-): ChatThreadDetail | null {
+function getThreadDetail(threadId: string): ChatThreadDetail | null {
   const row = db
     .prepare(
       `SELECT t.id, t.title, t.created_at, t.updated_at,
@@ -138,9 +141,9 @@ export function getChatThread(
                 ORDER BY m.created_at DESC, m.rowid DESC
                 LIMIT 1) AS preview
          FROM chat_threads t
-        WHERE t.id = ? AND t.user_id = ?`,
+        WHERE t.id = ?`,
     )
-    .get(threadId, userId) as ThreadRow | undefined
+    .get(threadId) as ThreadRow | undefined
 
   if (!row) return null
 
@@ -154,6 +157,54 @@ export function getChatThread(
     .all(threadId) as MessageRow[]
 
   return { ...toSummary(row), messages: messages.map(toMessage) }
+}
+
+/** One conversation with all of its messages; `null` if it is not the user's. */
+export function getChatThread(
+  userId: string,
+  threadId: string,
+): ChatThreadDetail | null {
+  const owned = db
+    .prepare('SELECT id FROM chat_threads WHERE id = ? AND user_id = ?')
+    .get(threadId, userId)
+  if (!owned) return null
+  return getThreadDetail(threadId)
+}
+
+/**
+ * Public read-only link to a conversation. One link per thread: creating it
+ * again returns the existing token, so a shared URL never changes.
+ */
+export function createChatShare(
+  userId: string,
+  threadId: string,
+): string | null {
+  const owned = db
+    .prepare('SELECT id FROM chat_threads WHERE id = ? AND user_id = ?')
+    .get(threadId, userId)
+  if (!owned) return null
+
+  const existing = db
+    .prepare('SELECT token FROM chat_shares WHERE thread_id = ?')
+    .get(threadId) as { token: string } | undefined
+  if (existing) return existing.token
+
+  const token = randomBytes(18).toString('base64url')
+  db.prepare(
+    `INSERT INTO chat_shares (token, thread_id, created_at)
+     VALUES (?, ?, ?)`,
+  ).run(token, threadId, Date.now())
+
+  return token
+}
+
+/** Conversation behind a public share token, with no owner check. */
+export function getSharedChatThread(token: string): ChatThreadDetail | null {
+  const share = db
+    .prepare('SELECT thread_id FROM chat_shares WHERE token = ?')
+    .get(token) as { thread_id: string } | undefined
+  if (!share) return null
+  return getThreadDetail(share.thread_id)
 }
 
 export function createChatThread(
