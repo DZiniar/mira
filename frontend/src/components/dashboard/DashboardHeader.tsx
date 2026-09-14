@@ -21,7 +21,7 @@ export function DashboardHeader({ onOpenNav }: DashboardHeaderProps) {
       elevation={0}
       sx={{
         display: { xs: 'block', md: 'none' },
-        backgroundColor: 'rgba(247, 242, 232, 0.82)',
+        backgroundColor: 'rgba(247, 242, 231, 0.82)',
         backdropFilter: 'blur(14px)',
         borderBottom: '1px solid',
         borderColor: 'divider',

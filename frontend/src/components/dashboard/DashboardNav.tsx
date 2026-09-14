@@ -131,14 +131,14 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
                   color: active ? 'text.primary' : 'text.secondary',
                   '&:hover': {
                     color: 'text.primary',
-                    backgroundColor: 'rgba(33, 29, 23, 0.05)',
+                    backgroundColor: 'rgba(29, 26, 21, 0.05)',
                   },
                   '&.Mui-selected': {
                     color: 'text.primary',
-                    backgroundColor: 'rgba(30, 91, 69, 0.08)',
+                    backgroundColor: 'rgba(27, 88, 65, 0.08)',
                   },
                   '&.Mui-selected:hover': {
-                    backgroundColor: 'rgba(30, 91, 69, 0.12)',
+                    backgroundColor: 'rgba(27, 88, 65, 0.12)',
                   },
                 }}
               >

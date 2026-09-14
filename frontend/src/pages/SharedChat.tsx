@@ -20,7 +20,7 @@ import { radii } from '../theme'
 const userBubble = {
   alignSelf: 'flex-end',
   backgroundColor: 'primary.main',
-  color: '#FBF7EF',
+  color: '#FBF8F0',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.subtle}px ${radii.surface}px`,
   px: 2,
   py: 1.5,
@@ -29,7 +29,7 @@ const userBubble = {
 
 const assistantBubble = {
   alignSelf: 'flex-start',
-  backgroundColor: '#F1EADD',
+  backgroundColor: '#F1E9DB',
   color: 'text.primary',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.surface}px ${radii.subtle}px`,
   px: 2,
@@ -71,7 +71,7 @@ export function SharedChat() {
         position="static"
         elevation={0}
         sx={{
-          backgroundColor: 'rgba(247, 242, 232, 0.9)',
+          backgroundColor: 'rgba(247, 242, 231, 0.9)',
           backdropFilter: 'blur(14px)',
           borderBottom: '1px solid',
           borderColor: 'divider',

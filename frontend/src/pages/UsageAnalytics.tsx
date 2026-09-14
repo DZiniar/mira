@@ -36,16 +36,16 @@ const cardSx = {
   borderRadius: `${radii.surface}px`,
   backgroundColor: 'background.paper',
   boxShadow:
-    '0 1px 2px rgba(33, 29, 23, 0.04), 0 28px 64px -36px rgba(33, 29, 23, 0.2)',
+    '0 1px 2px rgba(29, 26, 21, 0.04), 0 28px 64px -36px rgba(29, 26, 21, 0.2)',
 } as const
 
 const chartSx = {
   '& text': { fontFamily: 'inherit' },
-  '& .MuiChartsAxis-tickLabel': { fill: '#6C6458', fontSize: 12 },
+  '& .MuiChartsAxis-tickLabel': { fill: '#5F584C', fontSize: 12 },
   '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': {
-    stroke: 'rgba(33, 29, 23, 0.18)',
+    stroke: 'rgba(29, 26, 21, 0.18)',
   },
-  '& .MuiChartsGrid-line': { stroke: 'rgba(33, 29, 23, 0.08)' },
+  '& .MuiChartsGrid-line': { stroke: 'rgba(29, 26, 21, 0.08)' },
   '& .MuiChartsTooltip-paper': {
     borderRadius: `${radii.control}px`,
     border: '1px solid',
@@ -123,10 +123,10 @@ export function UsageAnalytics() {
               borderColor: 'divider',
               '&.Mui-selected': {
                 color: 'text.primary',
-                backgroundColor: 'rgba(30, 91, 69, 0.08)',
+                backgroundColor: 'rgba(27, 88, 65, 0.08)',
               },
               '&.Mui-selected:hover': {
-                backgroundColor: 'rgba(30, 91, 69, 0.12)',
+                backgroundColor: 'rgba(27, 88, 65, 0.12)',
               },
             },
           }}
@@ -375,7 +375,7 @@ export function UsageAnalytics() {
                   sx={{
                     height: 6,
                     borderRadius: `${radii.subtle}px`,
-                    backgroundColor: 'rgba(33, 29, 23, 0.08)',
+                    backgroundColor: 'rgba(29, 26, 21, 0.08)',
                     '& .MuiLinearProgress-bar': {
                       backgroundColor: usageChartColors[index % 2 === 0 ? 0 : 1],
                       borderRadius: `${radii.subtle}px`,
@@ -452,7 +452,7 @@ function StatCard({
               display: 'grid',
               placeItems: 'center',
               borderRadius: `${radii.control}px`,
-              backgroundColor: 'rgba(30, 91, 69, 0.1)',
+              backgroundColor: 'rgba(27, 88, 65, 0.1)',
               color: 'primary.main',
             }}
           >
@@ -495,8 +495,8 @@ function StatCard({
               '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
               '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
               backgroundColor: good
-                ? 'rgba(30, 91, 69, 0.1)'
-                : 'rgba(168, 80, 45, 0.12)',
+                ? 'rgba(27, 88, 65, 0.1)'
+                : 'rgba(175, 80, 40, 0.12)',
               color: good ? 'primary.main' : 'secondary.main',
             }}
           />

@@ -4,7 +4,7 @@ import { radii } from '../theme'
 
 const agentBubble = {
   alignSelf: 'flex-start',
-  backgroundColor: '#F1EADD',
+  backgroundColor: '#F1E9DB',
   color: 'text.primary',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.surface}px ${radii.subtle}px`,
   px: 2,
@@ -15,7 +15,7 @@ const agentBubble = {
 const userBubble = {
   alignSelf: 'flex-end',
   backgroundColor: 'primary.main',
-  color: '#FBF7EF',
+  color: '#FBF8F0',
   borderRadius: `${radii.surface}px ${radii.surface}px ${radii.subtle}px ${radii.surface}px`,
   px: 2,
   py: 1.5,
@@ -49,7 +49,7 @@ export function ChatPreview() {
           border: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'background.paper',
-          boxShadow: '0 8px 24px -12px rgba(33, 29, 23, 0.35)',
+          boxShadow: '0 8px 24px -12px rgba(29, 26, 21, 0.35)',
           fontSize: '0.8125rem',
           fontWeight: 500,
         }}
@@ -75,7 +75,7 @@ export function ChatPreview() {
           backgroundColor: 'background.paper',
           overflow: 'hidden',
           boxShadow:
-            '0 1px 2px rgba(33, 29, 23, 0.04), 0 28px 64px -28px rgba(33, 29, 23, 0.28)',
+            '0 1px 2px rgba(29, 26, 21, 0.04), 0 28px 64px -28px rgba(29, 26, 21, 0.28)',
         }}
       >
         <Stack
@@ -96,7 +96,7 @@ export function ChatPreview() {
               height: 40,
               borderRadius: `${radii.control}px`,
               backgroundColor: 'primary.main',
-              color: '#FBF7EF',
+              color: '#FBF8F0',
               display: 'grid',
               placeItems: 'center',
               fontSize: '1.0625rem',
@@ -215,7 +215,7 @@ export function ChatPreview() {
             borderRadius: `${radii.control}px`,
             border: '1px solid',
             borderColor: 'divider',
-            backgroundColor: '#FFFDF9',
+            backgroundColor: '#FFFDF8',
           }}
           aria-hidden="true"
         >
@@ -231,7 +231,7 @@ export function ChatPreview() {
               height: 40,
               borderRadius: `${radii.control}px`,
               backgroundColor: 'primary.main',
-              color: '#FBF7EF',
+              color: '#FBF8F0',
               display: 'grid',
               placeItems: 'center',
               flexShrink: 0,

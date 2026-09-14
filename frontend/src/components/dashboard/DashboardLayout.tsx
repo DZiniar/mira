@@ -18,7 +18,7 @@ export function DashboardLayout() {
         height: '100dvh',
         display: 'flex',
         backgroundImage:
-          'radial-gradient(60% 45% at 90% 0%, rgba(201, 104, 63, 0.1), transparent 70%), radial-gradient(50% 50% at 0% 30%, rgba(30, 91, 69, 0.08), transparent 70%)',
+          'radial-gradient(60% 45% at 90% 0%, rgba(175, 80, 40, 0.1), transparent 70%), radial-gradient(50% 50% at 0% 30%, rgba(27, 88, 65, 0.08), transparent 70%)',
       }}
     >
       <DashboardSidebar

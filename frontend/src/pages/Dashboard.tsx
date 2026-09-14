@@ -123,7 +123,7 @@ export function Dashboard() {
           borderRadius: `${radii.surface}px`,
           backgroundColor: 'background.paper',
           boxShadow:
-            '0 1px 2px rgba(33, 29, 23, 0.04), 0 28px 64px -36px rgba(33, 29, 23, 0.24)',
+            '0 1px 2px rgba(29, 26, 21, 0.04), 0 28px 64px -36px rgba(29, 26, 21, 0.24)',
         }}
       >
         <Stack

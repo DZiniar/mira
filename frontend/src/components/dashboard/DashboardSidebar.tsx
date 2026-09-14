@@ -46,7 +46,7 @@ export function DashboardSidebar({
           height: '100dvh',
           borderInlineEnd: '1px solid',
           borderColor: 'divider',
-          backgroundColor: 'rgba(247, 242, 232, 0.82)',
+          backgroundColor: 'rgba(247, 242, 231, 0.82)',
           backdropFilter: 'blur(14px)',
         }}
       >
@@ -160,7 +160,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
           py: 1,
           gap: 1.5,
           alignItems: 'center',
-          '&:hover': { backgroundColor: 'rgba(33, 29, 23, 0.05)' },
+          '&:hover': { backgroundColor: 'rgba(29, 26, 21, 0.05)' },
         }}
       >
         <Avatar
