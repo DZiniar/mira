@@ -1,32 +1,27 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Box,
+  Button,
+  CircularProgress,
   Container,
-  Drawer,
-  IconButton,
-  LinearProgress,
   Paper,
   Stack,
-  Tooltip,
   Typography,
 } from '@mui/material'
-import { AddCommentOutlined, HistoryRounded } from '@mui/icons-material'
+import { useNavigate, useParams } from 'react-router-dom'
 import type { ThreadMessageLike } from '@assistant-ui/react'
 import { radii } from '../theme'
 import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
 import { ChatThreadActions } from '../components/chat/ChatThreadActions'
-import { RecentThreads } from '../components/chat/RecentThreads'
 import { TokenUsage } from '../components/chat/TokenUsage'
 import { Logo } from '../components/Logo'
 import {
   fetchChatThread,
-  fetchChatThreads,
   setCurrentThreadId,
-  useChatThreadsRevision,
+  useChatThreads,
   useCurrentChatThreadId,
   type ChatThreadDetail,
-  type ChatThreadSummary,
 } from '../lib/chat-threads'
 
 /** Saved messages in the shape `useLocalRuntime` accepts for hydration. */
@@ -43,251 +38,183 @@ function toInitialMessages(thread: ChatThreadDetail): ThreadMessageLike[] {
 }
 
 export function Dashboard() {
-  const [threads, setThreads] = useState<ChatThreadSummary[]>([])
-  const [selectedThread, setSelectedThread] =
-    useState<ChatThreadDetail | null>(null)
-  const [loadingThreadId, setLoadingThreadId] = useState<string | null>(null)
-  const [historyError, setHistoryError] = useState<string | null>(null)
+  const { threadId: routeThreadId } = useParams<{ threadId: string }>()
+  const navigate = useNavigate()
+  const [loadedThread, setLoadedThread] = useState<ChatThreadDetail | null>(null)
+  const [failedThreadId, setFailedThreadId] = useState<string | null>(null)
   const [newConversationKey, setNewConversationKey] = useState(0)
-  const [recentOpen, setRecentOpen] = useState(false)
-  const revision = useChatThreadsRevision()
   const currentThreadId = useCurrentChatThreadId()
-  const openRequest = useRef(0)
+  const { threads } = useChatThreads()
 
-  // The panel always opens as a new conversation; a thread left over from an
-  // earlier visit must not receive the first message.
+  // The route owns which conversation is open: `/dashboard` is a new one and
+  // `/dashboard/chats/:id` loads a saved thread from the sidebar.
   useEffect(() => {
-    setCurrentThreadId(null)
-  }, [])
+    if (!routeThreadId) {
+      setCurrentThreadId(null)
+      return
+    }
 
-  // A new thread or a saved reply bumps the revision; refetch the list.
-  useEffect(() => {
     let cancelled = false
 
-    fetchChatThreads().then(
-      (next) => {
+    fetchChatThread(routeThreadId).then(
+      (thread) => {
         if (cancelled) return
-        setThreads(next)
-        setHistoryError(null)
+        setLoadedThread(thread)
+        setFailedThreadId(null)
+        setCurrentThreadId(thread.id)
       },
       () => {
-        if (!cancelled) {
-          setHistoryError('Could not load recent conversations.')
-        }
+        if (cancelled) return
+        setFailedThreadId(routeThreadId)
+        setCurrentThreadId(null)
       },
     )
 
     return () => {
       cancelled = true
     }
-  }, [revision])
+  }, [routeThreadId])
+
+  const isThreadRoute = Boolean(routeThreadId)
+  const thread = loadedThread?.id === routeThreadId ? loadedThread : null
+  const loadingThread =
+    isThreadRoute && !thread && failedThreadId !== routeThreadId
+  const threadError =
+    isThreadRoute && failedThreadId === routeThreadId
+      ? 'This conversation could not be opened.'
+      : null
 
   const startNewConversation = () => {
-    openRequest.current += 1
-    setRecentOpen(false)
-    setLoadingThreadId(null)
-    setSelectedThread(null)
     setCurrentThreadId(null)
-    // A fresh runtime: clears the thread and drops the previous conversation.
     setNewConversationKey((key) => key + 1)
+    if (routeThreadId) navigate('/dashboard')
   }
 
-  const openThread = (threadId: string) => {
-    setRecentOpen(false)
-    // Already open; the runtime holds the messages.
-    if (threadId === currentThreadId && !historyError) return
-
-    const request = openRequest.current + 1
-    openRequest.current = request
-    setLoadingThreadId(threadId)
-
-    fetchChatThread(threadId).then(
-      (thread) => {
-        if (openRequest.current !== request) return
-        setSelectedThread(thread)
-        setCurrentThreadId(thread.id)
-        setLoadingThreadId(null)
-        setHistoryError(null)
-      },
-      () => {
-        if (openRequest.current !== request) return
-        setLoadingThreadId(null)
-        setHistoryError('Could not open that conversation.')
-      },
-    )
-  }
-
+  // While a saved thread loads, do not show actions for the previous one.
+  const displayThreadId = loadingThread ? null : currentThreadId
   const activeSummary = threads.find(
-    (thread) => thread.id === currentThreadId,
+    (candidate) => candidate.id === displayThreadId,
   )
-  const title = selectedThread?.title ?? activeSummary?.title ?? ''
-  const providerKey = selectedThread
-    ? selectedThread.id
-    : `new-${newConversationKey}`
-
-  const recentList = {
-    threads,
-    activeThreadId: currentThreadId,
-    loadingThreadId,
-    error: historyError,
-    onSelect: openThread,
-    onNew: startNewConversation,
-  }
+  const title = thread?.title ?? activeSummary?.title ?? ''
+  const providerKey = routeThreadId ?? `new-${newConversationKey}`
 
   return (
-    <>
-      <Container
-        maxWidth="lg"
-        component="main"
+    <Container
+      maxWidth="lg"
+      component="main"
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        display: 'flex',
+        py: { xs: 2, md: 4 },
+      }}
+    >
+      <Paper
+        elevation={0}
         sx={{
           flex: 1,
-          minHeight: 0,
           display: 'flex',
-          py: { xs: 2, md: 4 },
+          flexDirection: 'column',
+          minWidth: 0,
+          minHeight: { xs: 480, md: 0 },
+          overflow: 'hidden',
+          border: '1px solid',
+          borderColor: 'divider',
+          borderRadius: `${radii.surface}px`,
+          backgroundColor: 'background.paper',
+          boxShadow:
+            '0 1px 2px rgba(33, 29, 23, 0.04), 0 28px 64px -36px rgba(33, 29, 23, 0.24)',
         }}
       >
-        <Paper
-          elevation={0}
+        <Stack
+          direction="row"
+          spacing={1.5}
           sx={{
-            flex: 1,
-            display: 'flex',
-            minWidth: 0,
-            minHeight: { xs: 480, md: 0 },
-            overflow: 'hidden',
-            border: '1px solid',
+            alignItems: 'center',
+            px: { xs: 2, md: 3 },
+            py: 2,
+            borderBottom: '1px solid',
             borderColor: 'divider',
-            borderRadius: `${radii.surface}px`,
-            backgroundColor: 'background.paper',
-            boxShadow:
-              '0 1px 2px rgba(33, 29, 23, 0.04), 0 28px 64px -36px rgba(33, 29, 23, 0.24)',
           }}
         >
-          <Box
-            component="aside"
-            sx={{
-              display: { xs: 'none', md: 'block' },
-              width: 248,
-              flexShrink: 0,
-              minHeight: 0,
-              borderInlineEnd: '1px solid',
-              borderColor: 'divider',
-            }}
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ flex: 1, minWidth: 0, alignItems: 'center' }}
           >
-            <RecentThreads {...recentList} />
-          </Box>
+            <Box sx={{ flexShrink: 0, display: 'flex' }}>
+              <Logo fontSize="1.375rem" />
+            </Box>
+            {title && (
+              <Typography
+                key={title}
+                component="p"
+                noWrap
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  fontSize: '0.9375rem',
+                  color: 'text.secondary',
+                  animation: 'mira-title-in 240ms ease-out',
+                }}
+              >
+                {title}
+              </Typography>
+            )}
+          </Stack>
 
-          <Box
+          <ChatThreadActions
+            key={displayThreadId ?? 'new'}
+            threadId={displayThreadId}
+            title={title || 'Mira conversation'}
+          />
+
+          <TokenUsage />
+        </Stack>
+
+        {loadingThread ? (
+          <Stack
+            spacing={2}
             sx={{
               flex: 1,
-              minWidth: 0,
-              display: 'flex',
-              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              px: 3,
+              textAlign: 'center',
             }}
           >
-            <Stack
-              direction="row"
-              spacing={1.5}
-              sx={{
-                alignItems: 'center',
-                px: { xs: 2, md: 3 },
-                py: 2,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Stack
-                direction="row"
-                spacing={1.5}
-                sx={{ flex: 1, minWidth: 0, alignItems: 'center' }}
-              >
-                <Box sx={{ flexShrink: 0, display: 'flex' }}>
-                  <Logo fontSize="1.375rem" />
-                </Box>
-                {title && (
-                  <Typography
-                    key={title}
-                    component="p"
-                    noWrap
-                    sx={{
-                      flex: 1,
-                      minWidth: 0,
-                      fontSize: '0.9375rem',
-                      color: 'text.secondary',
-                      animation: 'mira-title-in 240ms ease-out',
-                    }}
-                  >
-                    {title}
-                  </Typography>
-                )}
-              </Stack>
-
-              <ChatThreadActions
-                key={currentThreadId ?? 'new'}
-                threadId={currentThreadId}
-                title={title || 'Mira conversation'}
-              />
-
-              <Stack
-                direction="row"
-                spacing={0.5}
-                sx={{ alignItems: 'center', display: { xs: 'flex', md: 'none' } }}
-              >
-                <Tooltip title="Recent conversations">
-                  <IconButton
-                    aria-label="Open recent conversations"
-                    onClick={() => setRecentOpen(true)}
-                    sx={{ color: 'text.secondary' }}
-                  >
-                    <HistoryRounded fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title="Start a new conversation">
-                  <IconButton
-                    aria-label="Start a new conversation"
-                    onClick={startNewConversation}
-                    sx={{ color: 'text.secondary' }}
-                  >
-                    <AddCommentOutlined fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              </Stack>
-
-              <TokenUsage />
-            </Stack>
-
-            {loadingThreadId && <LinearProgress sx={{ height: 2 }} />}
-
-            <ChatProvider
-              key={providerKey}
-              initialMessages={
-                selectedThread ? toInitialMessages(selectedThread) : undefined
-              }
-            >
-              <ChatThread onNewConversation={startNewConversation} />
-            </ChatProvider>
-          </Box>
-        </Paper>
-      </Container>
-
-      <Drawer
-        variant="temporary"
-        anchor="left"
-        open={recentOpen}
-        onClose={() => setRecentOpen(false)}
-        ModalProps={{ keepMounted: true }}
-        sx={{ display: { xs: 'block', md: 'none' } }}
-        slotProps={{
-          paper: {
-            sx: {
-              width: 280,
-              backgroundColor: 'background.default',
-              backgroundImage: 'none',
-            },
-          },
-        }}
-      >
-        <RecentThreads {...recentList} />
-      </Drawer>
-    </>
+            <CircularProgress size={24} />
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              Loading conversation…
+            </Typography>
+          </Stack>
+        ) : threadError ? (
+          <Stack
+            spacing={2}
+            sx={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              px: 3,
+              textAlign: 'center',
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {threadError}
+            </Typography>
+            <Button variant="outlined" onClick={startNewConversation}>
+              Start a new conversation
+            </Button>
+          </Stack>
+        ) : (
+          <ChatProvider
+            key={providerKey}
+            initialMessages={thread ? toInitialMessages(thread) : undefined}
+          >
+            <ChatThread onNewConversation={startNewConversation} />
+          </ChatProvider>
+        )}
+      </Paper>
+    </Container>
   )
 }

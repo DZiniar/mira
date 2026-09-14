@@ -36,6 +36,7 @@ function App() {
                 }
               >
                 <Route index element={<Dashboard />} />
+                <Route path="chats/:threadId" element={<Dashboard />} />
                 <Route path="usage" element={<UsageAnalytics />} />
                 <Route path="documents">
                   <Route index element={<DocumentsPage />} />

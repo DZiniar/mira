@@ -61,8 +61,8 @@ frontend/
     auth/               AuthProvider + useAuth (session state, sign out)
     components/         landing header, footer, chat mock, top progress, auth form
     components/auth/    shared sign-in/sign-up form
-    components/chat/    chat provider, thread UI, recent conversations, agent status
-    components/dashboard/ sidebar, navigation, mobile bar, workspace layout
+    components/chat/    chat provider, thread UI, message actions, share/export
+    components/dashboard/ sidebar, navigation with recent chats, mobile bar, workspace layout
     lib/                better-auth client, public config, progress hooks, chat transport, thread history
     sections/           landing sections (hero, features, how it works, FAQ, CTA)
     pages/              Landing page composition
@@ -79,10 +79,11 @@ The shared `package.json`, `.env` and `node_modules` stay at the project root (`
 - `/login` — sign in (email/password, social, demo link)
 - `/signup` — create an account
 - `/demo` — start a demo session
-- `/dashboard` — authenticated workspace (chat panel); sidebar navigation on desktop, drawer on mobile
-- `/dashboard/settings` — profile and session settings
+- `/dashboard` — authenticated workspace (new chat); sidebar navigation with the latest conversations on desktop, drawer on mobile
+- `/dashboard/chats/:threadId` — open a saved conversation
+- `/dashboard/usage`, `/dashboard/settings` — analytics and profile settings
 - `*` — redirect to `/`
 
 ## Status
 
-Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat API. The workspace at `/dashboard` uses a sidebar layout with Chat and Settings, an account menu and a demo badge; conversations are saved per user in SQLite and listed under Recent in the chat panel. The agent runtime is next.
+Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat API. The workspace at `/dashboard` uses a sidebar layout with Chat and Settings, an account menu and a demo badge; conversations are saved per user in SQLite, and the latest three sit under Chat in the sidebar with a Show all toggle. The agent runtime is next.

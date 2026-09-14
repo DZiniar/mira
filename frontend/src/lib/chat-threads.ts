@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 export type ChatThreadSummary = {
   id: string
@@ -94,6 +94,43 @@ export function useChatThreadsRevision(): number {
     () => revision,
     () => revision,
   )
+}
+
+/**
+ * Recent conversations for a component. Every consumer refetches when a
+ * thread is created or a reply is saved; the list is small, so a shared cache
+ * would add more moving parts than it saves.
+ */
+export function useChatThreads(): {
+  threads: ChatThreadSummary[]
+  error: string | null
+} {
+  const currentRevision = useChatThreadsRevision()
+  const [threads, setThreads] = useState<ChatThreadSummary[]>([])
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    fetchChatThreads().then(
+      (next) => {
+        if (cancelled) return
+        setThreads(next)
+        setError(null)
+      },
+      () => {
+        if (!cancelled) {
+          setError('Could not load recent conversations.')
+        }
+      },
+    )
+
+    return () => {
+      cancelled = true
+    }
+  }, [currentRevision])
+
+  return { threads, error }
 }
 
 function subscribeRevision(listener: () => void): () => void {
