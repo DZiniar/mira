@@ -49,9 +49,9 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
         onClick={onNavigate}
         sx={{
           minHeight: 44,
-          pl: 6,
+          pl: 4.5,
           pr: 1,
-          py: 0.5,
+          py: 0.25,
           gap: 1,
           alignItems: 'center',
           borderRadius: `${radii.control}px`,
@@ -79,7 +79,7 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
           sx={{
             flex: 1,
             minWidth: 0,
-            fontSize: '0.875rem',
+            fontSize: '0.8125rem',
             fontWeight: active ? 600 : 500,
             color: 'inherit',
           }}
@@ -102,7 +102,7 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
       <Typography
         variant="caption"
         component="p"
-        sx={{ pl: 6, pr: 1, py: 0.5, color: 'text.secondary' }}
+        sx={{ pl: 4.5, pr: 1, py: 0.5, color: 'text.secondary' }}
       >
         {error}
       </Typography>
@@ -114,7 +114,7 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
       <Typography
         variant="caption"
         component="p"
-        sx={{ pl: 6, pr: 1, py: 0.5, color: 'text.secondary' }}
+        sx={{ pl: 4.5, pr: 1, py: 0.5, color: 'text.secondary' }}
       >
         No conversations yet.
       </Typography>
@@ -175,9 +175,10 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
           sx={{
             justifyContent: 'flex-start',
             minHeight: 44,
-            pl: 6,
+            pl: 4.5,
             pr: 1,
             ml: 0,
+            fontSize: '0.8125rem',
             color: 'text.secondary',
             transition: 'color 160ms ease',
             '&:hover': { color: 'text.primary' },
