@@ -1,6 +1,7 @@
 import { Box, Button, Container, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
-import { radii } from '../theme'
+import { alpha } from '@mui/material/styles'
+import { doneAlpha, radii } from '../theme'
 
 type CtaBandProps = {
   onStart: () => void
@@ -20,8 +21,8 @@ export function CtaBand({ onStart }: CtaBandProps) {
             overflow: 'hidden',
             borderRadius: { xs: `${radii.surface}px`, md: `${radii.panel}px` },
             backgroundColor: 'primary.main',
-            backgroundImage:
-              'radial-gradient(70% 120% at 85% 10%, rgba(130, 80, 223, 0.35), transparent 60%), radial-gradient(60% 100% at 0% 100%, rgba(255, 255, 255, 0.08), transparent 60%)',
+            backgroundImage: (theme) =>
+              `radial-gradient(70% 120% at 85% 10%, ${doneAlpha(theme.palette.mode, 0.35)}, transparent 60%), radial-gradient(60% 100% at 0% 100%, ${alpha(theme.palette.common.white, 0.08)}, transparent 60%)`,
             color: 'primary.contrastText',
             px: { xs: 3, sm: 6, md: 8 },
             py: { xs: 5, md: 6 },
@@ -34,7 +35,11 @@ export function CtaBand({ onStart }: CtaBandProps) {
           <Typography
             variant="overline"
             component="p"
-            sx={{ color: 'rgba(255, 255, 255, 0.8)', mb: 2 }}
+            sx={{
+              color: (theme) =>
+                alpha(theme.palette.primary.contrastText, 0.8),
+              mb: 2,
+            }}
           >
             Early access
           </Typography>
@@ -52,7 +57,8 @@ export function CtaBand({ onStart }: CtaBandProps) {
             sx={{
               mt: 3,
               maxWidth: 520,
-              color: 'rgba(255, 255, 255, 0.78)',
+              color: (theme) =>
+                alpha(theme.palette.primary.contrastText, 0.78),
               textWrap: 'pretty',
             }}
           >
@@ -71,7 +77,8 @@ export function CtaBand({ onStart }: CtaBandProps) {
               backgroundColor: 'primary.contrastText',
               color: 'primary.main',
               '&:hover': {
-                backgroundColor: '#FFFFFF',
+                backgroundColor: (theme) =>
+                  alpha(theme.palette.primary.contrastText, 0.9),
               },
             }}
           >

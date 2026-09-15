@@ -14,6 +14,7 @@ import { ExpandMoreRounded } from '@mui/icons-material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { radii } from '../../theme'
+import { ColorModeToggle } from '../ColorModeToggle'
 import { Logo } from '../Logo'
 import { DashboardNav } from './DashboardNav'
 
@@ -92,6 +93,8 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
         }}
       >
         <Box
@@ -109,6 +112,7 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
         >
           <Logo fontSize="1.25rem" />
         </Box>
+        <ColorModeToggle size="small" />
       </Box>
 
       {/*
@@ -158,7 +162,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
           py: 0.5,
           gap: 1.25,
           alignItems: 'center',
-          '&:hover': { backgroundColor: 'rgba(31, 35, 40, 0.05)' },
+          '&:hover': { backgroundColor: 'action.hover' },
         }}
       >
         <Avatar

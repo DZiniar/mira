@@ -11,6 +11,33 @@ export type PublicConfig = {
   demo: DemoCredentials | null
 }
 
+export type UsagePeriod = '7d' | '30d' | '90d'
+
+export type UsageBucket = 'day' | 'week'
+
+export type UsageSeriesPoint = {
+  /** Start of the bucket, in milliseconds. */
+  start: number
+  sent: number
+  received: number
+  conversations: number
+}
+
+export type UserUsageStats = {
+  period: UsagePeriod
+  bucket: UsageBucket
+  conversations: number
+  messages: number
+  replies: number
+  activeDays: number
+  conversationsDelta: number
+  messagesDelta: number
+  avgLengthDelta: number
+  activeDaysDelta: number
+  lastActivity: number | null
+  series: UsageSeriesPoint[]
+}
+
 const apiBase = import.meta.env.VITE_API_URL ?? ''
 
 let cached: Promise<PublicConfig> | null = null
@@ -29,4 +56,32 @@ export function getPublicConfig(): Promise<PublicConfig> {
     })
 
   return cached
+}
+
+/** Personal activity behind the Usage page, for the selected period. */
+export async function getMyUsage(
+  period: UsagePeriod = '30d',
+): Promise<UserUsageStats> {
+  const response = await fetch(`${apiBase}/api/usage/me?period=${period}`, {
+    credentials: 'include',
+  })
+  if (!response.ok) {
+    throw new Error(`Usage request failed: ${response.status}`)
+  }
+  return response.json() as Promise<UserUsageStats>
+}
+
+export type MeResponse = {
+  isAdmin: boolean
+}
+
+/** Session flags that must not be trusted to the client config. */
+export async function getMe(): Promise<MeResponse> {
+  const response = await fetch(`${apiBase}/api/me`, {
+    credentials: 'include',
+  })
+  if (!response.ok) {
+    throw new Error(`Session request failed: ${response.status}`)
+  }
+  return response.json() as Promise<MeResponse>
 }

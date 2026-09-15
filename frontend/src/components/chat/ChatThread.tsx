@@ -18,7 +18,7 @@ import {
   useAuiState,
   type ThreadMessage,
 } from '@assistant-ui/react'
-import { radii } from '../../theme'
+import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
 import {
   chatCommandsHelp,
@@ -128,7 +128,7 @@ function UserEditComposer() {
           sx={{
             width: '82%',
             border: '1px solid',
-            borderColor: 'rgba(31, 35, 40, 0.24)',
+            borderColor: (theme) => textAlpha(theme.palette.mode, 0.24),
             borderRadius: `${radii.surface}px`,
             backgroundColor: 'background.paper',
             px: 1.5,
@@ -360,7 +360,7 @@ function CommandMenu({
         borderColor: 'divider',
         borderRadius: `${radii.control}px`,
         backgroundColor: 'background.paper',
-        boxShadow: '0 16px 40px -20px rgba(31, 35, 40, 0.28)',
+        boxShadow: (theme) => popShadow(theme.palette.mode),
         overflow: 'hidden',
       }}
     >
@@ -387,7 +387,7 @@ function CommandMenu({
             font: 'inherit',
             textAlign: 'left',
             cursor: 'pointer',
-            '&:hover': { backgroundColor: 'rgba(31, 35, 40, 0.04)' },
+            '&:hover': { backgroundColor: 'action.hover' },
           }}
         >
           <Typography
@@ -512,7 +512,7 @@ function Composer({
           backgroundColor: 'background.paper',
           transition: 'border-color 200ms ease',
           '&:focus-within': {
-            borderColor: 'rgba(31, 35, 40, 0.3)',
+            borderColor: (theme) => textAlpha(theme.palette.mode, 0.3),
           },
         },
         '& textarea': {
@@ -543,7 +543,8 @@ function Composer({
           transition: 'background-color 200ms ease, color 200ms ease',
           '&:hover:not(:disabled)': { backgroundColor: 'primary.dark' },
           '&:disabled': {
-            backgroundColor: 'rgba(31, 35, 40, 0.08)',
+            backgroundColor: (theme) =>
+              textAlpha(theme.palette.mode, 0.08),
             color: 'text.secondary',
             cursor: 'default',
           },

@@ -10,7 +10,8 @@ import {
 } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { ThreadMessageLike } from '@assistant-ui/react'
-import { radii } from '../theme'
+import type { Theme } from '@mui/material/styles'
+import { cardShadow, radii } from '../theme'
 import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
 import { ChatThreadActions } from '../components/chat/ChatThreadActions'
@@ -122,8 +123,7 @@ export function Dashboard() {
           borderColor: 'divider',
           borderRadius: `${radii.surface}px`,
           backgroundColor: 'background.paper',
-          boxShadow:
-            '0 1px 2px rgba(31, 35, 40, 0.04), 0 28px 64px -36px rgba(31, 35, 40, 0.24)',
+          boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
         }}
       >
         <Stack

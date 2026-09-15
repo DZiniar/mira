@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Box, Container, Paper, Stack, Typography } from '@mui/material'
-import { radii } from '../../theme'
+import type { Theme } from '@mui/material/styles'
+import { accentAlpha, cardShadow, radii } from '../../theme'
 
 const cardSx = {
   p: { xs: 3, md: 4 },
@@ -8,8 +9,7 @@ const cardSx = {
   borderColor: 'divider',
   borderRadius: `${radii.surface}px`,
   backgroundColor: 'background.paper',
-  boxShadow:
-    '0 1px 2px rgba(31, 35, 40, 0.04), 0 28px 64px -36px rgba(31, 35, 40, 0.2)',
+  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
 } as const
 
 type DocumentsShellProps = {
@@ -83,7 +83,8 @@ export function DocumentsEmptyState({
             display: 'grid',
             placeItems: 'center',
             borderRadius: `${radii.control}px`,
-            backgroundColor: 'rgba(9, 105, 218, 0.08)',
+            backgroundColor: (theme: Theme) =>
+              accentAlpha(theme.palette.mode, 0.08),
             color: 'primary.main',
           }}
         >

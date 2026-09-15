@@ -1,6 +1,7 @@
 import { Box, Paper, Stack, Typography } from '@mui/material'
 import { MoreHorizRounded, SendRounded } from '@mui/icons-material'
-import { radii } from '../theme'
+import type { Theme } from '@mui/material/styles'
+import { cardShadow, floatShadow, radii } from '../theme'
 
 const agentBubble = {
   alignSelf: 'flex-start',
@@ -49,7 +50,7 @@ export function ChatPreview() {
           border: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'background.paper',
-          boxShadow: '0 8px 24px -12px rgba(31, 35, 40, 0.35)',
+          boxShadow: (theme: Theme) => floatShadow(theme.palette.mode),
           fontSize: '0.8125rem',
           fontWeight: 500,
         }}
@@ -74,8 +75,7 @@ export function ChatPreview() {
           borderColor: 'divider',
           backgroundColor: 'background.paper',
           overflow: 'hidden',
-          boxShadow:
-            '0 1px 2px rgba(31, 35, 40, 0.04), 0 28px 64px -28px rgba(31, 35, 40, 0.28)',
+          boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
         }}
       >
         <Stack

@@ -1,8 +1,10 @@
 import { AppBar, Box, Chip, IconButton, Toolbar } from '@mui/material'
 import { MenuRounded } from '@mui/icons-material'
+import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { Logo } from '../Logo'
+import { ColorModeToggle } from '../ColorModeToggle'
 
 type DashboardHeaderProps = {
   onOpenNav: () => void
@@ -21,7 +23,8 @@ export function DashboardHeader({ onOpenNav }: DashboardHeaderProps) {
       elevation={0}
       sx={{
         display: { xs: 'block', md: 'none' },
-        backgroundColor: 'rgba(247, 242, 231, 0.82)',
+        backgroundColor: (theme) =>
+          alpha(theme.palette.background.default, 0.82),
         backdropFilter: 'blur(14px)',
         borderBottom: '1px solid',
         borderColor: 'divider',
@@ -55,6 +58,7 @@ export function DashboardHeader({ onOpenNav }: DashboardHeaderProps) {
           <Logo fontSize="1.375rem" />
         </Box>
         <Box sx={{ flex: 1 }} />
+        <ColorModeToggle size="small" />
         {isDemo && <Chip label="Demo" size="small" color="secondary" />}
       </Toolbar>
     </AppBar>

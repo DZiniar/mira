@@ -77,7 +77,7 @@ export function HowItWorks() {
                     fontWeight: 500,
                     lineHeight: 1,
                     letterSpacing: '-0.04em',
-                    color: 'secondary.main',
+                    color: 'primary.main',
                   }}
                 >
                   {number}

@@ -40,6 +40,8 @@ Google/GitHub buttons only appear when `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`
 
 A thin indeterminate progress bar at the top of the viewport reacts to route changes, the initial session check and auth requests.
 
+Admin access is an email allowlist for future admin APIs: set `ADMIN_EMAILS` (comma-separated). With no value, the demo account is an admin while demo access is enabled. The Admin section with workspace analytics is open to every signed-in account; `GET /api/me` only exposes the `isAdmin` flag, and `requireAdmin` guards future admin-only endpoints.
+
 ## Structure
 
 ```
@@ -51,8 +53,9 @@ backend/
   chat-store.ts       chat schema, thread list/read, message writes
   index.ts            Node server entry
   migrate.ts          applies the Better Auth and chat schemas
-  middleware/         session lookup + auth guard
+  middleware/         session lookup, requireSession and requireAdmin guards
   routes/chat.ts      chat API: reply stream and conversation history
+  routes/usage.ts     personal usage totals and chart series for the signed-in user
 frontend/
   index.html          Vite entry document
   public/             static assets (favicon)
@@ -81,7 +84,9 @@ The shared `package.json`, `.env` and `node_modules` stay at the project root (`
 - `/demo` — start a demo session
 - `/dashboard` — authenticated workspace (new chat); sidebar navigation with the latest conversations on desktop, drawer on mobile
 - `/dashboard/chats/:threadId` — open a saved conversation
-- `/dashboard/usage`, `/dashboard/settings` — analytics and profile settings
+- `/dashboard/usage` — personal usage charts: conversations, messages and tokens
+- `/dashboard/settings` — profile settings
+- `/dashboard/admin/analytics` — workspace analytics (all signed-in users)
 - `*` — redirect to `/`
 
 ## Status

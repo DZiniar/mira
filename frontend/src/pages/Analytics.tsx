@@ -19,9 +19,17 @@ import {
   TimerOutlined,
 } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
-import { radii } from '../theme'
+import type { Theme } from '@mui/material/styles'
+import { alpha } from '@mui/material/styles'
+import { useColorMode } from '../lib/color-mode-context'
 import {
-  usageChartColors,
+  accentAlpha,
+  cardShadow,
+  chartColors,
+  radii,
+  textAlpha,
+} from '../theme'
+import {
   usageDatasets,
   usagePeriods,
   type UsagePeriod,
@@ -35,17 +43,21 @@ const cardSx = {
   borderColor: 'divider',
   borderRadius: `${radii.surface}px`,
   backgroundColor: 'background.paper',
-  boxShadow:
-    '0 1px 2px rgba(29, 26, 21, 0.04), 0 28px 64px -36px rgba(29, 26, 21, 0.2)',
+  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
 } as const
 
 const chartSx = {
   '& text': { fontFamily: 'inherit' },
-  '& .MuiChartsAxis-tickLabel': { fill: '#5F584C', fontSize: 12 },
-  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': {
-    stroke: 'rgba(29, 26, 21, 0.18)',
+  '& .MuiChartsAxis-tickLabel': {
+    fill: (theme: Theme) => theme.palette.text.secondary,
+    fontSize: 12,
   },
-  '& .MuiChartsGrid-line': { stroke: 'rgba(29, 26, 21, 0.08)' },
+  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': {
+    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.18),
+  },
+  '& .MuiChartsGrid-line': {
+    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.08),
+  },
   '& .MuiChartsTooltip-paper': {
     borderRadius: `${radii.control}px`,
     border: '1px solid',
@@ -53,8 +65,10 @@ const chartSx = {
   },
 } as const
 
-export function UsageAnalytics() {
+export function Analytics() {
   const [period, setPeriod] = useState<UsagePeriod>('90d')
+  const { mode } = useColorMode()
+  const series = chartColors[mode]
   const data = usageDatasets[period]
   const bucketLabel =
     data.bucket === 'day' ? 'day' : data.bucket === 'week' ? 'week' : 'month'
@@ -88,18 +102,18 @@ export function UsageAnalytics() {
       >
         <Box>
           <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-            Workspace
+            Admin
           </Typography>
           <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
-            Usage &amp; Analytics
+            Analytics
           </Typography>
           <Typography
             variant="body2"
             component="p"
             sx={{ color: 'text.secondary', maxWidth: 520 }}
           >
-            How conversations with Mira grow over time: volume, message length,
-            response time and the topics people bring.
+            How conversations across the workspace grow over time: volume,
+            message length, response time and the topics people bring.
           </Typography>
         </Box>
 
@@ -123,10 +137,12 @@ export function UsageAnalytics() {
               borderColor: 'divider',
               '&.Mui-selected': {
                 color: 'text.primary',
-                backgroundColor: 'rgba(27, 88, 65, 0.08)',
+                backgroundColor: (theme: Theme) =>
+                  accentAlpha(theme.palette.mode, 0.08),
               },
               '&.Mui-selected:hover': {
-                backgroundColor: 'rgba(27, 88, 65, 0.12)',
+                backgroundColor: (theme: Theme) =>
+                  accentAlpha(theme.palette.mode, 0.12),
               },
             },
           }}
@@ -217,7 +233,7 @@ export function UsageAnalytics() {
                 {
                   label: 'Conversations',
                   data: data.series.map((point) => point.conversations),
-                  color: usageChartColors[0],
+                  color: series[0],
                 },
               ]}
               grid={{ horizontal: true }}
@@ -256,7 +272,7 @@ export function UsageAnalytics() {
                     id: topic.label,
                     value: topic.value,
                     label: topic.label,
-                    color: usageChartColors[index % usageChartColors.length],
+                    color: series[index % series.length],
                   })),
                 },
               ]}
@@ -279,7 +295,7 @@ export function UsageAnalytics() {
                     borderRadius: '50%',
                     flexShrink: 0,
                     backgroundColor:
-                      usageChartColors[index % usageChartColors.length],
+                      series[index % series.length],
                   }}
                 />
                 <Typography variant="body2" sx={{ flex: 1 }}>
@@ -330,7 +346,7 @@ export function UsageAnalytics() {
                 {
                   label: 'Messages',
                   data: data.series.map((point) => point.messages),
-                  color: usageChartColors[0],
+                  color: series[0],
                   area: true,
                   showMark: false,
                   curve: 'monotoneX',
@@ -375,9 +391,10 @@ export function UsageAnalytics() {
                   sx={{
                     height: 6,
                     borderRadius: `${radii.subtle}px`,
-                    backgroundColor: 'rgba(29, 26, 21, 0.08)',
+                    backgroundColor: (theme: Theme) =>
+                      textAlpha(theme.palette.mode, 0.08),
                     '& .MuiLinearProgress-bar': {
-                      backgroundColor: usageChartColors[index % 2 === 0 ? 0 : 1],
+                      backgroundColor: series[index % 2 === 0 ? 0 : 1],
                       borderRadius: `${radii.subtle}px`,
                     },
                   }}
@@ -452,7 +469,8 @@ function StatCard({
               display: 'grid',
               placeItems: 'center',
               borderRadius: `${radii.control}px`,
-              backgroundColor: 'rgba(27, 88, 65, 0.1)',
+              backgroundColor: (theme: Theme) =>
+                accentAlpha(theme.palette.mode, 0.1),
               color: 'primary.main',
             }}
           >
@@ -495,9 +513,9 @@ function StatCard({
               '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
               '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
               backgroundColor: good
-                ? 'rgba(27, 88, 65, 0.1)'
-                : 'rgba(175, 80, 40, 0.12)',
-              color: good ? 'primary.main' : 'secondary.main',
+                ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
+                : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
+              color: good ? 'primary.main' : 'error.main',
             }}
           />
         </Stack>

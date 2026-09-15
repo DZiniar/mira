@@ -5,6 +5,9 @@ export type AuthContextValue = {
   session: AuthSession | null
   isPending: boolean
   isDemo: boolean
+  /** Workspace-wide access flag resolved by the server, not the client. */
+  isAdmin: boolean
+  isAdminPending: boolean
   refetch: () => Promise<void>
   signOut: () => Promise<void>
 }

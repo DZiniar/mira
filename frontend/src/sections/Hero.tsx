@@ -2,6 +2,7 @@ import { Box, Button, Container, Link, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded, CheckRounded } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
 import { ChatPreview } from '../components/ChatPreview'
+import { pageWash } from '../theme'
 
 type HeroProps = {
   onStart: () => void
@@ -15,8 +16,7 @@ export function Hero({ onStart }: HeroProps) {
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        backgroundImage:
-          'radial-gradient(60% 55% at 88% 0%, rgba(130, 80, 223, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(9, 105, 218, 0.09), transparent 70%)',
+        backgroundImage: (theme) => pageWash(theme.palette.mode),
       }}
     >
       <Container maxWidth="lg" sx={{ pt: { xs: 5, md: 8 }, pb: { xs: 5, md: 8 } }}>

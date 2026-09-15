@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Box } from '@mui/material'
 import { Outlet } from 'react-router-dom'
+import { workspaceWash } from '../../theme'
 import { DashboardHeader } from './DashboardHeader'
 import { DashboardSidebar } from './DashboardSidebar'
 
@@ -17,8 +18,7 @@ export function DashboardLayout() {
       sx={{
         height: '100dvh',
         display: 'flex',
-        backgroundImage:
-          'radial-gradient(60% 45% at 90% 0%, rgba(130, 80, 223, 0.1), transparent 70%), radial-gradient(50% 50% at 0% 30%, rgba(9, 105, 218, 0.08), transparent 70%)',
+        backgroundImage: (theme) => workspaceWash(theme.palette.mode),
       }}
     >
       <DashboardSidebar

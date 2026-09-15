@@ -95,7 +95,7 @@ export function DemoPage() {
         sx={{
           mt: 3,
           p: 2,
-          backgroundColor: 'rgba(31, 35, 40, 0.04)',
+          backgroundColor: (theme) => theme.palette.action.hover,
           borderRadius: `${radii.surface}px`,
         }}
       >

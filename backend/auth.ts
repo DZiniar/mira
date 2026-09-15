@@ -59,6 +59,15 @@ export const auth = betterAuth({
 export type Session = typeof auth.$Infer.Session
 
 /**
+ * Admin access is granted by email through ADMIN_EMAILS. The list stays on
+ * the server, so the client only learns whether the current user is an admin.
+ */
+export function isAdmin(session: Session | null): boolean {
+  if (!session) return false
+  return config.adminEmails.includes(session.user.email.toLowerCase())
+}
+
+/**
  * Makes sure the shared demo account exists. Its credentials are public on
  * purpose: the login page fills them in for visitors who just want to look
  * around, and the account works like a normal email/password login.

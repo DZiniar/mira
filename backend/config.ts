@@ -7,6 +7,7 @@ const appOrigins = (process.env.APP_ORIGINS ?? 'http://localhost:5173')
   .filter(Boolean)
 
 const demoAccess = process.env.DEMO_ACCESS !== 'false'
+const demoEmail = process.env.DEMO_EMAIL ?? 'demo@mira.dev'
 
 export const config = {
   port,
@@ -22,10 +23,16 @@ export const config = {
   // A regular email/password account with public credentials: the login page
   // fills these in, so a visitor can sign in and out like any other user.
   demo: {
-    email: process.env.DEMO_EMAIL ?? 'demo@mira.dev',
+    email: demoEmail,
     password: process.env.DEMO_PASSWORD ?? 'mira-demo-2026',
     name: 'Demo explorer',
   },
+  // The demo account is an admin by default so the admin menu can be shown
+  // without extra setup. Set ADMIN_EMAILS to control this explicitly.
+  adminEmails: (process.env.ADMIN_EMAILS ?? (demoAccess ? demoEmail : ''))
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,

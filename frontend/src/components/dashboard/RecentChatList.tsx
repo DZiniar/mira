@@ -62,14 +62,14 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
             'background-color 160ms ease, color 160ms ease',
           '&:hover': {
             color: 'text.primary',
-            backgroundColor: 'rgba(31, 35, 40, 0.05)',
+            backgroundColor: 'action.hover',
           },
           '&.Mui-selected': {
             color: 'text.primary',
-            backgroundColor: 'rgba(9, 105, 218, 0.08)',
+            backgroundColor: 'action.selected',
           },
           '&.Mui-selected:hover': {
-            backgroundColor: 'rgba(9, 105, 218, 0.12)',
+            backgroundColor: 'action.focus',
           },
         }}
       >

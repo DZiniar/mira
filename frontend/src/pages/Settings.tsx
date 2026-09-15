@@ -10,14 +10,24 @@ import {
   Paper,
   Stack,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from '@mui/material'
-import { LogoutRounded, SaveRounded } from '@mui/icons-material'
+import {
+  BrightnessAutoRounded,
+  DarkModeRounded,
+  LightModeRounded,
+  LogoutRounded,
+  SaveRounded,
+} from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
+import type { Theme } from '@mui/material/styles'
 import { useAuth } from '../auth/useAuth'
+import { useColorMode, type ColorModePreference } from '../lib/color-mode-context'
 import { authClient } from '../lib/auth-client'
 import { useTopProgress } from '../lib/useTopProgress'
-import { radii } from '../theme'
+import { cardShadow, radii } from '../theme'
 
 const cardSx = {
   p: { xs: 3, md: 4 },
@@ -25,8 +35,7 @@ const cardSx = {
   borderColor: 'divider',
   borderRadius: `${radii.surface}px`,
   backgroundColor: 'background.paper',
-  boxShadow:
-    '0 1px 2px rgba(31, 35, 40, 0.04), 0 28px 64px -36px rgba(31, 35, 40, 0.2)',
+  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
 } as const
 
 const sectionTitleSx = { fontSize: '1.125rem', mb: 0.5 } as const
@@ -34,6 +43,7 @@ const sectionTitleSx = { fontSize: '1.125rem', mb: 0.5 } as const
 export function Settings() {
   const navigate = useNavigate()
   const { session, isDemo, signOut, refetch } = useAuth()
+  const { preference, setPreference } = useColorMode()
   const { start, stop } = useTopProgress()
 
   const currentName = session?.user.name ?? ''
@@ -172,6 +182,55 @@ export function Settings() {
               Save changes
             </Button>
           </Stack>
+        </Paper>
+
+        <Paper elevation={0} sx={cardSx}>
+          <Typography variant="h3" component="h2" sx={sectionTitleSx}>
+            Appearance
+          </Typography>
+          <Typography
+            variant="body2"
+            component="p"
+            sx={{ color: 'text.secondary', mb: 2 }}
+          >
+            Choose how Mira looks. System follows your device setting and
+            changes with it.
+          </Typography>
+
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={preference}
+            onChange={(_event, next: ColorModePreference | null) => {
+              if (next) setPreference(next)
+            }}
+            aria-label="Color theme"
+            sx={{
+              '& .MuiToggleButton-root': {
+                minHeight: 44,
+                px: 2,
+                gap: 1,
+                textTransform: 'none',
+                fontWeight: 500,
+                color: 'text.secondary',
+                borderColor: 'divider',
+                '&.Mui-selected': { color: 'text.primary' },
+              },
+            }}
+          >
+            <ToggleButton value="system">
+              <BrightnessAutoRounded fontSize="small" />
+              System
+            </ToggleButton>
+            <ToggleButton value="light">
+              <LightModeRounded fontSize="small" />
+              Light
+            </ToggleButton>
+            <ToggleButton value="dark">
+              <DarkModeRounded fontSize="small" />
+              Dark
+            </ToggleButton>
+          </ToggleButtonGroup>
         </Paper>
 
         <Paper elevation={0} sx={cardSx}>

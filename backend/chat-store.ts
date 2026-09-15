@@ -106,6 +106,176 @@ export function titleFromMessage(message: string): string {
   return `${oneLine.slice(0, 57).trimEnd()}…`
 }
 
+export type UsagePeriod = '7d' | '30d' | '90d'
+
+export type UsageBucket = 'day' | 'week'
+
+export type UsageSeriesPoint = {
+  /** Start of the bucket, in milliseconds. */
+  start: number
+  sent: number
+  received: number
+  conversations: number
+}
+
+export type UserUsageStats = {
+  period: UsagePeriod
+  bucket: UsageBucket
+  conversations: number
+  messages: number
+  replies: number
+  activeDays: number
+  conversationsDelta: number
+  messagesDelta: number
+  /** Change in messages per conversation, in messages. */
+  avgLengthDelta: number
+  activeDaysDelta: number
+  lastActivity: number | null
+  series: UsageSeriesPoint[]
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+const usagePeriodDays: Record<UsagePeriod, number> = {
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+}
+
+function startOfDay(time: number): number {
+  const date = new Date(time)
+  date.setHours(0, 0, 0, 0)
+  return date.getTime()
+}
+
+/** Monday, 00:00 local time, for the week the timestamp falls in. */
+function startOfWeek(time: number): number {
+  const date = new Date(startOfDay(time))
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7))
+  return date.getTime()
+}
+
+/** Relative change in percent, with a zero-safe fallback. */
+function percentDelta(current: number, previous: number): number {
+  if (previous === 0) return current > 0 ? 100 : 0
+  return Math.round(((current - previous) / previous) * 100)
+}
+
+type UsageMessageRow = {
+  role: ChatRole
+  created_at: number
+}
+
+/**
+ * Personal activity behind the Usage page, counted from the chat history.
+ * The series covers exactly the selected period: the first and last week
+ * bucket may be partial when the period does not start on a Monday.
+ */
+export function getUserUsageStats(
+  userId: string,
+  period: UsagePeriod = '30d',
+): UserUsageStats {
+  const now = Date.now()
+  const days = usagePeriodDays[period]
+  const bucket: UsageBucket = days === 7 ? 'day' : 'week'
+
+  const periodStart = startOfDay(now) - (days - 1) * DAY
+  const previousStart = periodStart - days * DAY
+  const firstBucketStart =
+    bucket === 'day' ? periodStart : startOfWeek(periodStart)
+  const bucketSize = bucket === 'day' ? DAY : 7 * DAY
+  const bucketCount = Math.max(
+    1,
+    Math.ceil((now - firstBucketStart) / bucketSize),
+  )
+
+  const series: UsageSeriesPoint[] = Array.from(
+    { length: bucketCount },
+    (_, index) => ({
+      start: firstBucketStart + index * bucketSize,
+      sent: 0,
+      received: 0,
+      conversations: 0,
+    }),
+  )
+
+  const rows = db
+    .prepare(
+      `SELECT m.role, m.created_at
+         FROM chat_messages m
+         JOIN chat_threads t ON t.id = m.thread_id
+        WHERE t.user_id = ? AND m.created_at >= ?`,
+    )
+    .all(userId, previousStart) as UsageMessageRow[]
+
+  const threads = db
+    .prepare(
+      'SELECT created_at FROM chat_threads WHERE user_id = ? AND created_at >= ?',
+    )
+    .all(userId, previousStart) as { created_at: number }[]
+
+  const bucketIndex = (time: number) =>
+    Math.min(
+      bucketCount - 1,
+      Math.max(0, Math.floor((time - firstBucketStart) / bucketSize)),
+    )
+
+  let conversations = 0
+  let messages = 0
+  let replies = 0
+  let previousConversations = 0
+  let previousMessages = 0
+  const activeDayKeys = new Set<number>()
+  const previousDayKeys = new Set<number>()
+
+  for (const thread of threads) {
+    if (thread.created_at >= periodStart) {
+      conversations += 1
+      series[bucketIndex(thread.created_at)].conversations += 1
+    } else {
+      previousConversations += 1
+    }
+  }
+
+  for (const row of rows) {
+    if (row.created_at < periodStart) {
+      previousMessages += 1
+      previousDayKeys.add(startOfDay(row.created_at))
+      continue
+    }
+
+    messages += 1
+    if (row.role === 'assistant') replies += 1
+    activeDayKeys.add(startOfDay(row.created_at))
+
+    const point = series[bucketIndex(row.created_at)]
+    if (row.role === 'assistant') point.received += 1
+    else point.sent += 1
+  }
+
+  const previousAvgLength =
+    previousConversations > 0 ? previousMessages / previousConversations : 0
+  const avgLength = conversations > 0 ? messages / conversations : 0
+  const activity = db
+    .prepare('SELECT MAX(updated_at) AS last FROM chat_threads WHERE user_id = ?')
+    .get(userId) as { last: number | null }
+
+  return {
+    period,
+    bucket,
+    conversations,
+    messages,
+    replies,
+    activeDays: activeDayKeys.size,
+    conversationsDelta: percentDelta(conversations, previousConversations),
+    messagesDelta: percentDelta(messages, previousMessages),
+    avgLengthDelta: Math.round((avgLength - previousAvgLength) * 10) / 10,
+    activeDaysDelta: activeDayKeys.size - previousDayKeys.size,
+    lastActivity: activity.last,
+    series,
+  }
+}
+
 /** Newest conversations first, with a preview of the last message. */
 export function listChatThreads(
   userId: string,

@@ -3,7 +3,8 @@ import { Box, Button, Container, Stack, Typography } from '@mui/material'
 import { ArrowBackRounded } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
 import { Logo } from '../../components/Logo'
-import { radii } from '../../theme'
+import { ColorModeToggle } from '../../components/ColorModeToggle'
+import { cardShadow, pageWash, radii } from '../../theme'
 
 type AuthPageLayoutProps = {
   title: string
@@ -24,8 +25,7 @@ export function AuthPageLayout({
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        backgroundImage:
-          'radial-gradient(60% 55% at 88% 0%, rgba(130, 80, 223, 0.12), transparent 70%), radial-gradient(50% 50% at 0% 25%, rgba(9, 105, 218, 0.09), transparent 70%)',
+        backgroundImage: (theme) => pageWash(theme.palette.mode),
       }}
     >
       <Container maxWidth="lg" sx={{ flexShrink: 0 }}>
@@ -46,16 +46,19 @@ export function AuthPageLayout({
           >
             <Logo />
           </Box>
-          <Button
-            component={RouterLink}
-            to="/"
-            color="inherit"
-            size="small"
-            startIcon={<ArrowBackRounded />}
-            sx={{ color: 'text.secondary' }}
-          >
-            Back home
-          </Button>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <ColorModeToggle />
+            <Button
+              component={RouterLink}
+              to="/"
+              color="inherit"
+              size="small"
+              startIcon={<ArrowBackRounded />}
+              sx={{ color: 'text.secondary' }}
+            >
+              Back home
+            </Button>
+          </Stack>
         </Stack>
       </Container>
 
@@ -84,8 +87,7 @@ export function AuthPageLayout({
             border: '1px solid',
             borderColor: 'divider',
             borderRadius: `${radii.surface}px`,
-            boxShadow:
-              '0 1px 2px rgba(31, 35, 40, 0.04), 0 32px 80px -40px rgba(31, 35, 40, 0.28)',
+            boxShadow: (theme) => cardShadow(theme.palette.mode),
           }}
         >
           <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
