@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { HTTPException } from 'hono/http-exception'
-import { auth } from './auth'
+import { auth, isAdmin } from './auth'
 import { getSharedChatThread } from './chat-store'
 import { config, socialProviders } from './config'
 import {
@@ -10,6 +10,7 @@ import {
   type AppEnv,
 } from './middleware/session'
 import { chatRoutes } from './routes/chat'
+import { usageRoutes } from './routes/usage'
 
 export const app = new Hono<AppEnv>()
 
@@ -45,7 +46,7 @@ app.get('/api/me', sessionMiddleware, (c) => {
   if (!session) {
     throw new HTTPException(401, { message: 'Not signed in.' })
   }
-  return c.json(session)
+  return c.json({ ...session, isAdmin: isAdmin(session) })
 })
 
 // Public read-only conversation behind a share token; no session required.
@@ -59,6 +60,9 @@ app.get('/api/shared/:token', (c) => {
 
 app.use('/api/chat/*', sessionMiddleware, requireSession)
 app.route('/api/chat', chatRoutes)
+
+app.use('/api/usage/*', sessionMiddleware, requireSession)
+app.route('/api/usage', usageRoutes)
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404))
 

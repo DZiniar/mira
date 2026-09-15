@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { IconButton, Stack, Tooltip, Typography } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
 import {
   CheckRounded,
   ChevronLeftRounded,
@@ -31,9 +32,9 @@ const actionButton = {
   },
   '&:hover': {
     color: 'text.primary',
-    backgroundColor: 'rgba(31, 35, 40, 0.06)',
+    backgroundColor: 'action.hover',
   },
-  '&.Mui-disabled': { color: 'rgba(31, 35, 40, 0.25)' },
+  '&.Mui-disabled': { color: 'text.disabled' },
 } as const
 
 function CopyAction() {
@@ -80,6 +81,7 @@ function RegenerateAction() {
 }
 
 function BranchControls() {
+  const theme = useTheme()
   const hasBranches = useAuiState((state) => state.message.branchCount > 1)
   if (!hasBranches) return null
 
@@ -90,7 +92,7 @@ function BranchControls() {
         display: 'flex',
         alignItems: 'center',
         gap: 4,
-        border: '1px solid rgba(31, 35, 40, 0.12)',
+        border: `1px solid ${theme.palette.divider}`,
         borderRadius: `${radii.subtle}px`,
         paddingInline: 4,
       }}

@@ -16,11 +16,10 @@ import {
   SmartToyOutlined,
 } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
-import { useAuth } from '../../auth/useAuth'
 import { radii } from '../../theme'
 import { RecentChatList } from './RecentChatList'
 
-function buildGroups(isAdmin: boolean) {
+function buildGroups() {
   return [
     {
       label: 'Workspace',
@@ -73,23 +72,19 @@ function buildGroups(isAdmin: boolean) {
         },
       ],
     },
-    // Analytics is workspace-wide, so it lives in a separate admin-only
-    // section rather than in the personal Account group.
-    ...(isAdmin
-      ? [
-          {
-            label: 'Admin',
-            items: [
-              {
-                label: 'Analytics',
-                to: '/dashboard/admin/analytics',
-                icon: <InsightsOutlined fontSize="small" />,
-                end: false,
-              },
-            ],
-          },
-        ]
-      : []),
+    // Analytics is workspace-wide, so it lives in its own Admin group rather
+    // than in the personal Account group. Every signed-in account can open it.
+    {
+      label: 'Admin',
+      items: [
+        {
+          label: 'Analytics',
+          to: '/dashboard/admin/analytics',
+          icon: <InsightsOutlined fontSize="small" />,
+          end: false,
+        },
+      ],
+    },
   ]
 }
 
@@ -105,8 +100,7 @@ type DashboardNavProps = {
  */
 export function DashboardNav({ onNavigate }: DashboardNavProps) {
   const { pathname } = useLocation()
-  const { isAdmin } = useAuth()
-  const groups = buildGroups(isAdmin)
+  const groups = buildGroups()
 
   return (
     <List
@@ -158,14 +152,14 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
                   transition: 'background-color 160ms ease, color 160ms ease',
                   '&:hover': {
                     color: 'text.primary',
-                    backgroundColor: 'rgba(31, 35, 40, 0.05)',
+                    backgroundColor: 'action.hover',
                   },
                   '&.Mui-selected': {
                     color: 'text.primary',
-                    backgroundColor: 'rgba(9, 105, 218, 0.08)',
+                    backgroundColor: 'action.selected',
                   },
                   '&.Mui-selected:hover': {
-                    backgroundColor: 'rgba(9, 105, 218, 0.12)',
+                    backgroundColor: 'action.focus',
                   },
                 }}
               >

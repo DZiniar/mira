@@ -15,6 +15,7 @@ import {
 import { fetchSharedChatThread } from '../lib/chat-share'
 import type { ChatThreadDetail } from '../lib/chat-threads'
 import { Logo } from '../components/Logo'
+import { alpha } from '@mui/material/styles'
 import { radii } from '../theme'
 
 const userBubble = {
@@ -71,7 +72,8 @@ export function SharedChat() {
         position="static"
         elevation={0}
         sx={{
-          backgroundColor: 'rgba(247, 242, 231, 0.9)',
+          backgroundColor: (theme) =>
+            alpha(theme.palette.background.default, 0.9),
           backdropFilter: 'blur(14px)',
           borderBottom: '1px solid',
           borderColor: 'divider',

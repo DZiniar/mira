@@ -6,7 +6,7 @@ import {
   PsychologyAltOutlined,
 } from '@mui/icons-material'
 import { SectionHeading } from '../components/SectionHeading'
-import { radii } from '../theme'
+import { accentAlpha, popShadow, radii, textAlpha } from '../theme'
 
 const features = [
   {
@@ -77,8 +77,8 @@ export function Features() {
                   transition:
                     'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
                   '&:hover': {
-                    borderColor: 'rgba(31, 35, 40, 0.2)',
-                    boxShadow: '0 16px 40px -28px rgba(31, 35, 40, 0.4)',
+                    borderColor: (theme) => textAlpha(theme.palette.mode, 0.2),
+                    boxShadow: (theme) => popShadow(theme.palette.mode),
                     transform: 'translateY(-2px)',
                   },
                 }}
@@ -88,7 +88,8 @@ export function Features() {
                     width: 48,
                     height: 48,
                     borderRadius: `${radii.control}px`,
-                    backgroundColor: 'rgba(9, 105, 218, 0.09)',
+                    backgroundColor: (theme) =>
+                      accentAlpha(theme.palette.mode, 0.09),
                     color: 'primary.main',
                     display: 'grid',
                     placeItems: 'center',

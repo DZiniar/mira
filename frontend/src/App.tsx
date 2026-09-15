@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
@@ -5,20 +6,26 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
 import { TopProgressProvider } from './components/TopProgress'
 import { DashboardLayout } from './components/dashboard/DashboardLayout'
+import { ColorModeProvider } from './lib/ColorModeProvider'
+import { useColorMode } from './lib/color-mode-context'
+import { Analytics } from './pages/Analytics'
 import { Dashboard } from './pages/Dashboard'
 import { Landing } from './pages/Landing'
 import { Settings } from './pages/Settings'
 import { SharedChat } from './pages/SharedChat'
-import { UsageAnalytics } from './pages/UsageAnalytics'
+import { Usage } from './pages/Usage'
 import { AgentsPage } from './pages/documents/AgentsPage'
 import { DocumentsPage } from './pages/documents/DocumentsPage'
 import { ProjectsPage } from './pages/documents/ProjectsPage'
 import { DemoPage } from './pages/auth/DemoPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { SignUpPage } from './pages/auth/SignUpPage'
-import { theme } from './theme'
+import { createAppTheme } from './theme'
 
-function App() {
+function ThemedApp() {
+  const { mode } = useColorMode()
+  const theme = useMemo(() => createAppTheme(mode), [mode])
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -37,7 +44,10 @@ function App() {
               >
                 <Route index element={<Dashboard />} />
                 <Route path="chats/:threadId" element={<Dashboard />} />
-                <Route path="usage" element={<UsageAnalytics />} />
+                <Route path="usage" element={<Usage />} />
+                <Route path="admin">
+                  <Route path="analytics" element={<Analytics />} />
+                </Route>
                 <Route path="documents">
                   <Route index element={<DocumentsPage />} />
                   <Route path="projects" element={<ProjectsPage />} />
@@ -55,6 +65,14 @@ function App() {
         </TopProgressProvider>
       </BrowserRouter>
     </ThemeProvider>
+  )
+}
+
+function App() {
+  return (
+    <ColorModeProvider>
+      <ThemedApp />
+    </ColorModeProvider>
   )
 }
 

@@ -35,7 +35,7 @@ export function SectionHeading({
       <Typography
         variant="overline"
         component="p"
-        sx={{ color: 'secondary.main', mb: 1.5 }}
+        sx={{ color: 'primary.main', mb: 1.5 }}
       >
         {eyebrow}
       </Typography>

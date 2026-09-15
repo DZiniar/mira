@@ -36,8 +36,8 @@ const headerAction = {
     position: 'absolute',
     inset: -4,
   },
-  '&:hover': { color: 'text.primary', backgroundColor: 'rgba(31, 35, 40, 0.06)' },
-  '&.Mui-disabled': { color: 'rgba(31, 35, 40, 0.25)' },
+  '&:hover': { color: 'text.primary', backgroundColor: 'action.hover' },
+  '&.Mui-disabled': { color: 'text.disabled' },
 } as const
 
 type ChatThreadActionsProps = {

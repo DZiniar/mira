@@ -15,8 +15,10 @@ import {
 } from '@mui/material'
 import { Logo } from './Logo'
 import { useNavigate } from 'react-router-dom'
+import { alpha } from '@mui/material/styles'
 import { useAuth } from '../auth/useAuth'
 import { radii } from '../theme'
+import { ColorModeToggle } from './ColorModeToggle'
 
 const links = [
   { label: 'Features', href: '#features' },
@@ -37,7 +39,8 @@ export function LandingHeader() {
       position="sticky"
       elevation={0}
       sx={{
-        backgroundColor: 'rgba(247, 242, 231, 0.82)',
+        backgroundColor: (theme) =>
+          alpha(theme.palette.background.default, 0.82),
         backdropFilter: 'blur(14px)',
         borderBottom: '1px solid',
         borderColor: 'divider',
@@ -96,6 +99,7 @@ export function LandingHeader() {
           </Stack>
 
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <ColorModeToggle />
             {isPending ? null : session ? (
               <>
                 {isDemo && (
