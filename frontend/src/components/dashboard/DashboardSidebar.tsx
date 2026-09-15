@@ -2,7 +2,6 @@ import { useState } from 'react'
 import {
   Avatar,
   Box,
-  Chip,
   Divider,
   Drawer,
   ListItemButton,
@@ -24,9 +23,9 @@ type DashboardSidebarProps = {
 }
 
 /**
- * Workspace sidebar: brand, navigation and the account block. A sticky rail
- * sits beside the content on desktop; the same panel slides in as a modal
- * drawer on small screens.
+ * Workspace sidebar: brand, navigation and the account block. A compact
+ * sticky rail sits beside the content on desktop; the same panel slides in as
+ * a modal drawer, one step wider, on small screens.
  */
 export function DashboardSidebar({
   mobileOpen,
@@ -38,7 +37,7 @@ export function DashboardSidebar({
         component="aside"
         sx={{
           display: { xs: 'none', md: 'block' },
-          width: 264,
+          width: 232,
           flexShrink: 0,
           alignSelf: 'flex-start',
           position: 'sticky',
@@ -46,8 +45,7 @@ export function DashboardSidebar({
           height: '100dvh',
           borderInlineEnd: '1px solid',
           borderColor: 'divider',
-          backgroundColor: 'rgba(247, 242, 231, 0.82)',
-          backdropFilter: 'blur(14px)',
+          backgroundColor: 'background.paper',
         }}
       >
         <SidebarPanel onNavigate={() => undefined} />
@@ -62,8 +60,8 @@ export function DashboardSidebar({
         slotProps={{
           paper: {
             sx: {
-              width: 280,
-              backgroundColor: 'background.default',
+              width: 264,
+              backgroundColor: 'background.paper',
               backgroundImage: 'none',
             },
           },
@@ -81,8 +79,8 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
       sx={{
         height: '100%',
         minHeight: 0,
-        px: 2,
-        py: 2,
+        px: 1.5,
+        py: 1.5,
         overflowY: 'auto',
         overscrollBehavior: 'contain',
       }}
@@ -90,7 +88,7 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
       <Box
         sx={{
           px: 1,
-          minHeight: 48,
+          minHeight: 44,
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
@@ -109,7 +107,7 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
             color: 'inherit',
           }}
         >
-          <Logo fontSize="1.375rem" />
+          <Logo fontSize="1.25rem" />
         </Box>
       </Box>
 
@@ -122,8 +120,8 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
         sx={{
           flex: 1,
           minHeight: 0,
-          mt: 3,
-          mb: 2,
+          mt: 2,
+          mb: 1.5,
           overflowY: 'auto',
           overscrollBehavior: 'contain',
         }}
@@ -131,7 +129,7 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
         <DashboardNav onNavigate={onNavigate} />
       </Box>
 
-      <Divider sx={{ mb: 1.5, flexShrink: 0 }} />
+      <Divider sx={{ mb: 1, flexShrink: 0 }} />
       <Box sx={{ flexShrink: 0 }}>
         <AccountBlock onNavigate={onNavigate} />
       </Box>
@@ -157,48 +155,46 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
         sx={{
           borderRadius: `${radii.control}px`,
           px: 1,
-          py: 1,
-          gap: 1.5,
+          py: 0.5,
+          gap: 1.25,
           alignItems: 'center',
           '&:hover': { backgroundColor: 'rgba(31, 35, 40, 0.05)' },
         }}
       >
         <Avatar
           sx={{
-            width: 40,
-            height: 40,
+            width: 32,
+            height: 32,
             flexShrink: 0,
             bgcolor: 'primary.main',
             color: 'primary.contrastText',
+            fontSize: '0.8125rem',
             fontWeight: 600,
           }}
         >
           {initial}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+          <Typography
+            variant="body2"
+            noWrap
+            sx={{ fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1.35 }}
+          >
             {session?.user.name}
           </Typography>
           <Typography
             variant="caption"
             noWrap
             component="p"
-            sx={{ color: 'text.secondary' }}
+            sx={{ color: 'text.secondary', lineHeight: 1.35 }}
           >
             {isDemo ? 'Demo session' : session?.user.email}
           </Typography>
         </Box>
-        <ExpandMoreRounded fontSize="small" sx={{ color: 'text.secondary' }} />
-      </ListItemButton>
-
-      {isDemo && (
-        <Chip
-          label="Demo"
-          size="small"
-          color="secondary"
-          sx={{ alignSelf: 'flex-start', marginInlineStart: 1, mt: 1 }}
+        <ExpandMoreRounded
+          sx={{ fontSize: 18, flexShrink: 0, color: 'text.secondary' }}
         />
-      )}
+      </ListItemButton>
 
       <Menu
         anchorEl={menuAnchor}
