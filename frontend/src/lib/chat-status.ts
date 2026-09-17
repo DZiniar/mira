@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * Agent run status, streamed by the API while a reply is generated.
- * Keep the list in sync with `backend/routes/chat.ts`.
+ * Keep the list in sync with `backend/agent.ts`.
  */export const agentRunStatuses = [
   'planning',
   'thinking',
