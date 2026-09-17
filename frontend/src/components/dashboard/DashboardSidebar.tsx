@@ -10,7 +10,6 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { ExpandMoreRounded } from '@mui/icons-material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { radii } from '../../theme'
@@ -93,7 +92,6 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
           gap: 1,
         }}
       >
@@ -112,7 +110,6 @@ function SidebarPanel({ onNavigate }: { onNavigate: () => void }) {
         >
           <Logo fontSize="1.25rem" />
         </Box>
-        <ColorModeToggle size="small" />
       </Box>
 
       {/*
@@ -151,54 +148,57 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <>
-      <ListItemButton
-        onClick={(event) => setMenuAnchor(event.currentTarget)}
-        aria-haspopup="menu"
-        aria-expanded={Boolean(menuAnchor)}
-        aria-label="Account menu"
-        sx={{
-          borderRadius: `${radii.control}px`,
-          px: 1,
-          py: 0.5,
-          gap: 1.25,
-          alignItems: 'center',
-          '&:hover': { backgroundColor: 'action.hover' },
-        }}
-      >
-        <Avatar
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, pr: 0.5 }}>
+        <ListItemButton
+          onClick={(event) => setMenuAnchor(event.currentTarget)}
+          aria-haspopup="menu"
+          aria-expanded={Boolean(menuAnchor)}
+          aria-label="Account menu"
           sx={{
-            width: 32,
-            height: 32,
-            flexShrink: 0,
-            bgcolor: 'primary.main',
-            color: 'primary.contrastText',
-            fontSize: '0.8125rem',
-            fontWeight: 600,
+            flex: 1,
+            minWidth: 0,
+            borderRadius: `${radii.control}px`,
+            px: 1,
+            py: 0.5,
+            gap: 1.25,
+            alignItems: 'center',
+            '&:hover': { backgroundColor: 'action.hover' },
           }}
         >
-          {initial}
-        </Avatar>
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography
-            variant="body2"
-            noWrap
-            sx={{ fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1.35 }}
+          <Avatar
+            sx={{
+              width: 32,
+              height: 32,
+              flexShrink: 0,
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              fontSize: '0.8125rem',
+              fontWeight: 600,
+            }}
           >
-            {session?.user.name}
-          </Typography>
-          <Typography
-            variant="caption"
-            noWrap
-            component="p"
-            sx={{ color: 'text.secondary', lineHeight: 1.35 }}
-          >
-            {isDemo ? 'Demo session' : session?.user.email}
-          </Typography>
-        </Box>
-        <ExpandMoreRounded
-          sx={{ fontSize: 18, flexShrink: 0, color: 'text.secondary' }}
-        />
-      </ListItemButton>
+            {initial}
+          </Avatar>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography
+              variant="body2"
+              noWrap
+              sx={{ fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1.35 }}
+            >
+              {session?.user.name}
+            </Typography>
+            <Typography
+              variant="caption"
+              noWrap
+              component="p"
+              sx={{ color: 'text.secondary', lineHeight: 1.35 }}
+            >
+              {isDemo ? 'Demo session' : session?.user.email}
+            </Typography>
+          </Box>
+        </ListItemButton>
+
+        <ColorModeToggle size="small" />
+      </Box>
 
       <Menu
         anchorEl={menuAnchor}
