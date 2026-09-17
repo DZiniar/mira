@@ -19,31 +19,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (session?.user as { isAnonymous?: boolean } | undefined)?.isAnonymous,
   )
   const userId = session?.user.id ?? null
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [isAdminPending, setIsAdminPending] = useState(true)
+  // Admin access is resolved per user, and the pair is stored together so a
+  // previous account's flag never leaks into the next session.
+  const [admin, setAdmin] = useState<{
+    userId: string
+    isAdmin: boolean
+  } | null>(null)
+  const isAdmin = Boolean(userId) && admin?.userId === userId && admin.isAdmin
+  const isAdminPending =
+    isPending || (Boolean(userId) && admin?.userId !== userId)
 
   useEffect(() => {
-    if (isPending) return
-    if (!userId) {
-      setIsAdmin(false)
-      setIsAdminPending(false)
-      return
-    }
+    if (isPending || !userId) return
 
     let cancelled = false
-    setIsAdminPending(true)
-    getMe()
-      .then(
-        (me) => {
-          if (!cancelled) setIsAdmin(me.isAdmin)
-        },
-        () => {
-          if (!cancelled) setIsAdmin(false)
-        },
-      )
-      .finally(() => {
-        if (!cancelled) setIsAdminPending(false)
-      })
+    getMe().then(
+      (me) => {
+        if (!cancelled) setAdmin({ userId, isAdmin: me.isAdmin })
+      },
+      () => {
+        if (!cancelled) setAdmin({ userId, isAdmin: false })
+      },
+    )
 
     return () => {
       cancelled = true

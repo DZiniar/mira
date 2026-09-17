@@ -196,10 +196,12 @@ export function Usage() {
               borderColor: 'divider',
               '&.Mui-selected': {
                 color: 'text.primary',
-                backgroundColor: 'rgba(9, 105, 218, 0.08)',
+                backgroundColor: (theme: Theme) =>
+                  accentAlpha(theme.palette.mode, 0.08),
               },
               '&.Mui-selected:hover': {
-                backgroundColor: 'rgba(9, 105, 218, 0.12)',
+                backgroundColor: (theme: Theme) =>
+                  accentAlpha(theme.palette.mode, 0.12),
               },
             },
           }}
