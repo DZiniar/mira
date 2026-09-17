@@ -16,12 +16,12 @@ body {
 }
 
 ::selection {
-  background-color: var(--mira-accent, #363536);
-  color: var(--mira-on-accent, #fbfbfb);
+  background-color: var(--mira-accent, #0969da);
+  color: var(--mira-on-accent, #ffffff);
 }
 
 :focus-visible {
-  outline: 2px solid var(--mira-accent, #363536);
+  outline: 2px solid var(--mira-accent, #0969da);
   outline-offset: 3px;
   border-radius: 4px;
 }

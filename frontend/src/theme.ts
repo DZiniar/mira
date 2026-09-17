@@ -199,9 +199,9 @@ const greys: Record<ColorMode, Record<number, string>> = {
 
 export function createAppTheme(mode: ColorMode) {
   const tokens = brand[mode]
-  const { canvas, text, textMuted, accent, accentHover, done } = tokens
+  const { canvas, muted, text, textMuted, accent, accentHover, done } = tokens
   const hairline = tokens.border
-  const onCanvas = mode === 'dark' ? '#161B22' : canvas
+  const paper = mode === 'dark' ? muted : canvas
 
   return createTheme({
     palette: {
@@ -244,7 +244,7 @@ export function createAppTheme(mode: ColorMode) {
       },
       background: {
         default: canvas,
-        paper: onCanvas,
+        paper,
       },
       text: {
         primary: text,
@@ -314,6 +314,12 @@ export function createAppTheme(mode: ColorMode) {
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          // Exposed to plain CSS (selection, focus ring) so global styles
+          // follow the active mode instead of hardcoding a hue.
+          ':root': {
+            '--mira-accent': accent,
+            '--mira-on-accent': tokens.onEmphasis,
+          },
           // The canvas is painted on `html` too, so overscroll and the area
           // behind the app never flash white in dark mode.
           html: {
