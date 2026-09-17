@@ -4,6 +4,11 @@ import { z } from 'zod'
 import { stream } from 'hono/streaming'
 import type { AppEnv } from '../middleware/session'
 import {
+  runAgent,
+  type AgentStatus,
+  type AgentTurn,
+} from '../agent'
+import {
   addChatMessage,
   createChatShare,
   createChatThread,
@@ -14,22 +19,6 @@ import {
   type ChatThreadSummary,
 } from '../chat-store'
 
-/**
- * Statuses the agent reports while it works on a reply. Keep in sync with
- * `frontend/src/lib/chat-status.ts`.
- */
-export const agentStatuses = [
-  'planning',
-  'thinking',
-  'executing',
-  'tool_calling',
-  'waiting',
-  'retrying',
-  'completed',
-] as const
-
-export type AgentStatus = (typeof agentStatuses)[number]
-
 /** One line of the newline-delimited JSON stream returned by `POST /messages`. */
 type ChatEvent =
   | { type: 'thread'; threadId: string; title: string }
@@ -37,17 +26,36 @@ type ChatEvent =
   | { type: 'text'; delta: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
 
-/** Splits a reply into word-sized chunks so the client can watch it stream. */
-function toChunks(text: string): string[] {
-  return text.match(/\s*\S+/g) ?? []
+/**
+ * How long the mock agent's status stays on screen before the next event.
+ * Pacing lives here because the agent only produces events.
+ */
+const statusDelays: Record<AgentStatus, number> = {
+  planning: 400,
+  thinking: 600,
+  tool_calling: 500,
+  waiting: 400,
+  executing: 0,
+  retrying: 400,
+  completed: 0,
 }
 
+/** Delay between streamed words, so the client renders a live answer. */
+const textDelay = 40
+
 /**
- * Placeholder token estimate until a real model reports usage: roughly four
- * characters per token, which is close enough to show the token spend.
+ * Earlier turns the agent gets as context. On regenerate the stored trailing
+ * prompt is the one being answered again, so it is left out.
  */
-function estimateTokens(text: string): number {
-  return Math.max(1, Math.ceil(text.trim().length / 4))
+function agentHistory(
+  thread: ChatThreadDetail,
+  regenerate: boolean,
+): AgentTurn[] {
+  const messages = [...thread.messages]
+  if (regenerate) {
+    while (messages.at(-1)?.role === 'user') messages.pop()
+  }
+  return messages.map(({ role, content }) => ({ role, content }))
 }
 
 /** Markdown transcript of a conversation, used by the export action. */
@@ -121,12 +129,14 @@ export const chatRoutes = new Hono<AppEnv>()
         c.req.valid('json')
 
       let thread: ChatThreadSummary
+      let history: AgentTurn[] = []
       if (requestedThreadId) {
         const existing = getChatThread(session.user.id, requestedThreadId)
         if (!existing) {
           return c.json({ error: 'Conversation not found.' }, 404)
         }
         thread = existing
+        history = agentHistory(existing, Boolean(regenerate))
       } else {
         thread = createChatThread(
           session.user.id,
@@ -152,9 +162,9 @@ export const chatRoutes = new Hono<AppEnv>()
           return true
         }
 
-        const step = async (status: AgentStatus, delay: number) => {
+        const step = async (status: AgentStatus) => {
           if (!(await emit({ type: 'status', status }))) return false
-          await stream.sleep(delay)
+          await stream.sleep(statusDelays[status])
           return !stream.aborted
         }
 
@@ -179,28 +189,23 @@ export const chatRoutes = new Hono<AppEnv>()
             return
           }
 
-          if (!(await step('planning', 400))) return
-          if (!(await step('thinking', 600))) return
-          if (!(await step('waiting', 400))) return
-          if (!(await emit({ type: 'status', status: 'executing' }))) return
+          // The mock agent produces statuses, text deltas and usage; this
+          // route only adds pacing and persistence.
+          for await (const event of runAgent({ message, history })) {
+            if (event.type === 'status') {
+              if (!(await step(event.status))) return
+              continue
+            }
 
-          const reply = [
-            'Mira is not connected to an agent yet.',
-            'This reply is streamed live by the API and saved to your history, so the chat pipeline works end to end.',
-            `You sent: "${message}"`,
-          ].join(' ')
+            if (event.type === 'text') {
+              if (!(await emit(event))) return
+              answer += event.delta
+              await stream.sleep(textDelay)
+              continue
+            }
 
-          for (const chunk of toChunks(reply)) {
-            if (!(await emit({ type: 'text', delta: chunk }))) return
-            answer += chunk
-            await stream.sleep(40)
+            if (!(await emit(event))) return
           }
-
-          await emit({
-            type: 'usage',
-            inputTokens: estimateTokens(message),
-            outputTokens: estimateTokens(reply),
-          })
 
           // Save before `completed`: the list refresh triggered by that event
           // must already see the finished reply.
