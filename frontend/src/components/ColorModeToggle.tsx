@@ -1,5 +1,6 @@
 import { Box, IconButton, Tooltip } from '@mui/material'
 import { useColorMode } from '../lib/color-mode-context'
+import { runThemeTransition } from '../lib/theme-transition'
 
 type ColorModeToggleProps = {
   size?: 'small' | 'medium'
@@ -31,14 +32,20 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
     color: 'inherit',
     transformOrigin: 'center',
     transition:
-      'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease',
+      'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease',
   } as const
 
   return (
     <Tooltip title={`Switch to ${next} mode`}>
       <IconButton
         size={size}
-        onClick={toggle}
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect()
+          runThemeTransition(toggle, {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2,
+          })
+        }}
         aria-label={`Switch to ${next} mode`}
         sx={{
           flexShrink: 0,
@@ -62,7 +69,7 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
               ...slotSx,
               transform: dark ? 'rotate(-90deg) scale(0.4)' : 'none',
               opacity: dark ? 0 : 1,
-              transitionDelay: dark ? '0ms' : '60ms',
+              transitionDelay: dark ? '0ms' : '36ms',
             }}
           >
             <Box
@@ -70,7 +77,7 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
               className="mira-sun-rays"
               sx={{
                 transformOrigin: '12px 12px',
-                transition: 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
               {SUN_ANGLES.map((angle) => (
@@ -98,7 +105,7 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
               ...slotSx,
               transform: dark ? 'none' : 'rotate(90deg) scale(0.4)',
               opacity: dark ? 1 : 0,
-              transitionDelay: dark ? '60ms' : '0ms',
+              transitionDelay: dark ? '36ms' : '0ms',
             }}
           >
             <path
