@@ -89,7 +89,7 @@ body {
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: mira-theme-reveal 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: mira-theme-reveal 720ms cubic-bezier(0.32, 0.72, 0.18, 1) forwards;
   clip-path: circle(0px at var(--mira-vt-x, 50%) var(--mira-vt-y, 50%));
 }
 
