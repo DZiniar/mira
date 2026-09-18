@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Box } from '@mui/material'
 import { Outlet } from 'react-router-dom'
+import { prefetchUsage } from '../../lib/usage-stats'
 import { workspaceWash } from '../../theme'
 import { DashboardHeader } from './DashboardHeader'
 import { DashboardSidebar } from './DashboardSidebar'
@@ -12,6 +13,13 @@ import { DashboardSidebar } from './DashboardSidebar'
  */
 export function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  // The Usage page is one click away and costs a round trip, so its cache is
+  // warmed when the workspace mounts: the page then opens with numbers instead
+  // of placeholder dashes.
+  useEffect(() => {
+    prefetchUsage('30d')
+  }, [])
 
   return (
     <Box
