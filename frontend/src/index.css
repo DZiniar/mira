@@ -71,6 +71,16 @@ body {
   }
 }
 
+/*
+ * Theme switch: the incoming page snapshot is clipped open from the toggle
+ * (see lib/theme-transition.ts), so the default cross-fade is switched off.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
