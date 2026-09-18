@@ -7,6 +7,7 @@ import {
   Container,
   Divider,
   Paper,
+  Skeleton,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -24,9 +25,10 @@ import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
-import { getMyUsage, type UsagePeriod, type UserUsageStats } from '../lib/api'
+import type { UsagePeriod, UserUsageStats } from '../lib/api'
 import { useColorMode } from '../lib/color-mode-context'
 import { useTokenUsage } from '../lib/token-usage'
+import { getCachedUsage, loadUsage } from '../lib/usage-stats'
 import {
   accentAlpha,
   cardShadow,
@@ -81,17 +83,20 @@ export function Usage() {
   const colors = chartColors[mode]
   const tokens = useTokenUsage()
   const [period, setPeriod] = useState<UsagePeriod>('30d')
-  const [stats, setStats] = useState<UserUsageStats | null>(null)
+  // The workspace prefetches the default period, so the first paint already
+  // has numbers; a cold cache falls back to skeleton lines, not dashes.
+  const [loadedStats, setLoadedStats] = useState<UserUsageStats | null>(() =>
+    getCachedUsage(period),
+  )
   const [error, setError] = useState<string | null>(null)
-  const loading = stats?.period !== period
 
   useEffect(() => {
     let active = true
 
-    getMyUsage(period)
+    loadUsage(period)
       .then((data) => {
         if (active) {
-          setStats(data)
+          setLoadedStats(data)
           setError(null)
         }
       })
@@ -104,9 +109,13 @@ export function Usage() {
     }
   }, [period])
 
-  const series = stats?.series ?? []
+  // A period switch renders before its request settles, so cached stats for
+  // that period fill the gap; stats for another period are never shown.
+  const shown =
+    loadedStats?.period === period ? loadedStats : getCachedUsage(period)
+  const series = shown?.series ?? []
   const bucketLabel =
-    stats?.bucket === 'day' ? 'day' : stats?.bucket === 'week' ? 'week' : 'day'
+    shown?.bucket === 'day' ? 'day' : shown?.bucket === 'week' ? 'week' : 'day'
   const labels = series.map((point) => bucketDateFormat.format(point.start))
   const totalMessages = series.reduce(
     (sum, point) => sum + point.sent + point.received,
@@ -130,14 +139,14 @@ export function Usage() {
   const receivedShare = totalTokens > 0 ? 100 - sentShare : 0
   const replyWord = tokens.replies === 1 ? 'reply' : 'replies'
   const avgLength =
-    stats && stats.conversations > 0
-      ? stats.messages / stats.conversations
+    shown && shown.conversations > 0
+      ? shown.messages / shown.conversations
       : 0
   const periodCaption = usagePeriods.find(
     (option) => option.value === period,
   )?.label
-  const lastActivity = stats?.lastActivity
-    ? new Date(stats.lastActivity).toLocaleDateString('en-US', {
+  const lastActivity = shown?.lastActivity
+    ? new Date(shown.lastActivity).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -235,29 +244,29 @@ export function Usage() {
         <StatCard
           icon={<ForumOutlined fontSize="small" />}
           label="Conversations"
-          value={loading || !stats ? '—' : numberFormat.format(stats.conversations)}
-          delta={stats?.conversationsDelta ?? 0}
+          value={shown ? numberFormat.format(shown.conversations) : null}
+          delta={shown?.conversationsDelta ?? 0}
           deltaUnit="%"
         />
         <StatCard
           icon={<ChatBubbleOutlined fontSize="small" />}
           label="Messages"
-          value={loading || !stats ? '—' : numberFormat.format(stats.messages)}
-          delta={stats?.messagesDelta ?? 0}
+          value={shown ? numberFormat.format(shown.messages) : null}
+          delta={shown?.messagesDelta ?? 0}
           deltaUnit="%"
         />
         <StatCard
           icon={<NotesRounded fontSize="small" />}
           label="Messages per conversation"
-          value={loading || !stats ? '—' : avgLength.toFixed(1)}
-          delta={stats?.avgLengthDelta ?? 0}
+          value={shown ? avgLength.toFixed(1) : null}
+          delta={shown?.avgLengthDelta ?? 0}
           deltaUnit=""
         />
         <StatCard
           icon={<ReplyOutlined fontSize="small" />}
           label="Active days"
-          value={loading || !stats ? '—' : numberFormat.format(stats.activeDays)}
-          delta={stats?.activeDaysDelta ?? 0}
+          value={shown ? numberFormat.format(shown.activeDays) : null}
+          delta={shown?.activeDaysDelta ?? 0}
           deltaUnit=""
         />
       </Box>
@@ -430,37 +439,37 @@ export function Usage() {
               <Typography variant="h3" component="h2" sx={{ fontSize: '1.125rem' }}>
                 Activity
               </Typography>
-              <Typography
-                variant="caption"
-                component="p"
-                sx={{ color: 'text.secondary' }}
-              >
-                {lastActivity
-                  ? `Your most recent message was on ${lastActivity}.`
-                  : 'Start a chat and your activity will appear here.'}
-              </Typography>
+              {shown ? (
+                <Typography
+                  variant="caption"
+                  component="p"
+                  sx={{ color: 'text.secondary' }}
+                >
+                  {lastActivity
+                    ? `Your most recent message was on ${lastActivity}.`
+                    : 'Start a chat and your activity will appear here.'}
+                </Typography>
+              ) : (
+                <Skeleton variant="text" width="72%" />
+              )}
             </Box>
 
             <Stack spacing={1.5}>
               <SummaryRow
                 label="Replies from Mira"
-                value={
-                  loading || !stats ? '—' : numberFormat.format(stats.replies)
-                }
+                value={shown ? numberFormat.format(shown.replies) : null}
               />
               <SummaryRow
                 label="Active days"
-                value={
-                  loading || !stats ? '—' : numberFormat.format(stats.activeDays)
-                }
+                value={shown ? numberFormat.format(shown.activeDays) : null}
               />
               <SummaryRow
                 label="Last activity"
-                value={lastActivity ?? '—'}
+                value={shown ? (lastActivity ?? '—') : null}
               />
             </Stack>
 
-            {!loading && stats?.messages === 0 && (
+            {shown?.messages === 0 && (
               <>
                 <Divider />
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -575,7 +584,8 @@ function TokenRow({ color, label, value, share }: TokenRowProps) {
 
 type SummaryRowProps = {
   label: string
-  value: string
+  /** `null` while the stats are still loading. */
+  value: string | null
 }
 
 function SummaryRow({ label, value }: SummaryRowProps) {
@@ -588,12 +598,16 @@ function SummaryRow({ label, value }: SummaryRowProps) {
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {label}
       </Typography>
-      <Typography
-        variant="body2"
-        sx={{ fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}
-      >
-        {value}
-      </Typography>
+      {value === null ? (
+        <Skeleton variant="text" width={40} />
+      ) : (
+        <Typography
+          variant="body2"
+          sx={{ fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}
+        >
+          {value}
+        </Typography>
+      )}
     </Stack>
   )
 }
@@ -601,7 +615,8 @@ function SummaryRow({ label, value }: SummaryRowProps) {
 type StatCardProps = {
   icon: ReactNode
   label: string
-  value: string
+  /** `null` while the stats are still loading. */
+  value: string | null
   delta: number
   deltaUnit: string
   positiveIsGood?: boolean
@@ -649,38 +664,55 @@ function StatCard({
         </Stack>
 
         <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-          <Typography
-            component="p"
-            sx={{
-              fontSize: '1.75rem',
-              fontWeight: 600,
-              lineHeight: 1.1,
-              letterSpacing: '-0.02em',
-              fontVariantNumeric: 'tabular-nums',
-            }}
-          >
-            {value}
-          </Typography>
-          <Chip
-            size="small"
-            icon={
-              up ? (
-                <ArrowUpwardRounded fontSize="small" />
-              ) : (
-                <ArrowDownwardRounded fontSize="small" />
-              )
-            }
-            label={formattedDelta}
-            sx={{
-              height: 24,
-              '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
-              '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
-              backgroundColor: good
-                ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
-                : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
-              color: good ? 'primary.main' : 'error.main',
-            }}
-          />
+          {value === null ? (
+            <Skeleton
+              variant="text"
+              width={64}
+              sx={{ fontSize: '1.75rem', lineHeight: 1.1 }}
+            />
+          ) : (
+            <Typography
+              component="p"
+              sx={{
+                fontSize: '1.75rem',
+                fontWeight: 600,
+                lineHeight: 1.1,
+                letterSpacing: '-0.02em',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {value}
+            </Typography>
+          )}
+          {value === null ? (
+            <Skeleton
+              variant="rounded"
+              width={52}
+              height={24}
+              sx={{ borderRadius: 999 }}
+            />
+          ) : (
+            <Chip
+              size="small"
+              icon={
+                up ? (
+                  <ArrowUpwardRounded fontSize="small" />
+                ) : (
+                  <ArrowDownwardRounded fontSize="small" />
+                )
+              }
+              label={formattedDelta}
+              sx={{
+                height: 24,
+                '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
+                '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
+                backgroundColor: good
+                  ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
+                  : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
+                color: good ? 'primary.main' : 'error.main',
+              }}
+            />
+          )}
         </Stack>
 
         <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
