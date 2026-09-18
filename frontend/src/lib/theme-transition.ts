@@ -13,6 +13,12 @@ type ViewTransitionDocument = Document & {
  * the new snapshot is clipped open over the old one, so the whole UI changes
  * with one motion instead of a hard flip.
  *
+ * Only the origin is handed here: the reveal itself is a CSS animation on the
+ * snapshot (`::view-transition-new(root)` in index.css), which the browser
+ * holds until the new snapshot is ready. Driving it from CSS instead of
+ * `animate({ pseudoElement })` keeps the first and last frames clean — no
+ * full-opacity flash before the circle starts.
+ *
  * Falls back to an instant swap where the View Transitions API is missing and
  * whenever the user asked for reduced motion.
  */
@@ -29,33 +35,15 @@ export function runThemeTransition(
 
   const x = origin?.x ?? window.innerWidth / 2
   const y = origin?.y ?? window.innerHeight / 2
-  const radius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y),
-  )
+  const root = document.documentElement
+  root.style.setProperty('--mira-vt-x', `${x}px`)
+  root.style.setProperty('--mira-vt-y', `${y}px`)
 
   const transition = doc.startViewTransition(() => {
     flushSync(update)
   })
 
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${radius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 420,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      )
-    })
-    .catch(() => undefined)
-
+  transition.ready.catch(() => undefined)
   transition.finished.catch(() => undefined)
 }
 
