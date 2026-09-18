@@ -32,7 +32,7 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
     color: 'inherit',
     transformOrigin: 'center',
     transition:
-      'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease',
+      'transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease',
   } as const
 
   return (
@@ -69,7 +69,7 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
               ...slotSx,
               transform: dark ? 'rotate(-90deg) scale(0.4)' : 'none',
               opacity: dark ? 0 : 1,
-              transitionDelay: dark ? '0ms' : '36ms',
+              transitionDelay: dark ? '0ms' : '64ms',
             }}
           >
             <Box
@@ -77,7 +77,7 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
               className="mira-sun-rays"
               sx={{
                 transformOrigin: '12px 12px',
-                transition: 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+                transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             >
               {SUN_ANGLES.map((angle) => (
@@ -105,7 +105,7 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
               ...slotSx,
               transform: dark ? 'none' : 'rotate(90deg) scale(0.4)',
               opacity: dark ? 1 : 0,
-              transitionDelay: dark ? '36ms' : '0ms',
+              transitionDelay: dark ? '64ms' : '0ms',
             }}
           >
             <path
