@@ -82,6 +82,20 @@ body {
   mix-blend-mode: normal;
 }
 
+/*
+ * Snapshots live in the top layer and swallow clicks for the whole reveal.
+ * Let them stay visual only, so the live page underneath keeps responding
+ * while the circle is still growing.
+ */
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none;
+  user-select: none;
+}
+
 ::view-transition-old(root) {
   z-index: 1;
   animation: none;
