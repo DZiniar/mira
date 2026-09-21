@@ -108,7 +108,9 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
     <>
       <Stack
         direction="row"
-        spacing={0.5}
+        // Same 8 px gap as the message action rows: 36 px buttons, 44 px hit
+        // areas, no overlap between neighbours.
+        spacing={1}
         sx={{ alignItems: 'center', flexShrink: 0 }}
       >
         <Tooltip title="Export conversation" placement="bottom">
@@ -163,7 +165,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
               input: {
                 readOnly: true,
                 startAdornment: (
-                  <LinkRounded fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />
+                  <LinkRounded fontSize="small" sx={{ marginInlineEnd: 1, color: 'text.secondary' }} />
                 ),
               },
             }}

@@ -140,13 +140,17 @@ function ActionsRow({
     <Stack
       className="mira-message-actions"
       direction="row"
-      spacing={0.5}
+      // 36 px buttons with 8 px between them: the 44 px hit areas meet but
+      // never overlap, so a tap cannot land on two controls at once.
+      spacing={1}
       sx={{
         alignItems: 'center',
         flexWrap: 'wrap',
         mt: 0.25,
-        ml: edge === 'start' ? '-8px' : 0,
-        mr: edge === 'end' ? '-8px' : 0,
+        // Cancel the first icon's own padding so it sits flush with the bubble
+        // edge. Logical sides keep that edge correct when the page mirrors.
+        marginInlineStart: edge === 'start' ? '-8px' : 0,
+        marginInlineEnd: edge === 'end' ? '-8px' : 0,
         opacity: 0,
         pointerEvents: 'none',
         transition: 'opacity 160ms ease',
