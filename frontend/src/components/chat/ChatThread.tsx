@@ -548,6 +548,7 @@ function Composer({
           '&::placeholder': { color: 'text.secondary', opacity: 1 },
         },
         '& form button': {
+          position: 'relative',
           width: 40,
           height: 40,
           flexShrink: 0,
@@ -559,6 +560,12 @@ function Composer({
           color: 'primary.contrastText',
           cursor: 'pointer',
           transition: 'background-color 200ms ease, color 200ms ease',
+          // 40 px is the visual size; the hit area stays a 44 px touch target.
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            inset: -2,
+          },
           '&:hover:not(:disabled)': { backgroundColor: 'primary.dark' },
           '&:disabled': {
             backgroundColor: (theme) =>
