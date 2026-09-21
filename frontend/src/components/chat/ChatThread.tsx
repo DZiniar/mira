@@ -254,8 +254,16 @@ function AssistantMessage() {
         >
           M
         </Box>
-        <Stack sx={{ alignItems: 'flex-start', minWidth: 0 }}>
-          <Box sx={assistantBubble}>
+        <Stack sx={{ alignItems: 'flex-start', minWidth: 0, flex: 1 }}>
+          <Box
+            sx={{
+              ...assistantBubble,
+              // Once text streams in, the bubble must not keep growing with the
+              // content: a fit-to-content width re-wraps lines already on
+              // screen after every word. Lock it to the maximum up front.
+              ...(hasText ? { width: '82%' } : {}),
+            }}
+          >
             {hasText ? (
               <>
                 <MessagePrimitive.Parts components={messageParts} />
