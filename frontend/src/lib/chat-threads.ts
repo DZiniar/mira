@@ -1,5 +1,4 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { prefersReducedMotion } from './motion'
 
 export type ChatThreadSummary = {
   id: string
@@ -102,7 +101,7 @@ export function useChatThreadsRevision(): number {
  * turns it into a single-frame flash. Only the first load waits: refetches
  * after a new thread keep the previous rows on screen.
  */
-const MIN_LOADING_MS = 420
+export const MIN_LOADING_MS = 420
 
 /**
  * Recent conversations for a component. Every consumer refetches when a
@@ -140,7 +139,7 @@ export function useChatThreads(): {
       (next) => {
         if (cancelled) return
         const remaining = MIN_LOADING_MS - (performance.now() - startedAt)
-        if (remaining <= 0 || prefersReducedMotion()) {
+        if (remaining <= 0) {
           apply(next)
           return
         }

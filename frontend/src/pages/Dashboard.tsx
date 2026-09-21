@@ -19,6 +19,7 @@ import { Logo } from '../components/Logo'
 import { useEnterMotion } from '../lib/motion'
 import {
   fetchChatThread,
+  MIN_LOADING_MS,
   setCurrentThreadId,
   useChatThreads,
   useCurrentChatThreadId,
@@ -43,7 +44,7 @@ function toInitialMessages(thread: ChatThreadDetail): ThreadMessageLike[] {
  * threads remounts it and anime.js replays the short slide-in.
  */
 function TitleReveal({ title }: { title: string }) {
-  const ref = useEnterMotion<HTMLParagraphElement>({ duration: 240, x: -4 })
+  const ref = useEnterMotion<HTMLParagraphElement>()
 
   return (
     <Typography
@@ -83,13 +84,24 @@ export function Dashboard() {
     }
 
     let cancelled = false
+    let timer: number | undefined
+    const startedAt = performance.now()
 
     fetchChatThread(routeThreadId).then(
       (thread) => {
         if (cancelled) return
-        setLoadedThread(thread)
-        setFailedThreadId(null)
-        setCurrentThreadId(thread.id)
+        const show = () => {
+          if (cancelled) return
+          setLoadedThread(thread)
+          setFailedThreadId(null)
+          setCurrentThreadId(thread.id)
+        }
+        const remaining = MIN_LOADING_MS - (performance.now() - startedAt)
+        if (remaining <= 0) {
+          show()
+          return
+        }
+        timer = window.setTimeout(show, remaining)
       },
       () => {
         if (cancelled) return
@@ -100,6 +112,7 @@ export function Dashboard() {
 
     return () => {
       cancelled = true
+      if (timer !== undefined) window.clearTimeout(timer)
     }
   }, [routeThreadId])
 

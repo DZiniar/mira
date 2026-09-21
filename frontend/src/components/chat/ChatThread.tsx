@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   Box,
   Button,
-  CircularProgress,
+  Skeleton,
   Snackbar,
   Stack,
   Typography,
@@ -27,6 +27,7 @@ import {
 } from '@assistant-ui/react'
 import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
+import { prefersReducedMotion } from '../../lib/motion'
 import {
   chatCommandsHelp,
   matchingChatCommands,
@@ -628,6 +629,79 @@ function Composer({
   )
 }
 
+/**
+ * Placeholder turns for a saved conversation that is still being read from
+ * the API. Shapes copy the real message geometry (right-aligned compact user
+ * bubbles, avatar plus wide assistant bubbles), so the list does not jump when
+ * the messages arrive and no spinner replaces the conversation.
+ */
+function ThreadSkeleton() {
+  const animation = prefersReducedMotion() ? false : 'wave'
+  const turns = [
+    { userWidth: '48%', userLines: 1, assistantWidth: '72%', assistantLines: 2 },
+    { userWidth: '34%', userLines: 1, assistantWidth: '58%', assistantLines: 1 },
+  ] as const
+
+  return (
+    <Stack aria-busy="true" spacing={3} sx={{ flex: 1, pt: 0.5 }}>
+      {turns.map((turn) => (
+        <Stack key={turn.assistantWidth} spacing={2}>
+          <Skeleton
+            variant="rounded"
+            animation={animation}
+            width={turn.userWidth}
+            height={turn.userLines * 24 + 24}
+            sx={{
+              alignSelf: 'flex-end',
+              borderRadius: `${radii.surface}px`,
+              borderEndEndRadius: `${radii.subtle}px`,
+              backgroundColor: 'action.hover',
+            }}
+          />
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+            <Skeleton
+              variant="rounded"
+              animation={animation}
+              width={32}
+              height={32}
+              sx={{
+                flexShrink: 0,
+                borderRadius: `${radii.control}px`,
+                backgroundColor: 'action.hover',
+              }}
+            />
+            <Skeleton
+              variant="rounded"
+              animation={animation}
+              width={turn.assistantWidth}
+              height={turn.assistantLines * 24 + 24}
+              sx={{
+                borderRadius: `${radii.surface}px`,
+                borderEndStartRadius: `${radii.subtle}px`,
+                backgroundColor: 'action.hover',
+              }}
+            />
+          </Stack>
+        </Stack>
+      ))}
+      <Typography
+        variant="caption"
+        role="status"
+        sx={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          overflow: 'hidden',
+          clip: 'rect(0 0 0 0)',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        Loading conversation…
+      </Typography>
+    </Stack>
+  )
+}
+
 /** Chat panel body: message list plus composer, built from assistant-ui primitives. */
 export function ChatThread({
   onNewConversation,
@@ -655,21 +729,7 @@ export function ChatThread({
             }}
           >
             {loading ? (
-              <Stack
-                spacing={2}
-                sx={{
-                  flex: 1,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  py: { xs: 4, md: 5 },
-                  textAlign: 'center',
-                }}
-              >
-                <CircularProgress size={24} />
-                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  Loading conversation…
-                </Typography>
-              </Stack>
+              <ThreadSkeleton />
             ) : (
               <>
                 <EmptyThread />
