@@ -29,11 +29,11 @@ export function TypingDot({ delay = 0, sx }: TypingDotProps) {
     const animation = animate(element, {
       keyframes: {
         0: { opacity: 0.25, translateY: 0 },
-        30: { opacity: 1, translateY: -2 },
+        30: { opacity: 1, translateY: -1.5 },
         60: { opacity: 0.25, translateY: 0 },
         100: { opacity: 0.25, translateY: 0 },
       },
-      duration: 1200,
+      duration: 1400,
       delay,
       loop: true,
       ease: eases.inOutSine,

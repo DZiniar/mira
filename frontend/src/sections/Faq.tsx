@@ -61,7 +61,7 @@ function FaqItem({ question, answer, index }: FaqItemProps) {
 
     const animation = animate(element, {
       rotate: expanded ? 45 : 0,
-      duration: 200,
+      duration: 280,
       ease: ENTER_EASE,
     })
 

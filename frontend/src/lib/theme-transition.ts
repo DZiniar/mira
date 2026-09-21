@@ -10,8 +10,8 @@ type ViewTransitionDocument = Document & {
 }
 
 /** Matches the curve the theme switch has always used. */
-const REVEAL_EASE = cubicBezier(0.32, 0.72, 0.18, 1)
-const REVEAL_DURATION = 720
+const REVEAL_EASE = cubicBezier(0.4, 0, 0.2, 1)
+const REVEAL_DURATION = 840
 
 let runningReveal: JSAnimation | null = null
 let revealGeneration = 0

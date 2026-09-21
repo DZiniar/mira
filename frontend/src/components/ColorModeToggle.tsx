@@ -14,11 +14,11 @@ const MOON_PATH =
   'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'
 
 /** How far a glyph turns and shrinks while it leaves the slot. */
-const EXIT_ANGLE = 90
-const EXIT_SCALE = 0.4
-const SWAP_DURATION = 360
-const FADE_DURATION = 180
-const INCOMING_DELAY = 64
+const EXIT_ANGLE = 70
+const EXIT_SCALE = 0.5
+const SWAP_DURATION = 480
+const FADE_DURATION = 240
+const INCOMING_DELAY = 90
 
 /**
  * One-tap switch between light and dark. It always resolves to an explicit
@@ -196,5 +196,5 @@ function animateGlyph(
 /** The sun rays turn a little further out while the button is hovered. */
 function spinRays(rays: SVGGElement | null, angle: number) {
   if (!rays || prefersReducedMotion()) return
-  animate(rays, { rotate: angle, duration: 520, ease: SETTLE_EASE })
+  animate(rays, { rotate: angle, duration: 620, ease: SETTLE_EASE })
 }
