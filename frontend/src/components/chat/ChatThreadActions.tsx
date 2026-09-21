@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
+  ListItemIcon,
+  Menu,
+  MenuItem,
   Snackbar,
   Stack,
   TextField,
@@ -19,10 +23,12 @@ import {
   FileDownloadOutlined,
   IosShareRounded,
   LinkRounded,
+  MoreHorizRounded,
   ShareOutlined,
 } from '@mui/icons-material'
 import { createChatShareLink, downloadChatExport } from '../../lib/chat-share'
 import { radii } from '../../theme'
+import { useTheme } from '@mui/material/styles'
 
 const headerAction = {
   position: 'relative',
@@ -51,12 +57,18 @@ type ChatThreadActionsProps = {
  * disabled until the first message creates one.
  */
 export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
+  const theme = useTheme()
+  // The menu opens towards the page edge it is anchored to; MUI needs the
+  // physical side, so the direction is resolved here.
+  const menuSide = theme.direction === 'rtl' ? 'left' : 'right'
   const [open, setOpen] = useState(false)
   const [link, setLink] = useState<string | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [creating, setCreating] = useState(false)
+  // Anchor of the small-screen overflow menu.
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
 
   const openShareDialog = () => {
     setOpen(true)
@@ -111,7 +123,13 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
         // Same 8 px gap as the message action rows: 36 px buttons, 44 px hit
         // areas, no overlap between neighbours.
         spacing={1}
-        sx={{ alignItems: 'center', flexShrink: 0 }}
+        sx={{
+          alignItems: 'center',
+          flexShrink: 0,
+          // Below sm both actions collapse into the overflow menu, so the
+          // conversation title keeps a readable width.
+          display: { xs: 'none', sm: 'flex' },
+        }}
       >
         <Tooltip title="Export conversation" placement="bottom">
           <span style={{ display: 'inline-flex' }}>
@@ -119,7 +137,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
               aria-label="Export conversation"
               disabled={!threadId}
               onClick={exportConversation}
-              sx={{ ...headerAction, display: { xs: 'none', sm: 'inline-flex' } }}
+              sx={headerAction}
             >
               <FileDownloadOutlined fontSize="small" />
             </IconButton>
@@ -138,6 +156,51 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
           </span>
         </Tooltip>
       </Stack>
+
+      <Box sx={{ display: { xs: 'flex', sm: 'none' }, flexShrink: 0 }}>
+        <IconButton
+          aria-label="Conversation actions"
+          aria-haspopup="menu"
+          aria-expanded={menuAnchor !== null}
+          disabled={!threadId}
+          onClick={(event) => setMenuAnchor(event.currentTarget)}
+          sx={headerAction}
+        >
+          <MoreHorizRounded fontSize="small" />
+        </IconButton>
+        <Menu
+          anchorEl={menuAnchor}
+          open={menuAnchor !== null}
+          onClose={() => setMenuAnchor(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: menuSide }}
+          transformOrigin={{ vertical: 'top', horizontal: menuSide }}
+        >
+          <MenuItem
+            onClick={() => {
+              setMenuAnchor(null)
+              exportConversation()
+            }}
+            sx={{ minHeight: 44 }}
+          >
+            <ListItemIcon>
+              <FileDownloadOutlined fontSize="small" />
+            </ListItemIcon>
+            Export conversation
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              setMenuAnchor(null)
+              openShareDialog()
+            }}
+            sx={{ minHeight: 44 }}
+          >
+            <ListItemIcon>
+              <ShareOutlined fontSize="small" />
+            </ListItemIcon>
+            Share conversation
+          </MenuItem>
+        </Menu>
+      </Box>
 
       <Dialog
         open={open}
