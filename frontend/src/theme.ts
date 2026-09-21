@@ -184,7 +184,9 @@ const greys: Record<ColorMode, Record<number, string>> = {
     900: brand.light.text,
   },
   dark: {
-    50: brand.dark.muted,
+    // One step above the paper surface (#242425): at the same value the
+    // assistant bubble disappears into the chat panel in dark mode.
+    50: '#303032',
     100: '#2C2C2E',
     200: brand.dark.border,
     300: '#444446',
