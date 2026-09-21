@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Box, Button, Snackbar, Stack, Typography } from '@mui/material'
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Snackbar,
+  Stack,
+  Typography,
+} from '@mui/material'
 import {
   CompareArrowsRounded,
   MailOutlineRounded,
@@ -412,8 +419,10 @@ function CommandMenu({
 
 function Composer({
   onNewConversation,
+  disabled = false,
 }: {
   onNewConversation?: (() => void) | undefined
+  disabled?: boolean | undefined
 }) {
   const aui = useAui()
   const text = useAuiState((state) => state.thread.composer.text)
@@ -551,7 +560,7 @@ function Composer({
         },
       }}
     >
-      {matchingCommands.length > 0 && (
+      {matchingCommands.length > 0 && !disabled && (
         <CommandMenu commands={matchingCommands} onSelect={runCommand} />
       )}
       <ComposerPrimitive.Root
@@ -560,10 +569,11 @@ function Composer({
         }}
       >
         <ComposerPrimitive.Input
-          placeholder="Ask Mira anything… (type / for commands)"
+          placeholder="Ask Mira anything…"
           aria-label="Message Mira"
           rows={1}
           maxRows={6}
+          disabled={disabled}
         />
         <AuiIf condition={(state) => state.thread.isRunning}>
           <ComposerPrimitive.Cancel aria-label="Stop generating">
@@ -573,6 +583,7 @@ function Composer({
         <AuiIf condition={(state) => !state.thread.isRunning}>
           <ComposerPrimitive.Send
             aria-label="Send message"
+            disabled={disabled}
             onClickCapture={(event) => {
               // The send button calls the runtime directly, not the form.
               if (!handleCommand(event)) return
@@ -604,8 +615,10 @@ function Composer({
 /** Chat panel body: message list plus composer, built from assistant-ui primitives. */
 export function ChatThread({
   onNewConversation,
+  loading = false,
 }: {
   onNewConversation?: (() => void) | undefined
+  loading?: boolean | undefined
 }) {
   return (
     <Box sx={{ flex: 1, minHeight: 0 }}>
@@ -625,17 +638,41 @@ export function ChatThread({
               pt: { xs: 3, md: 4 },
             }}
           >
-            <EmptyThread />
-            <Stack spacing={2}>
-              <ThreadPrimitive.Messages>
-                {({ message }) =>
-                  message.role === 'user' ? <UserMessage /> : <AssistantMessage />
-                }
-              </ThreadPrimitive.Messages>
-            </Stack>
+            {loading ? (
+              <Stack
+                spacing={2}
+                sx={{
+                  flex: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  py: { xs: 4, md: 5 },
+                  textAlign: 'center',
+                }}
+              >
+                <CircularProgress size={24} />
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  Loading conversation…
+                </Typography>
+              </Stack>
+            ) : (
+              <>
+                <EmptyThread />
+                <Stack spacing={2}>
+                  <ThreadPrimitive.Messages>
+                    {({ message }) =>
+                      message.role === 'user' ? (
+                        <UserMessage />
+                      ) : (
+                        <AssistantMessage />
+                      )
+                    }
+                  </ThreadPrimitive.Messages>
+                </Stack>
+              </>
+            )}
           </Box>
         </ThreadPrimitive.Viewport>
-        <Composer onNewConversation={onNewConversation} />
+        <Composer onNewConversation={onNewConversation} disabled={loading} />
       </ThreadPrimitive.Root>
     </Box>
   )
