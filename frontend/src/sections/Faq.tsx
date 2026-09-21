@@ -7,7 +7,10 @@ import {
   Typography,
 } from '@mui/material'
 import { AddRounded } from '@mui/icons-material'
+import { useEffect, useRef, useState } from 'react'
+import { animate } from 'animejs'
 import { SectionHeading } from '../components/SectionHeading'
+import { ENTER_EASE, prefersReducedMotion } from '../lib/motion'
 
 const faqs = [
   {
@@ -36,6 +39,64 @@ const faqs = [
       'Thinking through decisions, planning, writing, research, and untangling problems that do not have an obvious starting point.',
   },
 ]
+
+type FaqItemProps = {
+  question: string
+  answer: string
+  index: number
+}
+
+/**
+ * One question. The plus turns into a close mark with anime.js; the panel
+ * itself expands through the MUI accordion so screen readers keep the built-in
+ * disclosure semantics.
+ */
+function FaqItem({ question, answer, index }: FaqItemProps) {
+  const [expanded, setExpanded] = useState(false)
+  const iconRef = useRef<SVGSVGElement>(null)
+
+  useEffect(() => {
+    const element = iconRef.current
+    if (!element || prefersReducedMotion()) return
+
+    const animation = animate(element, {
+      rotate: expanded ? 45 : 0,
+      duration: 200,
+      ease: ENTER_EASE,
+    })
+
+    return () => {
+      animation.pause()
+    }
+  }, [expanded])
+
+  return (
+    <Accordion expanded={expanded} onChange={(_, value) => setExpanded(value)}>
+      <AccordionSummary
+        expandIcon={<AddRounded ref={iconRef} />}
+        aria-controls={`faq-panel-${index}`}
+        id={`faq-header-${index}`}
+      >
+        <Typography
+          component="h3"
+          sx={{
+            fontSize: '1.0625rem',
+            fontWeight: 500,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          {question}
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails
+        id={`faq-panel-${index}`}
+        aria-labelledby={`faq-header-${index}`}
+      >
+        <Typography variant="body2">{answer}</Typography>
+      </AccordionDetails>
+    </Accordion>
+  )
+}
 
 export function Faq() {
   return (
@@ -68,37 +129,12 @@ export function Faq() {
 
           <Box>
             {faqs.map(({ question, answer }, index) => (
-              <Accordion key={question}>
-                <AccordionSummary
-                  expandIcon={
-                    <AddRounded
-                      sx={{
-                        transition: 'transform 200ms ease',
-                        '.Mui-expanded &': { transform: 'rotate(45deg)' },
-                      }}
-                    />
-                  }
-                  aria-controls={`faq-panel-${index}`}
-                  id={`faq-header-${index}`}
-                >
-                  <Typography
-                    component="h3"
-                    sx={{
-                      fontSize: '1.0625rem',
-                      fontWeight: 500,
-                      letterSpacing: '-0.01em',
-                    }}
-                  >
-                    {question}
-                  </Typography>
-                </AccordionSummary>
-                <AccordionDetails
-                  id={`faq-panel-${index}`}
-                  aria-labelledby={`faq-header-${index}`}
-                >
-                  <Typography variant="body2">{answer}</Typography>
-                </AccordionDetails>
-              </Accordion>
+              <FaqItem
+                key={question}
+                question={question}
+                answer={answer}
+                index={index}
+              />
             ))}
           </Box>
         </Box>

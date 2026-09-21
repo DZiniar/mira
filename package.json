@@ -23,6 +23,7 @@
     "@mui/material": "^9.5.0",
     "@mui/x-charts": "^9.18.1",
     "allo-font": "^1.0.1",
+    "animejs": "^4.5.0",
     "better-auth": "^1.7.25",
     "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
