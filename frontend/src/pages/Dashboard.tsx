@@ -16,6 +16,7 @@ import { ChatThread } from '../components/chat/ChatThread'
 import { ChatThreadActions } from '../components/chat/ChatThreadActions'
 import { TokenUsage } from '../components/chat/TokenUsage'
 import { Logo } from '../components/Logo'
+import { useEnterMotion } from '../lib/motion'
 import {
   fetchChatThread,
   setCurrentThreadId,
@@ -35,6 +36,30 @@ function toInitialMessages(thread: ChatThreadDetail): ThreadMessageLike[] {
       ? { status: { type: 'complete' as const, reason: 'stop' as const } }
       : {}),
   }))
+}
+
+/**
+ * Conversation title in the top bar. The parent keys it by text, so switching
+ * threads remounts it and anime.js replays the short slide-in.
+ */
+function TitleReveal({ title }: { title: string }) {
+  const ref = useEnterMotion<HTMLParagraphElement>({ duration: 240, x: -4 })
+
+  return (
+    <Typography
+      ref={ref}
+      component="p"
+      noWrap
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        fontSize: '0.9375rem',
+        color: 'text.secondary',
+      }}
+    >
+      {title}
+    </Typography>
+  )
 }
 
 export function Dashboard() {
@@ -151,22 +176,7 @@ export function Dashboard() {
             <Box sx={{ flexShrink: 0, display: 'flex' }}>
               <Logo fontSize="1.375rem" />
             </Box>
-            {title && (
-              <Typography
-                key={title}
-                component="p"
-                noWrap
-                sx={{
-                  flex: 1,
-                  minWidth: 0,
-                  fontSize: '0.9375rem',
-                  color: 'text.secondary',
-                  animation: 'mira-title-in 240ms ease-out',
-                }}
-              >
-                {title}
-              </Typography>
-            )}
+            {title && <TitleReveal key={title} title={title} />}
           </Stack>
 
           <ChatThreadActions

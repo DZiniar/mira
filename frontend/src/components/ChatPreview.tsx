@@ -2,6 +2,7 @@ import { Box, Paper, Stack, Typography } from '@mui/material'
 import { MoreHorizRounded, SendRounded } from '@mui/icons-material'
 import type { Theme } from '@mui/material/styles'
 import { cardShadow, floatShadow, radii } from '../theme'
+import { TypingDot } from './TypingDot'
 
 const agentBubble = {
   alignSelf: 'flex-start',
@@ -187,16 +188,11 @@ export function ChatPreview() {
             spacing={1}
             sx={{ alignItems: 'center', pt: 0.5 }}
           >
-            {[0, 0.15, 0.3].map((delay) => (
-              <Box
+            {[0, 150, 300].map((delay) => (
+              <TypingDot
                 key={delay}
-                sx={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  backgroundColor: 'text.secondary',
-                  animation: `mira-typing 1.2s ease-in-out ${delay}s infinite`,
-                }}
+                delay={delay}
+                sx={{ backgroundColor: 'text.secondary' }}
               />
             ))}
           </Stack>
