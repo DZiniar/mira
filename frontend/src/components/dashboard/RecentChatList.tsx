@@ -1,24 +1,33 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
   Box,
   Button,
-  Collapse,
   List,
   ListItemButton,
+  Skeleton,
   Typography,
-  useMediaQuery,
 } from '@mui/material'
 import { ExpandMoreRounded } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
+import { animate } from 'animejs'
 import { radii } from '../../theme'
 import {
   formatThreadTime,
   useChatThreads,
   type ChatThreadSummary,
 } from '../../lib/chat-threads'
+import {
+  ENTER_EASE,
+  EXIT_EASE,
+  prefersReducedMotion,
+  useEnterMotion,
+} from '../../lib/motion'
 
 /** How many conversations fit in the sidebar before it has to grow. */
 const COLLAPSED_COUNT = 3
+const COLLAPSE_DURATION = 220
+/** Title widths of the placeholder rows, so the block reads as real rows. */
+const SKELETON_TITLE_WIDTHS = ['62%', '46%', '71%']
 
 /**
  * Workspace conversations under the Chat item. The three newest stay visible
@@ -26,75 +35,33 @@ const COLLAPSED_COUNT = 3
  * inside the sidebar's scroll area.
  */
 export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
-  const { threads, error } = useChatThreads()
+  const { threads, error, loading } = useChatThreads()
   const { pathname } = useLocation()
   const [expanded, setExpanded] = useState(false)
   const extraListId = useId()
-  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const chevronRef = useRef<SVGSVGElement>(null)
 
   const firstThreads = threads.slice(0, COLLAPSED_COUNT)
   const extraThreads = threads.slice(COLLAPSED_COUNT)
 
-  const renderThread = (thread: ChatThreadSummary, index: number) => {
-    const to = `/dashboard/chats/${thread.id}`
-    const active = pathname === to
+  // The chevron turns over with anime.js instead of a CSS transition.
+  useEffect(() => {
+    const element = chevronRef.current
+    if (!element || prefersReducedMotion()) return
 
-    return (
-      <ListItemButton
-        key={thread.id}
-        component={RouterLink}
-        to={to}
-        selected={active}
-        aria-current={active ? 'page' : undefined}
-        onClick={onNavigate}
-        sx={{
-          minHeight: 44,
-          pl: 4.5,
-          pr: 1,
-          py: 0.25,
-          gap: 1,
-          alignItems: 'center',
-          borderRadius: `${radii.control}px`,
-          color: 'text.secondary',
-          animation: 'mira-recent-in 220ms ease-out both',
-          animationDelay: `${Math.min(index, 5) * 30}ms`,
-          transition:
-            'background-color 160ms ease, color 160ms ease',
-          '&:hover': {
-            color: 'text.primary',
-            backgroundColor: 'action.hover',
-          },
-          '&.Mui-selected': {
-            color: 'text.primary',
-            backgroundColor: 'action.selected',
-          },
-          '&.Mui-selected:hover': {
-            backgroundColor: 'action.focus',
-          },
-        }}
-      >
-        <Typography
-          variant="body2"
-          noWrap
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            fontSize: '0.8125rem',
-            fontWeight: active ? 600 : 500,
-            color: 'inherit',
-          }}
-        >
-          {thread.title}
-        </Typography>
-        <Typography
-          variant="caption"
-          component="span"
-          sx={{ flexShrink: 0, color: 'text.secondary' }}
-        >
-          {formatThreadTime(thread.updatedAt)}
-        </Typography>
-      </ListItemButton>
-    )
+    const animation = animate(element, {
+      rotate: expanded ? 180 : 0,
+      duration: COLLAPSE_DURATION,
+      ease: ENTER_EASE,
+    })
+
+    return () => {
+      animation.pause()
+    }
+  }, [expanded])
+
+  if (loading) {
+    return <RecentChatSkeleton />
   }
 
   if (error) {
@@ -129,31 +96,36 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
         disablePadding
         sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}
       >
-        {firstThreads.map(renderThread)}
+        {firstThreads.map((thread, index) => (
+          <RecentChatItem
+            key={thread.id}
+            thread={thread}
+            index={index}
+            active={pathname === `/dashboard/chats/${thread.id}`}
+            onNavigate={onNavigate}
+          />
+        ))}
       </List>
 
       {extraThreads.length > 0 && (
-        <Collapse
-          in={expanded}
-          timeout={reduceMotion ? 0 : 220}
-          easing={{
-            enter: 'cubic-bezier(0.2, 0, 0, 1)',
-            exit: 'cubic-bezier(0.4, 0, 1, 1)',
-          }}
-          unmountOnExit
-        >
+        <AnimatedCollapse open={expanded} id={extraListId}>
           <List
-            id={extraListId}
             component="div"
             aria-label="Older conversations"
             disablePadding
             sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}
           >
-            {extraThreads.map((thread, index) =>
-              renderThread(thread, index + firstThreads.length),
-            )}
+            {extraThreads.map((thread, index) => (
+              <RecentChatItem
+                key={thread.id}
+                thread={thread}
+                index={index + firstThreads.length}
+                active={pathname === `/dashboard/chats/${thread.id}`}
+                onNavigate={onNavigate}
+              />
+            ))}
           </List>
-        </Collapse>
+        </AnimatedCollapse>
       )}
 
       {extraThreads.length > 0 && (
@@ -164,13 +136,7 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
           aria-expanded={expanded}
           aria-controls={extraListId}
           endIcon={
-            <ExpandMoreRounded
-              fontSize="small"
-              sx={{
-                transition: 'transform 220ms cubic-bezier(0.2, 0, 0, 1)',
-                transform: expanded ? 'rotate(180deg)' : 'none',
-              }}
-            />
+            <ExpandMoreRounded fontSize="small" ref={chevronRef} />
           }
           sx={{
             justifyContent: 'flex-start',
@@ -188,5 +154,211 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
         </Button>
       )}
     </Box>
+  )
+}
+
+/**
+ * Placeholder rows for the first load of the list. They copy the real row
+ * metrics (44 px tall, same insets) so nothing shifts when conversations
+ * arrive, and the wave is the only motion here: the rows themselves are
+ * static, so the panel stays calm while the chat is untouched.
+ */
+function RecentChatSkeleton() {
+  const animation = prefersReducedMotion() ? false : 'wave'
+
+  return (
+    <Box
+      aria-busy="true"
+      sx={{
+        pl: 4.5,
+        pr: 1,
+        minWidth: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0.25,
+      }}
+    >
+      {SKELETON_TITLE_WIDTHS.map((width) => (
+        <Box
+          key={width}
+          aria-hidden
+          sx={{
+            minHeight: 44,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          <Skeleton
+            variant="rounded"
+            animation={animation}
+            width={width}
+            height={10}
+            sx={{
+              flexShrink: 0,
+              borderRadius: `${radii.subtle}px`,
+              backgroundColor: 'action.hover',
+            }}
+          />
+          <Skeleton
+            variant="rounded"
+            animation={animation}
+            width={26}
+            height={8}
+            sx={{
+              flexShrink: 0,
+              ml: 'auto',
+              borderRadius: `${radii.subtle}px`,
+              backgroundColor: 'action.hover',
+            }}
+          />
+        </Box>
+      ))}
+      <Typography
+        variant="caption"
+        role="status"
+        sx={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          overflow: 'hidden',
+          clip: 'rect(0 0 0 0)',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        Loading conversations…
+      </Typography>
+    </Box>
+  )
+}
+
+type RecentChatItemProps = {
+  thread: ChatThreadSummary
+  index: number
+  active: boolean
+  onNavigate: () => void
+}
+
+/**
+ * One conversation row. It fades and slides in with a small per-row stagger the
+ * first time it appears, including the rows revealed by "Show all".
+ */
+function RecentChatItem({
+  thread,
+  index,
+  active,
+  onNavigate,
+}: RecentChatItemProps) {
+  const ref = useEnterMotion<HTMLAnchorElement>({
+    delay: Math.min(index, 5) * 30,
+  })
+  const to = `/dashboard/chats/${thread.id}`
+
+  return (
+    <ListItemButton
+      ref={ref}
+      component={RouterLink}
+      to={to}
+      selected={active}
+      aria-current={active ? 'page' : undefined}
+      onClick={onNavigate}
+      sx={{
+        minHeight: 44,
+        pl: 4.5,
+        pr: 1,
+        py: 0.25,
+        gap: 1,
+        alignItems: 'center',
+        borderRadius: `${radii.control}px`,
+        color: 'text.secondary',
+        transition: 'background-color 160ms ease, color 160ms ease',
+        '&:hover': {
+          color: 'text.primary',
+          backgroundColor: 'action.hover',
+        },
+        '&.Mui-selected': {
+          color: 'text.primary',
+          backgroundColor: 'action.selected',
+        },
+        '&.Mui-selected:hover': {
+          backgroundColor: 'action.focus',
+        },
+      }}
+    >
+      <Typography
+        variant="body2"
+        noWrap
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          fontSize: '0.8125rem',
+          fontWeight: active ? 600 : 500,
+          color: 'inherit',
+        }}
+      >
+        {thread.title}
+      </Typography>
+      <Typography
+        variant="caption"
+        component="span"
+        sx={{ flexShrink: 0, color: 'text.secondary' }}
+      >
+        {formatThreadTime(thread.updatedAt)}
+      </Typography>
+    </ListItemButton>
+  )
+}
+
+type AnimatedCollapseProps = {
+  open: boolean
+  id: string
+  children: ReactNode
+}
+
+/**
+ * Height reveal for the older conversations, driven by anime.js. The rows stay
+ * mounted behind an inert wrapper, so a closed list is unreachable by keyboard
+ * while the wrapper settles on `height: auto` when open.
+ */
+function AnimatedCollapse({ open, id, children }: AnimatedCollapseProps) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    if (prefersReducedMotion()) {
+      element.style.height = open ? 'auto' : '0px'
+      return
+    }
+
+    const from = element.getBoundingClientRect().height
+    const to = open ? element.scrollHeight : 0
+    element.style.height = `${from}px`
+
+    const animation = animate(element, {
+      height: to,
+      duration: COLLAPSE_DURATION,
+      ease: open ? ENTER_EASE : EXIT_EASE,
+      onComplete: () => {
+        element.style.height = open ? 'auto' : '0px'
+      },
+    })
+
+    return () => {
+      animation.pause()
+    }
+  }, [open])
+
+  return (
+    <div
+      ref={ref}
+      id={id}
+      inert={!open}
+      aria-hidden={!open}
+      style={{ height: 0, overflow: 'hidden' }}
+    >
+      {children}
+    </div>
   )
 }
