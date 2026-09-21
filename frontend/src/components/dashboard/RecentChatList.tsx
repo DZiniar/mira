@@ -25,7 +25,7 @@ import {
 
 /** How many conversations fit in the sidebar before it has to grow. */
 const COLLAPSED_COUNT = 3
-const COLLAPSE_DURATION = 220
+const COLLAPSE_DURATION = 280
 /** Title widths of the placeholder rows, so the block reads as real rows. */
 const SKELETON_TITLE_WIDTHS = ['62%', '46%', '71%']
 
@@ -250,7 +250,7 @@ function RecentChatItem({
   onNavigate,
 }: RecentChatItemProps) {
   const ref = useEnterMotion<HTMLAnchorElement>({
-    delay: Math.min(index, 5) * 30,
+    delay: Math.min(index, 5) * 40,
   })
   const to = `/dashboard/chats/${thread.id}`
 
@@ -288,6 +288,8 @@ function RecentChatItem({
       <Typography
         variant="body2"
         noWrap
+        // The row is one line; keep the cut title readable on hover.
+        title={thread.title}
         sx={{
           flex: 1,
           minWidth: 0,

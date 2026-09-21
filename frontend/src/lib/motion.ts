@@ -4,11 +4,12 @@ import { animate, cubicBezier } from 'animejs'
 /**
  * Shared curves for the app's motion. They mirror the Material easings used
  * elsewhere, so anime.js easings land on the same feel as the MUI transitions
- * that only change colour.
+ * that only change colour. The curves start and end gently on purpose: a
+ * fast-out ease reads as a snap rather than a movement.
  */
-export const ENTER_EASE = cubicBezier(0.2, 0, 0, 1)
-export const SETTLE_EASE = cubicBezier(0.22, 1, 0.36, 1)
-export const EXIT_EASE = cubicBezier(0.4, 0, 1, 1)
+export const ENTER_EASE = cubicBezier(0.33, 0, 0.2, 1)
+export const SETTLE_EASE = cubicBezier(0.4, 0, 0.2, 1)
+export const EXIT_EASE = cubicBezier(0.45, 0, 0.55, 1)
 
 /** Anime.js does not read the media query itself, so every caller checks it. */
 export function prefersReducedMotion() {
@@ -33,8 +34,8 @@ type EnterMotionOptions = {
  */
 export function useEnterMotion<T extends HTMLElement>({
   delay = 0,
-  x = -4,
-  duration = 220,
+  x = -3,
+  duration = 320,
 }: EnterMotionOptions = {}) {
   const ref = useRef<T>(null)
 
