@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { prefersReducedMotion } from './motion'
 
 export type ChatThreadSummary = {
   id: string
@@ -97,6 +98,13 @@ export function useChatThreadsRevision(): number {
 }
 
 /**
+ * The skeleton must stay for at least this long, otherwise a fast local API
+ * turns it into a single-frame flash. Only the first load waits: refetches
+ * after a new thread keep the previous rows on screen.
+ */
+const MIN_LOADING_MS = 420
+
+/**
  * Recent conversations for a component. Every consumer refetches when a
  * thread is created or a reply is saved; the list is small, so a shared cache
  * would add more moving parts than it saves.
@@ -104,33 +112,50 @@ export function useChatThreadsRevision(): number {
 export function useChatThreads(): {
   threads: ChatThreadSummary[]
   error: string | null
+  /** True only until the first response of the session arrives. */
+  loading: boolean
 } {
   const currentRevision = useChatThreadsRevision()
   const [threads, setThreads] = useState<ChatThreadSummary[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
+    let timer: number | undefined
+    const startedAt = performance.now()
+
+    const apply = (next: ChatThreadSummary[] | null) => {
+      if (cancelled) return
+      if (next) {
+        setThreads(next)
+        setError(null)
+      } else {
+        setError('Could not load recent conversations.')
+      }
+      setLoading(false)
+    }
 
     fetchChatThreads().then(
       (next) => {
         if (cancelled) return
-        setThreads(next)
-        setError(null)
-      },
-      () => {
-        if (!cancelled) {
-          setError('Could not load recent conversations.')
+        const remaining = MIN_LOADING_MS - (performance.now() - startedAt)
+        if (remaining <= 0 || prefersReducedMotion()) {
+          apply(next)
+          return
         }
+        timer = window.setTimeout(() => apply(next), remaining)
       },
+      () => apply(null),
     )
 
     return () => {
       cancelled = true
+      if (timer !== undefined) window.clearTimeout(timer)
     }
   }, [currentRevision])
 
-  return { threads, error }
+  return { threads, error, loading }
 }
 
 function subscribeRevision(listener: () => void): () => void {
