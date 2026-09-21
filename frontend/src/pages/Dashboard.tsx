@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   Box,
   Button,
-  CircularProgress,
   Container,
   Paper,
   Stack,
@@ -97,7 +96,13 @@ export function Dashboard() {
     (candidate) => candidate.id === displayThreadId,
   )
   const title = thread?.title ?? activeSummary?.title ?? ''
-  const providerKey = routeThreadId ?? `new-${newConversationKey}`
+  // Keep the mounted runtime (and the composer inside it) while the next
+  // conversation loads; only swap it once the new thread is ready.
+  const providerKey =
+    thread?.id ??
+    (routeThreadId && loadedThread
+      ? loadedThread.id
+      : `new-${newConversationKey}`)
 
   return (
     <Container
@@ -173,23 +178,7 @@ export function Dashboard() {
           <TokenUsage />
         </Stack>
 
-        {loadingThread ? (
-          <Stack
-            spacing={2}
-            sx={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              px: 3,
-              textAlign: 'center',
-            }}
-          >
-            <CircularProgress size={24} />
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              Loading conversation…
-            </Typography>
-          </Stack>
-        ) : threadError ? (
+        {threadError ? (
           <Stack
             spacing={2}
             sx={{
@@ -212,7 +201,10 @@ export function Dashboard() {
             key={providerKey}
             initialMessages={thread ? toInitialMessages(thread) : undefined}
           >
-            <ChatThread onNewConversation={startNewConversation} />
+            <ChatThread
+              onNewConversation={startNewConversation}
+              loading={loadingThread}
+            />
           </ChatProvider>
         )}
       </Paper>
