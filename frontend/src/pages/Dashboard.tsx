@@ -50,6 +50,9 @@ function TitleReveal({ title }: { title: string }) {
       ref={ref}
       component="p"
       noWrap
+      // The header is one line, so a long title is cut: keep the full text
+      // reachable from the same element.
+      title={title}
       sx={{
         flex: 1,
         minWidth: 0,
@@ -158,7 +161,10 @@ export function Dashboard() {
       >
         <Stack
           direction="row"
-          spacing={1.5}
+          // Three groups in the bar: wordmark + title, thread actions, token
+          // spend. The gap between groups is twice the gap inside the first
+          // one, so the title does not read as part of the action buttons.
+          spacing={2}
           sx={{
             alignItems: 'center',
             minHeight: 64,
@@ -170,7 +176,7 @@ export function Dashboard() {
         >
           <Stack
             direction="row"
-            spacing={1.5}
+            spacing={1}
             sx={{ flex: 1, minWidth: 0, alignItems: 'center' }}
           >
             <Box sx={{ flexShrink: 0, display: 'flex' }}>

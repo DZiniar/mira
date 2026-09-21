@@ -64,7 +64,7 @@ export function TokenUsage() {
       direction="row"
       spacing={1}
       title={details}
-      sx={{ ml: 'auto', flexShrink: 0, alignItems: 'baseline' }}
+      sx={{ marginInlineStart: 'auto', flexShrink: 0, alignItems: 'baseline' }}
     >
       <Typography
         variant="caption"

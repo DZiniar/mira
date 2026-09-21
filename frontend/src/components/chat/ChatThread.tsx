@@ -34,6 +34,7 @@ import {
   type ChatCommand,
 } from '../../lib/chat-commands'
 import { AgentStatus } from './AgentStatus'
+import { TypingDot } from '../TypingDot'
 import {
   AssistantMessageActions,
   UserMessageActions,
@@ -44,7 +45,12 @@ const userBubble = {
   alignSelf: 'flex-end',
   backgroundColor: 'primary.main',
   color: 'primary.contrastText',
-  borderRadius: `${radii.surface}px ${radii.surface}px ${radii.subtle}px ${radii.surface}px`,
+  // Logical corners, so the tail follows the text direction: the bubble keeps
+  // a square corner on its trailing bottom edge in both LTR and RTL.
+  borderStartStartRadius: `${radii.surface}px`,
+  borderStartEndRadius: `${radii.surface}px`,
+  borderEndStartRadius: `${radii.surface}px`,
+  borderEndEndRadius: `${radii.subtle}px`,
   px: 2,
   py: 1.5,
   maxWidth: '82%',
@@ -54,7 +60,10 @@ const assistantBubble = {
   alignSelf: 'flex-start',
   backgroundColor: 'grey.50',
   color: 'text.primary',
-  borderRadius: `${radii.surface}px ${radii.surface}px ${radii.surface}px ${radii.subtle}px`,
+  borderStartStartRadius: `${radii.surface}px`,
+  borderStartEndRadius: `${radii.surface}px`,
+  borderEndStartRadius: `${radii.subtle}px`,
+  borderEndEndRadius: `${radii.surface}px`,
   px: 2,
   py: 1.5,
   maxWidth: '82%',
@@ -105,20 +114,7 @@ function MessageText() {
     <Typography component="p" variant="body2" sx={{ whiteSpace: 'pre-line' }}>
       <MessagePartPrimitive.Text />
       <MessagePartPrimitive.InProgress>
-        <Box
-          component="span"
-          aria-hidden="true"
-          sx={{
-            display: 'inline-block',
-            width: 6,
-            height: 6,
-            ml: 0.5,
-            borderRadius: '50%',
-            backgroundColor: 'currentColor',
-            animation: 'mira-typing 1.2s ease-in-out infinite',
-            verticalAlign: 'middle',
-          }}
-        />
+        <TypingDot sx={{ marginInlineStart: 0.5 }} />
       </MessagePartPrimitive.InProgress>
     </Typography>
   )
@@ -191,6 +187,9 @@ function UserMessage() {
       <Stack
         sx={{
           alignItems: 'flex-end',
+          // A question opens a new turn: the list keeps 8 px inside a
+          // question/answer pair and 24 px before the next question.
+          mt: 2,
           '&:hover .mira-message-actions, &:focus-within .mira-message-actions':
             {
               opacity: 1,
@@ -338,7 +337,7 @@ function EmptyThread() {
                   sx={{
                     justifyContent: 'flex-start',
                     px: 2,
-                    textAlign: 'left',
+                    textAlign: 'start',
                     color: 'text.primary',
                   }}
                 />
@@ -366,9 +365,11 @@ function CommandMenu({
       aria-label="Chat commands"
       sx={{
         // Float above the composer: opening the menu must not move the thread.
+        // The offsets match the composer's own padding, so the menu lines up
+        // with the edges of the input field above it.
         position: 'absolute',
-        left: { xs: 3, md: 6 },
-        right: { xs: 3, md: 6 },
+        insetInlineStart: { xs: 2, md: 3 },
+        insetInlineEnd: { xs: 2, md: 3 },
         bottom: '100%',
         zIndex: 2,
         border: '1px solid',
@@ -400,7 +401,7 @@ function CommandMenu({
             borderColor: 'divider',
             backgroundColor: 'transparent',
             font: 'inherit',
-            textAlign: 'left',
+            textAlign: 'start',
             cursor: 'pointer',
             '&:hover': { backgroundColor: 'action.hover' },
           }}
@@ -520,8 +521,8 @@ function Composer({
           display: 'flex',
           alignItems: 'flex-end',
           gap: 1,
-          pl: 2,
-          pr: 1,
+          paddingInlineStart: 2,
+          paddingInlineEnd: 1,
           py: 1,
           border: '1px solid',
           borderColor: 'divider',
@@ -665,7 +666,7 @@ export function ChatThread({
             ) : (
               <>
                 <EmptyThread />
-                <Stack spacing={2}>
+                <Stack spacing={1}>
                   <ThreadPrimitive.Messages>
                     {({ message }) =>
                       message.role === 'user' ? (
