@@ -1,6 +1,10 @@
 import { flushSync } from 'react-dom'
-import { animate, cubicBezier, type JSAnimation } from 'animejs'
-import { prefersReducedMotion } from './motion'
+import {
+  cubicBezier,
+  prefersReducedMotion,
+  tween,
+  type Tween,
+} from './motion'
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => {
@@ -13,7 +17,7 @@ type ViewTransitionDocument = Document & {
 const REVEAL_EASE = cubicBezier(0.45, 0, 0.25, 1)
 const REVEAL_DURATION = 1080
 
-let runningReveal: JSAnimation | null = null
+let runningReveal: Tween | null = null
 let revealGeneration = 0
 
 /**
@@ -23,8 +27,8 @@ let revealGeneration = 0
  * with one motion instead of a hard flip.
  *
  * The clip is a plain `clip-path` on the snapshot (`index.css`) that reads the
- * `--mira-vt-radius` custom property. anime.js animates that property after
- * `ready`, so the circle is driven by the same engine as every other animation
+ * `--mira-vt-radius` custom property. The tween below animates that property
+ * after `ready`, so the circle follows the same curves as every other animation
  * here. The snapshot starts clipped shut, which means there is no flash of the
  * finished page before the first frame.
  *
@@ -56,7 +60,6 @@ export function runThemeTransition(
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y),
   )
-  const circle = { radius: 0 }
   const generation = ++revealGeneration
 
   const transition = doc.startViewTransition(() => {
@@ -66,12 +69,11 @@ export function runThemeTransition(
   transition.ready
     .then(() => {
       if (generation !== revealGeneration) return
-      runningReveal = animate(circle, {
-        radius,
+      runningReveal = tween({
         duration: REVEAL_DURATION,
         ease: REVEAL_EASE,
-        onUpdate: () => {
-          root.style.setProperty('--mira-vt-radius', `${circle.radius}px`)
+        onUpdate: (progress) => {
+          root.style.setProperty('--mira-vt-radius', `${progress * radius}px`)
         },
       })
     })

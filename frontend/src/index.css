@@ -29,8 +29,9 @@ body {
 /*
  * Theme switch: the incoming page snapshot is clipped open from the toggle
  * (see lib/theme-transition.ts). The default cross-fade is off, and the radius
- * is a custom property animated by anime.js. The snapshot is clipped shut
- * until that animation writes the first radius, so nothing can flash first.
+ * is a custom property driven by the tween in that file. The snapshot is
+ * clipped shut until the animation writes the first radius, so nothing can
+ * flash first.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {

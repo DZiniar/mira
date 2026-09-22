@@ -9,7 +9,6 @@ import {
 } from '@mui/material'
 import { ExpandMoreRounded } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
-import { animate } from 'animejs'
 import { radii } from '../../theme'
 import {
   formatThreadTime,
@@ -40,23 +39,30 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
   const [expanded, setExpanded] = useState(false)
   const extraListId = useId()
   const chevronRef = useRef<SVGSVGElement>(null)
+  const chevronAngle = useRef(0)
 
   const firstThreads = threads.slice(0, COLLAPSED_COUNT)
   const extraThreads = threads.slice(COLLAPSED_COUNT)
 
-  // The chevron turns over with anime.js instead of a CSS transition.
+  // The chevron turns over instead of jumping when the list opens or closes.
   useEffect(() => {
     const element = chevronRef.current
     if (!element || prefersReducedMotion()) return
 
-    const animation = animate(element, {
-      rotate: expanded ? 180 : 0,
-      duration: COLLAPSE_DURATION,
-      ease: ENTER_EASE,
-    })
+    const from = chevronAngle.current
+    const to = expanded ? 180 : 0
+    chevronAngle.current = to
+
+    const animation = element.animate(
+      [
+        { transform: `rotate(${from}deg)` },
+        { transform: `rotate(${to}deg)` },
+      ],
+      { duration: COLLAPSE_DURATION, easing: ENTER_EASE, fill: 'forwards' },
+    )
 
     return () => {
-      animation.pause()
+      animation.cancel()
     }
   }, [expanded])
 
@@ -318,7 +324,7 @@ type AnimatedCollapseProps = {
 }
 
 /**
- * Height reveal for the older conversations, driven by anime.js. The rows stay
+ * Height reveal for the older conversations. The rows stay
  * mounted behind an inert wrapper, so a closed list is unreachable by keyboard
  * while the wrapper settles on `height: auto` when open.
  */
@@ -338,17 +344,24 @@ function AnimatedCollapse({ open, id, children }: AnimatedCollapseProps) {
     const to = open ? element.scrollHeight : 0
     element.style.height = `${from}px`
 
-    const animation = animate(element, {
-      height: to,
-      duration: COLLAPSE_DURATION,
-      ease: open ? ENTER_EASE : EXIT_EASE,
-      onComplete: () => {
-        element.style.height = open ? 'auto' : '0px'
+    const animation = element.animate(
+      [{ height: `${from}px` }, { height: `${to}px` }],
+      {
+        duration: COLLAPSE_DURATION,
+        easing: open ? ENTER_EASE : EXIT_EASE,
+        fill: 'forwards',
       },
-    })
+    )
+
+    animation.finished
+      .then(() => {
+        element.style.height = open ? 'auto' : '0px'
+        animation.cancel()
+      })
+      .catch(() => undefined)
 
     return () => {
-      animation.pause()
+      animation.cancel()
     }
   }, [open])
 

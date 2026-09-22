@@ -8,7 +8,6 @@ import {
 } from '@mui/material'
 import { AddRounded } from '@mui/icons-material'
 import { useEffect, useRef, useState } from 'react'
-import { animate } from 'animejs'
 import { SectionHeading } from '../components/SectionHeading'
 import { ENTER_EASE, prefersReducedMotion } from '../lib/motion'
 
@@ -47,26 +46,33 @@ type FaqItemProps = {
 }
 
 /**
- * One question. The plus turns into a close mark with anime.js; the panel
- * itself expands through the MUI accordion so screen readers keep the built-in
- * disclosure semantics.
+ * One question. The plus turns into a close mark; the panel itself expands
+ * through the MUI accordion so screen readers keep the built-in disclosure
+ * semantics.
  */
 function FaqItem({ question, answer, index }: FaqItemProps) {
   const [expanded, setExpanded] = useState(false)
   const iconRef = useRef<SVGSVGElement>(null)
+  const iconAngle = useRef(0)
 
   useEffect(() => {
     const element = iconRef.current
     if (!element || prefersReducedMotion()) return
 
-    const animation = animate(element, {
-      rotate: expanded ? 45 : 0,
-      duration: 360,
-      ease: ENTER_EASE,
-    })
+    const from = iconAngle.current
+    const to = expanded ? 45 : 0
+    iconAngle.current = to
+
+    const animation = element.animate(
+      [
+        { transform: `rotate(${from}deg)` },
+        { transform: `rotate(${to}deg)` },
+      ],
+      { duration: 360, easing: ENTER_EASE, fill: 'forwards' },
+    )
 
     return () => {
-      animation.pause()
+      animation.cancel()
     }
   }, [expanded])
 
