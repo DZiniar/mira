@@ -9,10 +9,10 @@ import {
 } from '@mui/material'
 import {
   CompareArrowsRounded,
+  InsightsOutlined,
   MailOutlineRounded,
   SendRounded,
   StopRounded,
-  SummarizeRounded,
   TodayRounded,
 } from '@mui/icons-material'
 import {
@@ -23,8 +23,11 @@ import {
   ThreadPrimitive,
   useAui,
   useAuiState,
+  type DataMessagePartProps,
   type ThreadMessage,
 } from '@assistant-ui/react'
+import type { ChatChart } from '../../lib/chat-charts'
+import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
 import { prefersReducedMotion } from '../../lib/motion'
@@ -87,9 +90,9 @@ const starterPrompts = [
     prompt: 'Compare two options for me and recommend one.',
   },
   {
-    icon: SummarizeRounded,
-    label: 'Summarize notes',
-    prompt: 'Summarize my notes into next steps.',
+    icon: InsightsOutlined,
+    label: 'Chart activity',
+    prompt: 'Show the workspace activity for the last 30 days as charts.',
   },
 ] as const
 
@@ -121,7 +124,14 @@ function MessageText() {
   )
 }
 
-const messageParts = { Text: MessageText }
+function ChartPart({ data }: DataMessagePartProps<ChatChart>) {
+  return <MessageChart chart={data} />
+}
+
+const messageParts = {
+  Text: MessageText,
+  data: { by_name: { chart: ChartPart } },
+}
 
 /** Inline form that replaces a user message while it is being edited. */
 function UserEditComposer() {
@@ -210,8 +220,11 @@ function UserMessage() {
 function AssistantMessage() {
   const message = useAuiState((state) => state.message)
   const status = useAgentStatus()
-  const hasText = message.content.some(
-    (part) => part.type === 'text' && part.text.trim() !== '',
+  // A reply may be charts only, so data parts count as content too.
+  const hasContent = message.content.some(
+    (part) =>
+      (part.type === 'text' && part.text.trim() !== '') ||
+      part.type === 'data',
   )
   const isRunning = message.status?.type === 'running'
   const isInterrupted =
@@ -219,9 +232,9 @@ function AssistantMessage() {
     message.status.reason === 'cancelled'
 
   // Before the first token the bubble holds the agent status instead of text.
-  const showStatus = !hasText && status !== 'idle' && status !== 'completed'
-  // An interrupted run that produced no text leaves no content worth a bubble.
-  if (!hasText && (isInterrupted || (isRunning && !showStatus))) return null
+  const showStatus = !hasContent && status !== 'idle' && status !== 'completed'
+  // An interrupted run that produced no content leaves nothing worth a bubble.
+  if (!hasContent && (isInterrupted || (isRunning && !showStatus))) return null
 
   return (
     <MessagePrimitive.Root>
@@ -261,10 +274,10 @@ function AssistantMessage() {
               // Once text streams in, the bubble must not keep growing with the
               // content: a fit-to-content width re-wraps lines already on
               // screen after every word. Lock it to the maximum up front.
-              ...(hasText ? { width: '82%' } : {}),
+              ...(hasContent ? { width: '82%' } : {}),
             }}
           >
-            {hasText ? (
+            {hasContent ? (
               <>
                 <MessagePrimitive.Parts components={messageParts} />
                 {isInterrupted && (
@@ -281,7 +294,7 @@ function AssistantMessage() {
               <AgentStatus />
             )}
           </Box>
-          {hasText && <AssistantMessageActions />}
+          {hasContent && <AssistantMessageActions />}
         </Stack>
       </Stack>
     </MessagePrimitive.Root>

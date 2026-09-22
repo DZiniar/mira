@@ -1,4 +1,5 @@
 import { isAgentStatus, type AgentRunStatus } from './chat-status'
+import { isChatChart, type ChatChart } from './chat-charts'
 
 const apiBase = import.meta.env.VITE_API_URL ?? ''
 
@@ -7,6 +8,7 @@ export type ChatEvent =
   | { type: 'thread'; threadId: string; title: string }
   | { type: 'status'; status: AgentRunStatus }
   | { type: 'text'; delta: string }
+  | { type: 'chart'; chart: ChatChart }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
 
 function isTokenCount(value: unknown): value is number {
@@ -36,6 +38,9 @@ function parseEvent(line: string): ChatEvent | null {
   }
   if (event.type === 'text' && typeof event.delta === 'string') {
     return { type: 'text', delta: event.delta }
+  }
+  if (event.type === 'chart' && isChatChart(event.chart)) {
+    return { type: 'chart', chart: event.chart }
   }
   if (
     event.type === 'usage' &&
