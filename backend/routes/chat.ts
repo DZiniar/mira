@@ -15,6 +15,8 @@ import {
   getChatThread,
   listChatThreads,
   titleFromMessage,
+  type ChatChart,
+  type ChatChartPlacement,
   type ChatThreadDetail,
   type ChatThreadSummary,
 } from '../chat-store'
@@ -24,6 +26,7 @@ type ChatEvent =
   | { type: 'thread'; threadId: string; title: string }
   | { type: 'status'; status: AgentStatus }
   | { type: 'text'; delta: string }
+  | { type: 'chart'; chart: ChatChart }
   | { type: 'usage'; inputTokens: number; outputTokens: number }
 
 /**
@@ -64,6 +67,10 @@ function threadToMarkdown(thread: ChatThreadDetail): string {
   for (const message of thread.messages) {
     const author = message.role === 'user' ? 'You' : 'Mira'
     lines.push(`**${author}**`, '', message.content, '')
+    for (const { chart } of message.charts) {
+      const title = 'title' in chart && chart.title ? chart.title : 'Chart'
+      lines.push(`*[Chart: ${title}]*`, '')
+    }
   }
   return lines.join('\n').trimEnd() + '\n'
 }
@@ -169,10 +176,13 @@ export const chatRoutes = new Hono<AppEnv>()
         }
 
         let answer = ''
+        // A chart remembers how much text came before it, so the saved reply
+        // keeps the same prose/chart order as the live stream.
+        const charts: ChatChartPlacement[] = []
         let saved = false
         const saveAnswer = () => {
-          if (saved || answer.trim() === '') return
-          addChatMessage(thread.id, 'assistant', answer)
+          if (saved || (answer.trim() === '' && charts.length === 0)) return
+          addChatMessage(thread.id, 'assistant', answer, [...charts])
           saved = true
         }
 
@@ -201,6 +211,12 @@ export const chatRoutes = new Hono<AppEnv>()
               if (!(await emit(event))) return
               answer += event.delta
               await stream.sleep(textDelay)
+              continue
+            }
+
+            if (event.type === 'chart') {
+              if (!(await emit(event))) return
+              charts.push({ chart: event.chart, after: answer.length })
               continue
             }
 

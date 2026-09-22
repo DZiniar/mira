@@ -1,6 +1,7 @@
 import type { ChatModelAdapter, ThreadMessage } from '@assistant-ui/react'
 import { streamChatReply } from './chat'
 import { getAgentStatus, setAgentStatus } from './chat-status'
+import type { ChatMessagePart } from './chat-charts'
 import {
   getCurrentThreadId,
   notifyChatThreadsChanged,
@@ -47,7 +48,15 @@ export const miraChatModel: ChatModelAdapter = {
     // id and the backend creates the thread.
     const threadId = getCurrentThreadId()
 
-    let answer = ''
+    // Parts keep the order events arrive in: text around charts stays where it
+    // streamed, and the charts sit between the paragraphs they belong to.
+    const parts: ChatMessagePart[] = []
+    const snapshot = () => ({
+      content: parts.map((part) =>
+        part.type === 'text' ? { ...part } : part,
+      ),
+    })
+
     try {
       for await (const event of streamChatReply(textOf(lastUserMessage), {
         threadId,
@@ -70,8 +79,19 @@ export const miraChatModel: ChatModelAdapter = {
           continue
         }
 
-        answer += event.delta
-        yield { content: [{ type: 'text', text: answer }] }
+        if (event.type === 'chart') {
+          parts.push({ type: 'data', name: 'chart', data: event.chart })
+          yield snapshot()
+          continue
+        }
+
+        const last = parts.at(-1)
+        if (last?.type === 'text') {
+          parts[parts.length - 1] = { type: 'text', text: last.text + event.delta }
+        } else {
+          parts.push({ type: 'text', text: event.delta })
+        }
+        yield snapshot()
       }
     } finally {
       // A cancelled or failed run never reports a final status.

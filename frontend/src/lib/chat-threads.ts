@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import type { ChatChartPlacement } from './chat-charts'
 
 export type ChatThreadSummary = {
   id: string
@@ -13,6 +14,8 @@ export type ChatThreadMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
+  /** Charts attached to an assistant reply, with their place in the text. */
+  charts: ChatChartPlacement[]
   createdAt: number
 }
 

@@ -16,6 +16,7 @@ import { ChatThread } from '../components/chat/ChatThread'
 import { ChatThreadActions } from '../components/chat/ChatThreadActions'
 import { TokenUsage } from '../components/chat/TokenUsage'
 import { Logo } from '../components/Logo'
+import { toMessageParts } from '../lib/chat-charts'
 import { useEnterMotion } from '../lib/motion'
 import {
   fetchChatThread,
@@ -32,7 +33,7 @@ function toInitialMessages(thread: ChatThreadDetail): ThreadMessageLike[] {
     id: message.id,
     role: message.role,
     createdAt: new Date(message.createdAt),
-    content: [{ type: 'text', text: message.content }],
+    content: toMessageParts(message.content, message.charts),
     ...(message.role === 'assistant'
       ? { status: { type: 'complete' as const, reason: 'stop' as const } }
       : {}),
@@ -41,7 +42,7 @@ function toInitialMessages(thread: ChatThreadDetail): ThreadMessageLike[] {
 
 /**
  * Conversation title in the top bar. The parent keys it by text, so switching
- * threads remounts it and anime.js replays the short slide-in.
+ * threads remounts it and the enter motion replays the short slide-in.
  */
 function TitleReveal({ title }: { title: string }) {
   const ref = useEnterMotion<HTMLParagraphElement>()

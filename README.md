@@ -46,7 +46,7 @@ Admin access is an email allowlist for future admin APIs: set `ADMIN_EMAILS` (co
 
 ```
 backend/
-  agent.ts            mock agent: statuses, canned replies, token estimate
+  agent.ts            mock agent: statuses, canned replies, demo charts, token estimate
   auth.ts             Better Auth config (email/password, OAuth, anonymous)
   app.ts              Hono app: CORS, auth mount, /api/me, chat routes
   config.ts           env parsing and provider availability
@@ -65,9 +65,9 @@ frontend/
     auth/               AuthProvider + useAuth (session state, sign out)
     components/         landing header, footer, chat mock, top progress, auth form
     components/auth/    shared sign-in/sign-up form
-    components/chat/    chat provider, thread UI, message actions, share/export
+    components/chat/    chat provider, thread UI, message actions, share/export, chart renderer
     components/dashboard/ sidebar, navigation with recent chats, mobile bar, workspace layout
-    lib/                better-auth client, public config, progress hooks, chat transport, thread history
+    lib/                better-auth client, public config, progress hooks, chat transport, chart types, thread history
     sections/           landing sections (hero, features, how it works, FAQ, CTA)
     pages/              Landing page composition
     pages/auth/         /login, /signup, /demo + shared auth layout
@@ -92,4 +92,4 @@ The shared `package.json`, `.env` and `node_modules` stay at the project root (`
 
 ## Status
 
-Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat API. The workspace at `/dashboard` uses a sidebar layout with Chat and Settings, an account menu and a demo badge; conversations are saved per user in SQLite, and the latest three sit under Chat in the sidebar with a Show all toggle. The agent is mocked on the API: `backend/agent.ts` emits statuses, a canned reply and a token estimate over the same event stream a real model will use, so swapping in the runtime touches that file alone.
+Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat API. The workspace at `/dashboard` uses a sidebar layout with Chat and Settings, an account menu and a demo badge; conversations are saved per user in SQLite, and the latest three sit under Chat in the sidebar with a Show all toggle. The agent is mocked on the API: `backend/agent.ts` emits statuses, a canned reply and a token estimate over the same event stream a real model will use, so swapping in the runtime touches that file alone. Asking for a chart, graph, stats or usage yields the Analytics-style dashboard right in the reply — KPI tiles, a bar chart, a topic donut and a line chart rendered with MUI X Charts from the same sample numbers; charts are stored with the message and come back on reload, in the shared conversation and (as `[Chart: …]` lines) in the Markdown export.

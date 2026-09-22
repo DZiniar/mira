@@ -3,6 +3,50 @@ import { db } from './db'
 
 export type ChatRole = 'user' | 'assistant'
 
+/**
+ * A chart the agent attaches to a reply. The shapes mirror the Analytics page:
+ * KPI tiles, bar/line time series and a topic donut. The frontend renders them
+ * with MUI X Charts; the API only stores and streams them.
+ */
+export type ChatChartKpiItem = {
+  label: string
+  value: string
+  delta?: number
+  deltaUnit?: string
+  /** When false, a falling number is good, as for response time. */
+  positiveIsGood?: boolean
+}
+
+export type ChatChartSeries = {
+  label: string
+  values: number[]
+}
+
+export type ChatChartSlice = {
+  label: string
+  value: number
+}
+
+export type ChatChart =
+  | { kind: 'kpi'; title?: string; items: ChatChartKpiItem[] }
+  | {
+      kind: 'bar' | 'line'
+      title: string
+      subtitle?: string
+      labels: string[]
+      series: ChatChartSeries[]
+    }
+  | { kind: 'pie'; title: string; subtitle?: string; slices: ChatChartSlice[] }
+
+/**
+ * A chart placed inside the reply text: `after` is the number of characters
+ * that came before it, so the order of prose and charts survives a reload.
+ */
+export type ChatChartPlacement = {
+  chart: ChatChart
+  after: number
+}
+
 export type ChatThreadSummary = {
   id: string
   title: string
@@ -16,6 +60,8 @@ export type ChatThreadMessage = {
   id: string
   role: ChatRole
   content: string
+  /** Charts attached to an assistant reply, in reading order. */
+  charts: ChatChartPlacement[]
   createdAt: number
 }
 
@@ -48,6 +94,7 @@ export function initChatSchema(): void {
       thread_id TEXT NOT NULL REFERENCES chat_threads (id) ON DELETE CASCADE,
       role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
       content TEXT NOT NULL,
+      charts TEXT,
       created_at INTEGER NOT NULL
     );
 
@@ -61,6 +108,15 @@ export function initChatSchema(): void {
       created_at INTEGER NOT NULL
     );
   `)
+
+  // Databases created before replies could carry charts get the column added
+  // in place; SQLite has no `ADD COLUMN IF NOT EXISTS`.
+  const messageColumns = db
+    .prepare('PRAGMA table_info(chat_messages)')
+    .all() as { name: string }[]
+  if (!messageColumns.some((column) => column.name === 'charts')) {
+    db.exec('ALTER TABLE chat_messages ADD COLUMN charts TEXT')
+  }
 }
 
 type ThreadRow = {
@@ -76,7 +132,19 @@ type MessageRow = {
   id: string
   role: ChatRole
   content: string
+  charts: string | null
   created_at: number
+}
+
+/** Stored charts are JSON; a damaged value must not break the conversation. */
+function parseChartPlacements(raw: string | null): ChatChartPlacement[] {
+  if (!raw) return []
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as ChatChartPlacement[]) : []
+  } catch {
+    return []
+  }
 }
 
 function toSummary(row: ThreadRow): ChatThreadSummary {
@@ -95,6 +163,7 @@ function toMessage(row: MessageRow): ChatThreadMessage {
     id: row.id,
     role: row.role,
     content: row.content,
+    charts: parseChartPlacements(row.charts),
     createdAt: row.created_at,
   }
 }
@@ -319,7 +388,7 @@ function getThreadDetail(threadId: string): ChatThreadDetail | null {
 
   const messages = db
     .prepare(
-      `SELECT id, role, content, created_at
+      `SELECT id, role, content, charts, created_at
          FROM chat_messages
         WHERE thread_id = ?
         ORDER BY created_at ASC, rowid ASC`,
@@ -404,23 +473,27 @@ export function addChatMessage(
   threadId: string,
   role: ChatRole,
   content: string,
+  charts: ChatChartPlacement[] = [],
 ): ChatThreadMessage {
   const message: ChatThreadMessage = {
     id: randomUUID(),
     role,
     content,
+    charts,
     createdAt: Date.now(),
   }
 
   const insert = db.transaction(() => {
     db.prepare(
-      `INSERT INTO chat_messages (id, thread_id, role, content, created_at)
-       VALUES (?, ?, ?, ?, ?)`,
+      `INSERT INTO chat_messages
+         (id, thread_id, role, content, charts, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
     ).run(
       message.id,
       threadId,
       message.role,
       message.content,
+      charts.length > 0 ? JSON.stringify(charts) : null,
       message.createdAt,
     )
     db.prepare('UPDATE chat_threads SET updated_at = ? WHERE id = ?').run(

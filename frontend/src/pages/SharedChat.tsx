@@ -13,8 +13,10 @@ import {
   Typography,
 } from '@mui/material'
 import { fetchSharedChatThread } from '../lib/chat-share'
+import { toMessageParts } from '../lib/chat-charts'
 import type { ChatThreadDetail } from '../lib/chat-threads'
 import { Logo } from '../components/Logo'
+import { MessageChart } from '../components/chat/MessageChart'
 import { alpha } from '@mui/material/styles'
 import { radii } from '../theme'
 
@@ -217,13 +219,24 @@ export function SharedChat() {
                         M
                       </Box>
                       <Box sx={assistantBubble}>
-                        <Typography
-                          variant="body2"
-                          component="p"
-                          sx={{ whiteSpace: 'pre-line' }}
-                        >
-                          {message.content}
-                        </Typography>
+                        {toMessageParts(message.content, message.charts).map(
+                          (part, index) =>
+                            part.type === 'text' ? (
+                              <Typography
+                                key={index}
+                                variant="body2"
+                                component="p"
+                                sx={{
+                                  whiteSpace: 'pre-line',
+                                  mt: index > 0 ? 1.5 : 0,
+                                }}
+                              >
+                                {part.text}
+                              </Typography>
+                            ) : (
+                              <MessageChart key={index} chart={part.data} />
+                            ),
+                        )}
                       </Box>
                     </Stack>
                   ),
