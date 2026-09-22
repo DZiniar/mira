@@ -22,6 +22,7 @@ import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { alpha } from '@mui/material/styles'
 import { useColorMode } from '../lib/color-mode-context'
+import { ChartFrame } from '../components/ChartFrame'
 import {
   accentAlpha,
   cardShadow,
@@ -214,13 +215,14 @@ export function Analytics() {
             title={`Conversations per ${bucketLabel}`}
             subtitle={`${numberFormat.format(totalConversations)} conversations in the last ${period.replace('d', ' days')}`}
           />
-          <Box
-            role="img"
-            aria-label={`Bar chart of conversations per ${bucketLabel} for the selected period`}
+          <ChartFrame
+            key={period}
+            label={`Bar chart of conversations per ${bucketLabel} for the selected period`}
             sx={{ mt: 2, ...chartSx }}
           >
             <BarChart
               height={330}
+              skipAnimation
               borderRadius={radii.subtle}
               xAxis={[
                 {
@@ -240,7 +242,7 @@ export function Analytics() {
               hideLegend
               margin={{ top: 16, right: 16, bottom: 32, left: 0 }}
             />
-          </Box>
+          </ChartFrame>
           <Typography
             variant="caption"
             component="p"
@@ -256,13 +258,14 @@ export function Analytics() {
             title="Conversations by topic"
             subtitle="Share of the selected period"
           />
-          <Box
-            role="img"
-            aria-label="Donut chart of conversations grouped by topic"
+          <ChartFrame
+            key={period}
+            label="Donut chart of conversations grouped by topic"
             sx={{ mt: 1, ...chartSx }}
           >
             <PieChart
               height={200}
+              skipAnimation
               series={[
                 {
                   innerRadius: 52,
@@ -278,7 +281,7 @@ export function Analytics() {
               ]}
               hideLegend
             />
-          </Box>
+          </ChartFrame>
           <Stack spacing={1} sx={{ mt: 2 }}>
             {data.topics.map((topic, index) => (
               <Stack
@@ -328,13 +331,14 @@ export function Analytics() {
             title="Messages over time"
             subtitle={`${numberFormat.format(totalMessages)} messages in the selected period`}
           />
-          <Box
-            role="img"
-            aria-label={`Line chart of messages per ${bucketLabel} for the selected period`}
+          <ChartFrame
+            key={period}
+            label={`Line chart of messages per ${bucketLabel} for the selected period`}
             sx={{ mt: 2, ...chartSx }}
           >
             <LineChart
               height={260}
+              skipAnimation
               xAxis={[
                 {
                   scaleType: 'point',
@@ -356,7 +360,7 @@ export function Analytics() {
               hideLegend
               margin={{ top: 16, right: 28, bottom: 32, left: 0 }}
             />
-          </Box>
+          </ChartFrame>
         </Paper>
 
         <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>

@@ -49,7 +49,7 @@ function StatusDot({ pulse, done }: { pulse: boolean; done: boolean }) {
 
     const animation = animate(element, {
       opacity: [0.3, 1],
-      duration: 850,
+      duration: 1000,
       loop: true,
       alternate: true,
       ease: eases.inOutSine,
