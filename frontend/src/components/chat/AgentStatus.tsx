@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { Box, Typography } from '@mui/material'
-import { animate, eases } from 'animejs'
 import {
   agentStatusLabels,
   useAgentStatus,
@@ -47,16 +46,15 @@ function StatusDot({ pulse, done }: { pulse: boolean; done: boolean }) {
       return
     }
 
-    const animation = animate(element, {
-      opacity: [0.3, 1],
+    const animation = element.animate([{ opacity: 0.3 }, { opacity: 1 }], {
       duration: 1000,
-      loop: true,
-      alternate: true,
-      ease: eases.inOutSine,
+      iterations: Infinity,
+      direction: 'alternate',
+      easing: 'ease-in-out',
     })
 
     return () => {
-      animation.revert()
+      animation.cancel()
     }
   }, [pulse])
 

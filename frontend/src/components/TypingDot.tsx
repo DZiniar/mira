@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import { Box, type SxProps, type Theme } from '@mui/material'
-import { animate, eases } from 'animejs'
 import { prefersReducedMotion } from '../lib/motion'
 
 type TypingDotProps = {
@@ -12,7 +11,8 @@ type TypingDotProps = {
 /**
  * One "still typing" dot. The loop walks opacity 0.25 → 1 → 0.25 while the dot
  * lifts by two pixels, matching the old CSS keyframes frame for frame, but
- * driven by anime.js so the timing lives in one place with the other motion.
+ * driven by the Web Animations API so the timing lives in one place with the
+ * other motion.
  */
 export function TypingDot({ delay = 0, sx }: TypingDotProps) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -26,21 +26,23 @@ export function TypingDot({ delay = 0, sx }: TypingDotProps) {
       return
     }
 
-    const animation = animate(element, {
-      keyframes: {
-        0: { opacity: 0.25, translateY: 0 },
-        30: { opacity: 1, translateY: -1.5 },
-        60: { opacity: 0.25, translateY: 0 },
-        100: { opacity: 0.25, translateY: 0 },
+    const animation = element.animate(
+      [
+        { opacity: 0.25, transform: 'translateY(0)' },
+        { opacity: 1, transform: 'translateY(-1.5px)', offset: 0.3 },
+        { opacity: 0.25, transform: 'translateY(0)', offset: 0.6 },
+        { opacity: 0.25, transform: 'translateY(0)' },
+      ],
+      {
+        duration: 1700,
+        delay,
+        iterations: Infinity,
+        easing: 'ease-in-out',
       },
-      duration: 1700,
-      delay,
-      loop: true,
-      ease: eases.inOutSine,
-    })
+    )
 
     return () => {
-      animation.pause()
+      animation.cancel()
     }
   }, [delay])
 

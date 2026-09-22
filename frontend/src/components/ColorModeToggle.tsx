@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Box, IconButton, Tooltip } from '@mui/material'
-import { animate, eases } from 'animejs'
 import { useColorMode } from '../lib/color-mode-context'
 import { runThemeTransition } from '../lib/theme-transition'
 import { prefersReducedMotion, SETTLE_EASE } from '../lib/motion'
@@ -26,9 +25,9 @@ const INCOMING_DELAY = 120
  *
  * The sun and the moon are two glyphs in the same slot: the outgoing one
  * rotates away and shrinks, the incoming one spins in, so the switch reads as
- * one motion rather than an instant icon swap. Both glyphs are animated by
- * anime.js from a layout effect, and the same library drives the page reveal
- * in `runThemeTransition`.
+ * one motion rather than an instant icon swap. Both glyphs are animated from a
+ * layout effect, and the same approach drives the page reveal in
+ * `runThemeTransition`.
  */
 export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
   const { mode, toggle } = useColorMode()
@@ -181,20 +180,37 @@ function animateGlyph(
   opacity: number,
   delay: number,
 ) {
-  animate(element, {
-    rotate: { to: angle, duration: SWAP_DURATION, ease: SETTLE_EASE },
-    scale: { to: scale, duration: SWAP_DURATION, ease: SETTLE_EASE },
-    opacity: {
-      to: opacity,
-      duration: FADE_DURATION,
-      ease: eases.outQuad,
+  const style = getComputedStyle(element)
+
+  element.animate(
+    [
+      { transform: style.transform },
+      { transform: `rotate(${angle}deg) scale(${scale})` },
+    ],
+    {
+      duration: SWAP_DURATION,
+      delay,
+      easing: SETTLE_EASE,
+      fill: 'forwards',
     },
+  )
+
+  element.animate([{ opacity: style.opacity }, { opacity }], {
+    duration: FADE_DURATION,
     delay,
+    easing: 'ease-out',
+    fill: 'forwards',
   })
 }
 
 /** The sun rays turn a little further out while the button is hovered. */
 function spinRays(rays: SVGGElement | null, angle: number) {
   if (!rays || prefersReducedMotion()) return
-  animate(rays, { rotate: angle, duration: 760, ease: SETTLE_EASE })
+  rays.animate(
+    [
+      { transform: getComputedStyle(rays).transform },
+      { transform: `rotate(${angle}deg)` },
+    ],
+    { duration: 760, easing: SETTLE_EASE, fill: 'forwards' },
+  )
 }
