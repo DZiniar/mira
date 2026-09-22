@@ -1,21 +1,102 @@
-# Routers, services and middlewares added here are reloaded without a restart.
-# Example:
+# Dynamic configuration (file provider, hot-reloaded without a restart).
 #
-# http:
-#   routers:
-#     grafana:
-#       rule: Host(`grafana.example.com`)
-#       entryPoints: [websecure]
-#       tls:
-#         certResolver: letsencrypt
-#       service: grafana
-#   services:
-#     grafana:
-#       loadBalancer:
-#         servers:
-#           - url: http://grafana:3000
+# Basic auth: the hash below belongs to the LOCAL DEMO user `admin`; the demo
+# password is not stored in the repo. Generate a real hash and keep it out of git:
+#   htpasswd -nbB admin "$TRAEFIK_ADMIN_PASSWORD"
+# For anything beyond localhost, mount the output as /etc/traefik/users.htpasswd
+# and replace `users:` with `usersFile: /etc/traefik/users.htpasswd` so the hash
+# is generated from the environment instead of being committed.
+#
+# `tls: {}` uses Traefik's built-in self-signed default certificate. Production
+# routers get `tls: {certResolver: letsencrypt}` (resolver is defined in compose).
+
+# TLS defaults for every router that asks for `tls` (see `tls: {}` below).
+# Keep this at the top of the file: `default` options are applied stack-wide.
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      cipherSuites:
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
+        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
+      sniStrict: false
+      alpnProtocols:
+        - h2
+        - http/1.1
 
 http:
-  routers: {}
-  services: {}
-  middlewares: {}
+  middlewares:
+    security-headers:
+      headers:
+        contentTypeNosniff: true
+        browserXssFilter: true
+        referrerPolicy: strict-origin-when-cross-origin
+        customFrameOptionsValue: SAMEORIGIN
+        permissionsPolicy: "camera=(), microphone=(), geolocation=()"
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        customResponseHeaders:
+          server: ""
+
+    compression:
+      compress: {}
+
+    # Reusable chain: headers first, then compression.
+    secure-chain:
+      chain:
+        middlewares:
+          - security-headers
+          - compression
+
+    # Example limiter: copy it onto a router that needs protection.
+    rate-limit:
+      rateLimit:
+        average: 100
+        burst: 50
+        period: 1s
+
+    dashboard-auth:
+      basicAuth:
+        users:
+          - "admin:$2y$05$P55BgYyRU9NEmx4Yw7SrrOHTyxrlvoUnliKLyMAKr/XimYEWWBfJK"
+
+    # Optional second gate for admin surfaces (edit the ranges before use).
+    # admin-allowlist:
+    #   ipAllowList:
+    #     sourceRange:
+    #       - "127.0.0.1/32"
+    #       - "192.168.0.0/16"
+
+  routers:
+    # Traefik dashboard + API, no longer exposed insecurely on :8080.
+    traefik-dashboard:
+      rule: Host(`traefik.example.com`)
+      entryPoints: [websecure]
+      middlewares: [dashboard-auth, secure-chain]
+      service: api@internal
+      tls: {}
+
+    # Grafana exists in docker-compose.yml, so this router works as-is.
+    # Production: swap `tls: {}` for `tls: {certResolver: letsencrypt}`.
+    grafana:
+      rule: Host(`grafana.example.com`)
+      entryPoints: [websecure]
+      middlewares: [dashboard-auth, secure-chain]
+      service: grafana
+      tls: {}
+
+  services:
+    grafana:
+      loadBalancer:
+        healthCheck:
+          path: /api/health
+          interval: 10s
+          timeout: 3s
+        servers:
+          - url: http://grafana:3000

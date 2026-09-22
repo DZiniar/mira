@@ -1,0 +1,52 @@
+// Ship Docker container logs to Loki through the Docker API.
+// The host uses the journald logging driver, so json-file logs under
+// /var/lib/docker/containers do not exist; the Docker API works with any driver.
+
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "30s"
+}
+
+discovery.relabel "docker_logs" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "project"
+  }
+}
+
+loki.source.docker "docker" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.docker_logs.output
+  labels     = { job = "docker" }
+  forward_to = [loki.process.recent.receiver]
+}
+
+loki.process "recent" {
+  forward_to = [loki.write.default.receiver]
+
+  // Long-running containers may hold months of history; Loki rejects
+  // samples older than its retention window, so drop them here.
+  stage.drop {
+    older_than          = "24h"
+    drop_counter_reason = "too_old"
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
