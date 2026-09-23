@@ -1,0 +1,26 @@
+---
+# Non-secret node values for the k3s group. Copy this file, adjust it for the
+# real host, and keep the token elsewhere (vault / --extra-vars).
+#
+# The k3s token is required only on the first install and is passed as
+# `-e k3s_token=...` or through a vaulted variable. Never commit it.
+
+# Base OS
+base_timezone: UTC
+base_ssh_port: 22
+# Who may reach the Kubernetes API on 6443. Restrict to the operator's
+# addresses; 0.0.0.0/0 is only the safe-for-a-fresh-host default.
+base_kube_api_cidrs:
+  - 0.0.0.0/0
+
+# k3s node identity
+# node-ip must be an address reachable by the node itself and by clients.
+# Set it explicitly on a NATed VPS; otherwise the role uses the default-route
+# address from Ansible facts.
+k3s_node_ip: 203.0.113.10
+k3s_node_name: mira-k3s
+
+# Additional names/IPs in the API server certificate. Add the public DNS name
+# used in kubeconfig, e.g. k3s.example.com or 203.0.113.10.
+k3s_tls_san:
+  - k3s.example.com

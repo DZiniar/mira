@@ -1,3 +1,58 @@
+---
+# Pin the release explicitly. Check the stable channel before bumping:
+# https://update.k3s.io/v1-release/channels/stable
+k3s_version: "v1.37.3+k3s1"
+
+k3s_install_script_url: https://get.k3s.io
+k3s_install_script_path: /usr/local/src/k3s-install.sh
+
+k3s_config_dir: /etc/rancher/k3s
+k3s_config_file: "{{ k3s_config_dir }}/config.yaml"
+# The file carries the cluster token, so keep it root-only.
+k3s_config_mode: "0600"
+# Permissions of the kubeconfig written by k3s (it contains the admin token).
+k3s_write_kubeconfig_mode: "0600"
+
+# Identity. `k3s_node_ip` must be an address reachable from the host itself;
+# override it in group_vars on a NATed VPS.
+k3s_node_name: "{{ inventory_hostname }}"
+k3s_node_ip: "{{ ansible_default_ipv4.address | default('') }}"
+# Host/IP written into the fetched kubeconfig. Must be covered by tls-san.
+k3s_api_host: "{{ k3s_node_ip }}"
+
+# Extra names/IPs for the API certificate. The node IP and hostname are added
+# by k3s automatically; put a public DNS name here when it is used.
+k3s_tls_san: []
+
+# No bundled ingress controller: HAProxy/Caddy stay outside the cluster.
+# ServiceLB is disabled as well: the ingress is published on NodePort
+# 30080/30443 and LoadBalancer Services are forbidden by the namespace quota.
 k3s_disable:
   - traefik
-k3s_tls_san: []
+  - servicelb
+
+# Must match the firewall rules in the base role and k3s/config.yaml.
+k3s_cluster_cidr: 10.42.0.0/16
+k3s_service_cidr: 10.43.0.0/16
+k3s_cluster_dns: 10.43.0.10
+
+# Required on the first install only. Supply it from ansible-vault or
+# --extra-vars; there is deliberately no default.
+k3s_token: ""
+
+# Additional `k3s server` config keys, e.g. flannel-iface. Empty values are
+# dropped by the template. secrets-encryption encrypts Secret objects at rest
+# (the k3s SQLite datastore); it does not protect backups, which stay
+# unencrypted unless done separately.
+k3s_extra_server_args:
+  secrets-encryption: true
+
+# Copy the admin kubeconfig back to the controller.
+k3s_fetch_kubeconfig: true
+k3s_kubeconfig_local_path: "{{ lookup('env', 'HOME') }}/.kube/{{ inventory_hostname }}.yaml"
+# Set as a fact after the fetch; safe to use in later plays/tooling.
+k3s_kubeconfig_path: "{{ k3s_kubeconfig_local_path }}"
+k3s_kubeconfig_mode: "0600"
+
+# Upgrade an existing install in place when k3s_version differs.
+k3s_upgrade: false

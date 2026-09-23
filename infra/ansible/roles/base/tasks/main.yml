@@ -1,13 +1,149 @@
 ---
+- name: Check the target OS family
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.os_family == "Debian"
+    fail_msg: "This role supports Debian/Ubuntu hosts only (found {{ ansible_facts.os_family }})."
+    quiet: true
+
 - name: Install base packages
   ansible.builtin.apt:
-    name:
-      - ca-certificates
-      - curl
-      - git
-      - jq
-      - python3
-      - unzip
+    name: "{{ base_packages }}"
     state: present
     update_cache: true
-    cache_valid_time: 3600
+
+- name: Read the current timezone
+  ansible.builtin.command:
+    cmd: timedatectl show --property=Timezone --value
+  register: base_current_timezone
+  changed_when: false
+
+- name: Set the timezone
+  ansible.builtin.command:
+    cmd: "timedatectl set-timezone {{ base_timezone }}"
+  when: base_current_timezone.stdout | trim != base_timezone
+  changed_when: true
+
+- name: Collect service facts
+  ansible.builtin.service_facts:
+
+- name: Disable systemd-timesyncd when chrony is used
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd
+    state: stopped
+    enabled: false
+    masked: true
+  when: "'systemd-timesyncd.service' in ansible_facts.services"
+
+- name: Enable chrony
+  ansible.builtin.systemd_service:
+    name: chrony
+    state: started
+    enabled: true
+
+- name: Enable periodic unattended upgrades
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+
+- name: Enable the unattended-upgrades unit
+  ansible.builtin.systemd_service:
+    name: unattended-upgrades
+    enabled: true
+
+- name: Check for active swap
+  ansible.builtin.command:
+    cmd: swapon --show=NAME --noheadings
+  register: base_active_swap
+  changed_when: false
+
+- name: Disable swap at runtime
+  ansible.builtin.command:
+    cmd: swapoff -a
+  when: base_active_swap.stdout | trim | length > 0
+  changed_when: true
+
+- name: Keep swap disabled after a reboot
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([^#\s]\S*\s+\S+\s+swap\s+.*)$'
+    replace: '# \1'
+    backup: true
+
+- name: Persist the kernel modules k3s needs
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k8s.conf
+    mode: "0644"
+    content: |
+      {% for module in base_kernel_modules %}
+      {{ module }}
+      {% endfor %}
+
+- name: Load the kernel modules now
+  ansible.builtin.command:
+    cmd: "modprobe {{ item }}"
+  loop: "{{ base_kernel_modules }}"
+  changed_when: false
+
+- name: Write the Kubernetes sysctl profile
+  ansible.builtin.template:
+    src: 99-kubernetes.conf.j2
+    dest: /etc/sysctl.d/99-kubernetes.conf
+    mode: "0644"
+  notify: Reload sysctl
+
+- name: Allow SSH through the firewall
+  ansible.builtin.command:
+    cmd: "ufw allow {{ base_ssh_port }}/tcp"
+  changed_when: false
+
+- name: Allow HTTP and HTTPS through the firewall
+  ansible.builtin.command:
+    cmd: "ufw allow {{ item }}/tcp"
+  loop:
+    - 80
+    - 443
+  changed_when: false
+
+- name: Allow the Kubernetes API from the allowed networks
+  ansible.builtin.command:
+    cmd: "ufw allow from {{ item }} to any port 6443 proto tcp"
+  loop: "{{ base_kube_api_cidrs }}"
+  changed_when: false
+
+- name: Allow the k3s pod and service CIDRs
+  ansible.builtin.command:
+    cmd: "ufw allow from {{ item }}"
+  loop:
+    - "{{ base_k3s_pod_cidr }}"
+    - "{{ base_k3s_service_cidr }}"
+  changed_when: false
+
+- name: Allow VXLAN between k3s nodes
+  ansible.builtin.command:
+    cmd: ufw allow 8472/udp
+  changed_when: false
+
+- name: Set the default firewall policy
+  ansible.builtin.command:
+    cmd: "ufw default {{ item.policy }} {{ item.direction }}"
+  loop:
+    - { policy: deny, direction: incoming }
+    - { policy: allow, direction: outgoing }
+  changed_when: false
+
+- name: Read the firewall state
+  ansible.builtin.command:
+    cmd: ufw status
+  register: base_ufw_status
+  changed_when: false
+
+- name: Enable the firewall
+  ansible.builtin.command:
+    cmd: ufw --force enable
+  when: "'Status: active' not in base_ufw_status.stdout"
+  changed_when: true

@@ -1,0 +1,32 @@
+---
+# Non-secret defaults for a fresh Debian/Ubuntu host.
+base_packages:
+  - ca-certificates
+  - curl
+  - git
+  - gnupg
+  - jq
+  - ufw
+  - chrony
+  - unattended-upgrades
+  - unzip
+
+base_timezone: UTC
+base_ssh_port: 22
+base_kube_api_cidrs:
+  - 0.0.0.0/0
+
+# k3s defaults; keep these in sync with the firewall rules below.
+base_k3s_pod_cidr: 10.42.0.0/16
+base_k3s_service_cidr: 10.43.0.0/16
+
+base_sysctl:
+  net.bridge.bridge-nf-call-iptables: 1
+  net.bridge.bridge-nf-call-ip6tables: 1
+  net.ipv4.ip_forward: 1
+  fs.inotify.max_user_instances: 8192
+  fs.inotify.max_user_watches: 524288
+
+base_kernel_modules:
+  - overlay
+  - br_netfilter

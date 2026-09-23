@@ -1,11 +1,32 @@
-write-kubeconfig-mode: "0644"
-disable:
-{% for item in k3s_disable %}
-  - {{ item }}
-{% endfor %}
-{% if k3s_tls_san | length > 0 %}
-tls-san:
-{% for san in k3s_tls_san %}
-  - {{ san }}
-{% endfor %}
+# Managed by Ansible (roles/k3s). Do not edit on the host.
+# Only non-empty values are rendered, so defaults stay in k3s itself.
+{% set cfg = {} %}
+{% set _ = cfg.update({'write-kubeconfig-mode': k3s_write_kubeconfig_mode}) %}
+{% if k3s_node_name %}
+{% set _ = cfg.update({'node-name': k3s_node_name}) %}
 {% endif %}
+{% if k3s_node_ip %}
+{% set _ = cfg.update({'node-ip': k3s_node_ip}) %}
+{% endif %}
+{% if k3s_tls_san | length > 0 %}
+{% set _ = cfg.update({'tls-san': k3s_tls_san}) %}
+{% endif %}
+{% if k3s_disable | length > 0 %}
+{% set _ = cfg.update({'disable': k3s_disable}) %}
+{% endif %}
+{% if k3s_cluster_cidr %}
+{% set _ = cfg.update({'cluster-cidr': k3s_cluster_cidr}) %}
+{% endif %}
+{% if k3s_service_cidr %}
+{% set _ = cfg.update({'service-cidr': k3s_service_cidr}) %}
+{% endif %}
+{% if k3s_cluster_dns %}
+{% set _ = cfg.update({'cluster-dns': k3s_cluster_dns}) %}
+{% endif %}
+{% if k3s_token %}
+{% set _ = cfg.update({'token': k3s_token}) %}
+{% endif %}
+{% for key, value in k3s_extra_server_args.items() if value is not none and value != '' %}
+{% set _ = cfg.update({key: value}) %}
+{% endfor %}
+{{ cfg | to_nice_yaml(indent=2, sort_keys=false) }}
