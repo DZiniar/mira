@@ -43,7 +43,14 @@ export type ChatChartPlacement = {
 /** One part of a hydrated message: prose or an embedded chart. */
 export type ChatMessagePart =
   | { type: 'text'; text: string }
-  | { type: 'data'; name: 'chart'; data: ChatChart }
+  /** The id carries the chart order, which drives the staggered entrance. */
+  | { type: 'data'; id: string; name: 'chart'; data: ChatChart }
+
+/** Position of a chart inside its reply, read back from the part id. */
+export function chartPartIndex(id: string | undefined): number {
+  const match = /^chart-(\d+)$/.exec(id ?? '')
+  return match ? Number(match[1]) : 0
+}
 
 function isKpiItem(value: unknown): value is ChatChartKpiItem {
   if (typeof value !== 'object' || value === null) return false
@@ -112,7 +119,13 @@ export function toMessageParts(
       parts.push({ type: 'text', text: content.slice(cursor, offset) })
       cursor = offset
     }
-    parts.push({ type: 'data', name: 'chart', data: placement.chart })
+    const chartIndex = parts.filter((part) => part.type === 'data').length
+    parts.push({
+      type: 'data',
+      id: `chart-${chartIndex}`,
+      name: 'chart',
+      data: placement.chart,
+    })
   }
 
   if (cursor < content.length) {

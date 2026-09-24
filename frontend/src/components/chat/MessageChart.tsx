@@ -3,12 +3,23 @@ import { ArrowDownwardRounded, ArrowUpwardRounded } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { useColorMode } from '../../lib/color-mode-context'
+import { useEnterMotion } from '../../lib/motion'
 import { chartColors, radii, textAlpha } from '../../theme'
 import type {
   ChatChart,
   ChatChartKpiItem,
   ChatChartSlice,
 } from '../../lib/chat-charts'
+
+/**
+ * Charts in one reply mount together when the stream flushes, so the entrance
+ * is staggered by position: each block follows the one above it instead of
+ * the whole dashboard appearing in a single frame.
+ */
+const BLOCK_STAGGER_MS = 90
+/** Tiles inside a KPI block cascade a little faster than whole blocks. */
+const TILE_STAGGER_MS = 55
+const ENTER_DURATION_MS = 420
 
 const numberFormat = new Intl.NumberFormat('en-US')
 
@@ -69,7 +80,19 @@ function ChartHeading({
   )
 }
 
-function KpiTile({ item }: { item: ChatChartKpiItem }) {
+function KpiTile({
+  item,
+  index,
+}: {
+  item: ChatChartKpiItem
+  index: number
+}) {
+  const ref = useEnterMotion<HTMLDivElement>({
+    delay: index * TILE_STAGGER_MS,
+    x: 0,
+    y: 8,
+    duration: ENTER_DURATION_MS,
+  })
   const up = (item.delta ?? 0) > 0
   const positiveIsGood = item.positiveIsGood ?? true
   const good = positiveIsGood ? up : !up
@@ -79,7 +102,7 @@ function KpiTile({ item }: { item: ChatChartKpiItem }) {
     : null
 
   return (
-    <Box sx={{ ...cardSx, p: 1.5 }}>
+    <Box ref={ref} sx={{ ...cardSx, p: 1.5 }}>
       <Typography
         variant="caption"
         component="p"
@@ -179,13 +202,26 @@ function PieLegend({
  * Analytics page — same palette, axis styling and legend pattern — but each
  * block is compact enough for a chat bubble.
  */
-export function MessageChart({ chart }: { chart: ChatChart }) {
+export function MessageChart({
+  chart,
+  index = 0,
+}: {
+  chart: ChatChart
+  /** Position of the block in the reply, used to stagger the entrance. */
+  index?: number
+}) {
   const { mode } = useColorMode()
   const colors = chartColors[mode]
+  const ref = useEnterMotion<HTMLDivElement>({
+    delay: index * BLOCK_STAGGER_MS,
+    x: 0,
+    y: 10,
+    duration: ENTER_DURATION_MS,
+  })
 
   if (chart.kind === 'kpi') {
     return (
-      <Box sx={{ mt: 1.5 }}>
+      <Box ref={ref} sx={{ mt: 1.5 }}>
         <ChartHeading title={chart.title} />
         <Box
           sx={{
@@ -198,8 +234,8 @@ export function MessageChart({ chart }: { chart: ChatChart }) {
             mt: chart.title ? 1 : 0,
           }}
         >
-          {chart.items.map((item) => (
-            <KpiTile key={item.label} item={item} />
+          {chart.items.map((item, itemIndex) => (
+            <KpiTile key={item.label} item={item} index={itemIndex} />
           ))}
         </Box>
       </Box>
@@ -209,7 +245,7 @@ export function MessageChart({ chart }: { chart: ChatChart }) {
   if (chart.kind === 'pie') {
     const total = chart.slices.reduce((sum, slice) => sum + slice.value, 0)
     return (
-      <Box sx={{ ...cardSx, mt: 1.5 }}>
+      <Box ref={ref} sx={{ ...cardSx, mt: 1.5 }}>
         <ChartHeading title={chart.title} subtitle={chart.subtitle} />
         <Box
           role="img"
@@ -249,7 +285,7 @@ export function MessageChart({ chart }: { chart: ChatChart }) {
   const chartLabel = `${isLine ? 'Line' : 'Bar'} chart of ${chart.title.toLowerCase()}`
 
   return (
-    <Box sx={{ ...cardSx, mt: 1.5 }}>
+    <Box ref={ref} sx={{ ...cardSx, mt: 1.5 }}>
       <ChartHeading title={chart.title} subtitle={chart.subtitle} />
       <Box role="img" aria-label={chartLabel} sx={{ mt: 1, ...chartSx }}>
         {isLine ? (

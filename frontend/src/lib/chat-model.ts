@@ -80,7 +80,13 @@ export const miraChatModel: ChatModelAdapter = {
         }
 
         if (event.type === 'chart') {
-          parts.push({ type: 'data', name: 'chart', data: event.chart })
+          const chartIndex = parts.filter((part) => part.type === 'data').length
+          parts.push({
+            type: 'data',
+            id: `chart-${chartIndex}`,
+            name: 'chart',
+            data: event.chart,
+          })
           yield snapshot()
           continue
         }
