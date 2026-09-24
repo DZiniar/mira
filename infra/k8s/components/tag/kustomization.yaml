@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# Single place for the application image tag. Change `newTag` here (for example
+# to `sha-<commit>` produced by .github/workflows/images.yml) and ArgoCD picks
+# it up for all three workloads:
+#
+#   kustomize edit set image ghcr.io/dziniar/mira-web:sha-abc...  # not used here
+#
+# The base manifests carry no tag on purpose: the component is the only owner.
+images:
+  - name: ghcr.io/dziniar/mira-web
+    newTag: main
+  - name: ghcr.io/dziniar/mira-api
+    newTag: main
+  - name: ghcr.io/dziniar/mira-agent
+    newTag: main

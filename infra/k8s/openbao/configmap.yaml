@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openbao-config
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+    app.kubernetes.io/component: openbao
+data:
+  openbao.hcl: |
+    # Single-node OpenBao inside the cluster. TLS is off only because the
+    # listener is a ClusterIP Service reachable from ESO and port-forward;
+    # anything that needs the UI goes through `kubectl port-forward`.
+    ui = true
+    disable_mlock = true
+
+    api_addr     = "http://openbao.mira.svc.cluster.local:8200"
+    cluster_addr = "http://openbao.mira.svc.cluster.local:8201"
+
+    storage "raft" {
+      path    = "/openbao/file"
+      node_id = "mira-1"
+    }
+
+    listener "tcp" {
+      address         = "0.0.0.0:8200"
+      cluster_address = "0.0.0.0:8201"
+      tls_disable     = true
+    }

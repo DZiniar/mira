@@ -1,0 +1,41 @@
+# cert-manager for Let's Encrypt certificates.
+#
+# Install path: ArgoCD Application infra/argocd/apps/cert-manager.yaml.
+# Chart: cert-manager v1.21.3. CRDs come with the chart, so the ClusterIssuer
+# in infra/k8s/clusterissuer.yaml is accepted after this Application is synced.
+crds:
+  enabled: true
+
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+webhook:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+cainjector:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# No Prometheus in this cluster yet (monitoring stays outside).
+prometheus:
+  enabled: false

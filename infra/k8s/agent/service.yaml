@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent
+  namespace: mira
+  labels:
+    app.kubernetes.io/name: mira-agent
+    app.kubernetes.io/component: agent
+    app.kubernetes.io/part-of: mira
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: mira-agent
+    app.kubernetes.io/component: agent
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP

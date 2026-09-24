@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Managed by the app-of-apps Application (infra/argocd/app-of-apps.yaml).
+resources:
+  - cert-manager.yaml
+  - ingress-nginx.yaml
+  - external-secrets.yaml
+  - mira.yaml

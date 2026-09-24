@@ -1,0 +1,51 @@
+# ingress-nginx for the Mira node.
+#
+# The host's :80 and :443 belong to HAProxy (and Caddy), so the controller is
+# published on NodePort 30080/30443 instead of hostPort or a LoadBalancer
+# (k3s servicelb is disabled and the namespace quota forbids LoadBalancer
+# Services). HAProxy forwards the Mira SNI to 30443 and ACME HTTP-01 to 30080.
+#
+# Install path: ArgoCD Application infra/argocd/apps/ingress-nginx.yaml.
+# Chart: ingress-nginx 4.15.1 (controller 1.15.1).
+controller:
+  replicaCount: 1
+  # NodePort + externalTrafficPolicy: Local keeps the real client IP for the
+  # rate limits and logs; on a single node there is no traffic loss.
+  service:
+    type: NodePort
+    externalTrafficPolicy: Local
+    nodePorts:
+      http: 30080
+      https: 30443
+  hostNetwork: false
+  dnsPolicy: ClusterFirst
+  ingressClassResource:
+    name: nginx
+    enabled: true
+    default: false
+  config:
+    use-forwarded-headers: "true"
+    proxy-body-size: "30m"
+    # NDJSON chat replies: do not buffer anywhere in the chain.
+    proxy-buffering: "off"
+    proxy-read-timeout: "300"
+    proxy-send-timeout: "300"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  admissionWebhooks:
+    enabled: true
+    patch:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+  metrics:
+    enabled: false

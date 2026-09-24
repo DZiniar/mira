@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: openbao
+  namespace: mira
+  labels:
+    app.kubernetes.io/name: openbao
+    app.kubernetes.io/component: openbao
+    app.kubernetes.io/part-of: mira
+spec:
+  # ClusterIP only. The UI is reached with kubectl port-forward 8200:8200.
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: openbao
+    app.kubernetes.io/component: openbao
+  ports:
+    - name: api
+      port: 8200
+      targetPort: api
+      protocol: TCP
+    - name: cluster
+      port: 8201
+      targetPort: cluster
+      protocol: TCP

@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mira
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+  annotations:
+    # cert-manager's ingress-shim creates the Certificate and stores the key
+    # in the TLS Secret below. HAProxy must forward :80 and :443 for this host.
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # Project uploads are capped at 25 MB in the API.
+    nginx.ingress.kubernetes.io/proxy-body-size: "30m"
+    # Chat answers arrive as NDJSON; buffering would break streaming.
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mira.dziniar.dev
+      secretName: mira-tls
+  rules:
+    - host: mira.dziniar.dev
+      http:
+        paths:
+          # Only `/` is routed. /api stays inside web nginx: one hop, one set
+          # of streaming rules, first-party cookies for better-auth, and the
+          # API keeps a ClusterIP-only Service.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http
