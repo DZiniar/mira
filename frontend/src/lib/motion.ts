@@ -128,6 +128,8 @@ type EnterMotionOptions = {
   delay?: number
   /** Horizontal offset the element travels from, in pixels. */
   x?: number
+  /** Vertical offset the element travels from, in pixels. */
+  y?: number
   duration?: number
 }
 
@@ -139,6 +141,7 @@ type EnterMotionOptions = {
 export function useEnterMotion<T extends HTMLElement>({
   delay = 0,
   x = -3,
+  y = 0,
   duration = 320,
 }: EnterMotionOptions = {}) {
   const ref = useRef<T>(null)
@@ -156,7 +159,7 @@ export function useEnterMotion<T extends HTMLElement>({
     element.style.opacity = '0'
     const animation = element.animate(
       [
-        { opacity: 0, transform: `translateX(${x}px)` },
+        { opacity: 0, transform: `translate(${x}px, ${y}px)` },
         { opacity: 1, transform: 'none' },
       ],
       { duration, delay, easing: ENTER_EASE, fill: 'forwards' },
@@ -165,7 +168,7 @@ export function useEnterMotion<T extends HTMLElement>({
     return () => {
       animation.cancel()
     }
-  }, [delay, duration, x])
+  }, [delay, duration, x, y])
 
   return ref
 }

@@ -26,7 +26,7 @@ import {
   type DataMessagePartProps,
   type ThreadMessage,
 } from '@assistant-ui/react'
-import type { ChatChart } from '../../lib/chat-charts'
+import { chartPartIndex, type ChatChart } from '../../lib/chat-charts'
 import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
@@ -124,8 +124,8 @@ function MessageText() {
   )
 }
 
-function ChartPart({ data }: DataMessagePartProps<ChatChart>) {
-  return <MessageChart chart={data} />
+function ChartPart({ id, data }: DataMessagePartProps<ChatChart>) {
+  return <MessageChart chart={data} index={chartPartIndex(id)} />
 }
 
 const messageParts = {
