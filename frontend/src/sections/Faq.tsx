@@ -68,7 +68,7 @@ function FaqItem({ question, answer, index }: FaqItemProps) {
         { transform: `rotate(${from}deg)` },
         { transform: `rotate(${to}deg)` },
       ],
-      { duration: 360, easing: ENTER_EASE, fill: 'forwards' },
+      { duration: 280, easing: ENTER_EASE, fill: 'forwards' },
     )
 
     return () => {

@@ -34,7 +34,7 @@ export function TypingDot({ delay = 0, sx }: TypingDotProps) {
         { opacity: 0.25, transform: 'translateY(0)' },
       ],
       {
-        duration: 1700,
+        duration: 1400,
         delay,
         iterations: Infinity,
         easing: 'ease-in-out',
