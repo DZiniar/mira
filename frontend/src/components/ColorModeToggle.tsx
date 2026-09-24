@@ -15,9 +15,9 @@ const MOON_PATH =
 /** How far a glyph turns and shrinks while it leaves the slot. */
 const EXIT_ANGLE = 70
 const EXIT_SCALE = 0.5
-const SWAP_DURATION = 640
-const FADE_DURATION = 320
-const INCOMING_DELAY = 120
+const SWAP_DURATION = 480
+const FADE_DURATION = 240
+const INCOMING_DELAY = 90
 
 /**
  * One-tap switch between light and dark. It always resolves to an explicit
@@ -211,6 +211,6 @@ function spinRays(rays: SVGGElement | null, angle: number) {
       { transform: getComputedStyle(rays).transform },
       { transform: `rotate(${angle}deg)` },
     ],
-    { duration: 760, easing: SETTLE_EASE, fill: 'forwards' },
+    { duration: 620, easing: SETTLE_EASE, fill: 'forwards' },
   )
 }

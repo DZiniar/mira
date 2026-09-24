@@ -139,7 +139,7 @@ type EnterMotionOptions = {
 export function useEnterMotion<T extends HTMLElement>({
   delay = 0,
   x = -3,
-  duration = 420,
+  duration = 320,
 }: EnterMotionOptions = {}) {
   const ref = useRef<T>(null)
 
@@ -166,36 +166,6 @@ export function useEnterMotion<T extends HTMLElement>({
       animation.cancel()
     }
   }, [delay, duration, x])
-
-  return ref
-}
-
-/**
- * Charts get a slower, vertical entrance than the interface around them: they
- * carry the most information on the page, and the drawn series need a beat to
- * be read. The MUI chart animations are switched off (`skipAnimation`) so this
- * is the only motion they run, and it stays on the same approach as the rest.
- */
-export function useChartReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element || prefersReducedMotion()) return
-
-    element.style.opacity = '0'
-    const animation = element.animate(
-      [
-        { opacity: 0, transform: 'translateY(12px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 950, easing: SETTLE_EASE, fill: 'forwards' },
-    )
-
-    return () => {
-      animation.cancel()
-    }
-  }, [])
 
   return ref
 }

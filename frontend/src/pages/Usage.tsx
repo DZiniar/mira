@@ -27,7 +27,6 @@ import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import type { UsagePeriod, UserUsageStats } from '../lib/api'
 import { useColorMode } from '../lib/color-mode-context'
-import { ChartFrame } from '../components/ChartFrame'
 import { useTokenUsage } from '../lib/token-usage'
 import { getCachedUsage, loadUsage } from '../lib/usage-stats'
 import {
@@ -292,14 +291,13 @@ export function Usage() {
             <LegendDot color={colors[0]} label="Sent by you" />
             <LegendDot color={colors[3]} label="Reply from Mira" />
           </Stack>
-          <ChartFrame
-            key={period}
-            label={`Stacked bar chart of sent and received messages per ${bucketLabel} for the selected period`}
+          <Box
+            role="img"
+            aria-label={`Stacked bar chart of sent and received messages per ${bucketLabel} for the selected period`}
             sx={{ mt: 1, ...chartSx }}
           >
             <BarChart
               height={300}
-              skipAnimation
               borderRadius={radii.subtle}
               xAxis={[{ scaleType: 'band', data: labels }]}
               yAxis={[{ width: 36 }]}
@@ -321,7 +319,7 @@ export function Usage() {
               hideLegend
               margin={{ top: 16, right: 16, bottom: 32, left: 0 }}
             />
-          </ChartFrame>
+          </Box>
           <Typography
             variant="caption"
             component="p"
@@ -338,14 +336,13 @@ export function Usage() {
             title="Token breakdown"
             subtitle={`From ${tokens.replies} ${replyWord} finished in this browser`}
           />
-          <ChartFrame
-            key={period}
-            label="Donut chart of tokens sent to Mira and received from Mira"
+          <Box
+            role="img"
+            aria-label="Donut chart of tokens sent to Mira and received from Mira"
             sx={{ mt: 1, ...chartSx }}
           >
             <PieChart
               height={200}
-              skipAnimation
               series={[
                 {
                   innerRadius: 52,
@@ -369,7 +366,7 @@ export function Usage() {
               ]}
               hideLegend
             />
-          </ChartFrame>
+          </Box>
           <Stack spacing={1} sx={{ mt: 2 }}>
             <TokenRow
               color={colors[0]}
@@ -410,14 +407,13 @@ export function Usage() {
             title={`Conversations per ${bucketLabel}`}
             subtitle={`${numberFormat.format(totalConversations)} started in the selected period`}
           />
-          <ChartFrame
-            key={period}
-            label={`Line chart of conversations started per ${bucketLabel} for the selected period`}
+          <Box
+            role="img"
+            aria-label={`Line chart of conversations started per ${bucketLabel} for the selected period`}
             sx={{ mt: 2, ...chartSx }}
           >
             <LineChart
               height={260}
-              skipAnimation
               xAxis={[{ scaleType: 'point', data: labels }]}
               yAxis={[{ width: 40 }]}
               series={[
@@ -434,7 +430,7 @@ export function Usage() {
               hideLegend
               margin={{ top: 16, right: 28, bottom: 32, left: 0 }}
             />
-          </ChartFrame>
+          </Box>
         </Paper>
 
         <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
