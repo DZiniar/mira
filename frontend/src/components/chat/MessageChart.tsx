@@ -12,14 +12,14 @@ import type {
 } from '../../lib/chat-charts'
 
 /**
- * Charts in one reply mount together when the stream flushes, so the entrance
- * is staggered by position: each block follows the one above it instead of
- * the whole dashboard appearing in a single frame.
+ * Charts in one reply mount together when the stream flushes, so blocks enter
+ * one after another by position: read the first, then the next one follows.
+ * The gap is longer than a single block's entrance on purpose.
  */
-const BLOCK_STAGGER_MS = 90
-/** Tiles inside a KPI block cascade a little faster than whole blocks. */
-const TILE_STAGGER_MS = 55
-const ENTER_DURATION_MS = 420
+const BLOCK_STAGGER_MS = 260
+/** Cells inside a KPI row cascade a little faster than whole blocks. */
+const CELL_STAGGER_MS = 60
+const ENTER_DURATION_MS = 320
 
 const numberFormat = new Intl.NumberFormat('en-US')
 
@@ -43,7 +43,7 @@ const chartSx = {
 } as const
 
 const cardSx = {
-  p: 1.5,
+  p: 1.25,
   border: '1px solid',
   borderColor: 'divider',
   borderRadius: `${radii.control}px`,
@@ -63,7 +63,7 @@ function ChartHeading({
     <Box>
       <Typography
         component="p"
-        sx={{ fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.35 }}
+        sx={{ fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1.35 }}
       >
         {title}
       </Typography>
@@ -80,7 +80,8 @@ function ChartHeading({
   )
 }
 
-function KpiTile({
+/** One KPI cell: no card of its own, so the row stays a single compact strip. */
+function KpiCell({
   item,
   index,
 }: {
@@ -88,9 +89,9 @@ function KpiTile({
   index: number
 }) {
   const ref = useEnterMotion<HTMLDivElement>({
-    delay: index * TILE_STAGGER_MS,
+    delay: index * CELL_STAGGER_MS,
     x: 0,
-    y: 8,
+    y: 6,
     duration: ENTER_DURATION_MS,
   })
   const up = (item.delta ?? 0) > 0
@@ -102,21 +103,27 @@ function KpiTile({
     : null
 
   return (
-    <Box ref={ref} sx={{ ...cardSx, p: 1.5 }}>
+    <Box ref={ref} sx={{ minWidth: 0 }}>
       <Typography
         variant="caption"
         component="p"
-        sx={{ color: 'text.secondary', fontWeight: 500 }}
+        noWrap
+        title={item.label}
+        sx={{
+          color: 'text.secondary',
+          fontWeight: 500,
+          lineHeight: 1.3,
+        }}
       >
         {item.label}
       </Typography>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: 'baseline' }}>
         <Typography
           component="p"
           sx={{
-            fontSize: '1.25rem',
+            fontSize: '1.0625rem',
             fontWeight: 600,
-            lineHeight: 1.2,
+            lineHeight: 1.25,
             letterSpacing: '-0.02em',
             fontVariantNumeric: 'tabular-nums',
           }}
@@ -124,26 +131,24 @@ function KpiTile({
           {item.value}
         </Typography>
         {deltaText && (
-          <Stack
-            direction="row"
-            spacing={0.25}
+          <Typography
+            variant="caption"
             sx={{
+              display: 'inline-flex',
               alignItems: 'center',
+              gap: 0.125,
               color: good ? 'success.main' : 'error.main',
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
             {up ? (
-              <ArrowUpwardRounded sx={{ fontSize: 14 }} />
+              <ArrowUpwardRounded sx={{ fontSize: 12 }} />
             ) : (
-              <ArrowDownwardRounded sx={{ fontSize: 14 }} />
+              <ArrowDownwardRounded sx={{ fontSize: 12 }} />
             )}
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
-            >
-              {deltaText}
-            </Typography>
-          </Stack>
+            {deltaText}
+          </Typography>
         )}
       </Stack>
     </Box>
@@ -160,25 +165,25 @@ function PieLegend({
   colors: readonly string[]
 }) {
   return (
-    <Stack spacing={0.75} sx={{ mt: 1.5 }}>
+    <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
       {slices.map((slice, index) => (
         <Stack
           key={slice.label}
           direction="row"
-          spacing={1}
+          spacing={0.75}
           sx={{ alignItems: 'center' }}
         >
           <Box
             aria-hidden="true"
             sx={{
-              width: 8,
-              height: 8,
+              width: 7,
+              height: 7,
               flexShrink: 0,
               borderRadius: '50%',
               backgroundColor: colors[index % colors.length],
             }}
           />
-          <Typography variant="caption" sx={{ flex: 1 }}>
+          <Typography variant="caption" sx={{ flex: 1, minWidth: 0 }} noWrap>
             {slice.label}
           </Typography>
           <Typography
@@ -215,27 +220,28 @@ export function MessageChart({
   const ref = useEnterMotion<HTMLDivElement>({
     delay: index * BLOCK_STAGGER_MS,
     x: 0,
-    y: 10,
+    y: 8,
     duration: ENTER_DURATION_MS,
   })
 
   if (chart.kind === 'kpi') {
     return (
-      <Box ref={ref} sx={{ mt: 1.5 }}>
+      <Box ref={ref} sx={{ ...cardSx, mt: 1 }}>
         <ChartHeading title={chart.title} />
         <Box
           sx={{
             display: 'grid',
             gridTemplateColumns: {
-              xs: '1fr',
-              sm: 'repeat(2, minmax(0, 1fr))',
+              xs: 'repeat(2, minmax(0, 1fr))',
+              sm: `repeat(${Math.min(chart.items.length, 4)}, minmax(0, 1fr))`,
             },
-            gap: 1,
+            columnGap: 2,
+            rowGap: 1,
             mt: chart.title ? 1 : 0,
           }}
         >
-          {chart.items.map((item, itemIndex) => (
-            <KpiTile key={item.label} item={item} index={itemIndex} />
+          {chart.items.map((item, cellIndex) => (
+            <KpiCell key={item.label} item={item} index={cellIndex} />
           ))}
         </Box>
       </Box>
@@ -245,54 +251,73 @@ export function MessageChart({
   if (chart.kind === 'pie') {
     const total = chart.slices.reduce((sum, slice) => sum + slice.value, 0)
     return (
-      <Box ref={ref} sx={{ ...cardSx, mt: 1.5 }}>
+      <Box ref={ref} sx={{ ...cardSx, mt: 1 }}>
         <ChartHeading title={chart.title} subtitle={chart.subtitle} />
-        <Box
-          role="img"
-          aria-label={`Donut chart of ${chart.title.toLowerCase()}`}
-          sx={{ mt: 1, ...chartSx }}
+        {/* Donut and legend share a row on wide bubbles, so the block stays low. */}
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={{ xs: 1, sm: 2 }}
+          sx={{
+            alignItems: { xs: 'stretch', sm: 'center' },
+            mt: chart.title ? 0.5 : 0,
+          }}
         >
-          <PieChart
-            height={168}
-            series={[
-              {
-                innerRadius: 42,
-                paddingAngle: 2,
-                cornerRadius: radii.subtle,
-                data: chart.slices.map((slice, index) => ({
-                  id: slice.label,
-                  value: slice.value,
-                  label: slice.label,
-                  color: colors[index % colors.length],
-                })),
-              },
-            ]}
-            hideLegend
-          />
-        </Box>
-        <PieLegend slices={chart.slices} total={total} colors={colors} />
+          <Box
+            role="img"
+            aria-label={`Donut chart of ${chart.title.toLowerCase()}`}
+            sx={{
+              width: { xs: '100%', sm: 148 },
+              flexShrink: 0,
+              ...chartSx,
+            }}
+          >
+            <PieChart
+              height={132}
+              series={[
+                {
+                  innerRadius: 34,
+                  paddingAngle: 2,
+                  cornerRadius: radii.subtle,
+                  data: chart.slices.map((slice, sliceIndex) => ({
+                    id: slice.label,
+                    value: slice.value,
+                    label: slice.label,
+                    color: colors[sliceIndex % colors.length],
+                  })),
+                },
+              ]}
+              hideLegend
+            />
+          </Box>
+          <PieLegend slices={chart.slices} total={total} colors={colors} />
+        </Stack>
       </Box>
     )
   }
 
   const labels = chart.labels
-  const series = chart.series.map((item, index) => ({
+  const series = chart.series.map((item, seriesIndex) => ({
     label: item.label,
     data: item.values,
-    color: colors[index % colors.length],
+    color: colors[seriesIndex % colors.length],
   }))
   const isLine = chart.kind === 'line'
   const chartLabel = `${isLine ? 'Line' : 'Bar'} chart of ${chart.title.toLowerCase()}`
 
   return (
-    <Box ref={ref} sx={{ ...cardSx, mt: 1.5 }}>
+    <Box ref={ref} sx={{ ...cardSx, mt: 1 }}>
       <ChartHeading title={chart.title} subtitle={chart.subtitle} />
-      <Box role="img" aria-label={chartLabel} sx={{ mt: 1, ...chartSx }}>
+      <Box role="img" aria-label={chartLabel} sx={{ mt: 0.5, ...chartSx }}>
         {isLine ? (
           <LineChart
-            height={200}
+            height={136}
             xAxis={[{ scaleType: 'point', data: labels }]}
-            yAxis={[{ width: 36, valueFormatter: (value: number) => numberFormat.format(value) }]}
+            yAxis={[
+              {
+                width: 32,
+                valueFormatter: (value: number) => numberFormat.format(value),
+              },
+            ]}
             series={series.map((item) => ({
               ...item,
               area: chart.series.length === 1,
@@ -301,18 +326,18 @@ export function MessageChart({
             }))}
             grid={{ horizontal: true }}
             hideLegend={chart.series.length === 1}
-            margin={{ top: 8, right: 16, bottom: 24, left: 0 }}
+            margin={{ top: 4, right: 12, bottom: 20, left: 0 }}
           />
         ) : (
           <BarChart
-            height={210}
+            height={144}
             borderRadius={radii.subtle}
             xAxis={[{ scaleType: 'band', data: labels }]}
-            yAxis={[{ width: 36 }]}
+            yAxis={[{ width: 32 }]}
             series={series}
             grid={{ horizontal: true }}
             hideLegend={chart.series.length === 1}
-            margin={{ top: 8, right: 16, bottom: 24, left: 0 }}
+            margin={{ top: 4, right: 12, bottom: 20, left: 0 }}
           />
         )}
       </Box>

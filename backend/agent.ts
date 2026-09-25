@@ -211,14 +211,6 @@ function chartDatasetFor(topic: string): ChartDataset {
 function chartAnswer(topic: string): MockAnswer {
   const data = chartDatasetFor(topic)
   const bucket = data.bucket
-  const totalConversations = data.series.reduce(
-    (sum, point) => sum + point.conversations,
-    0,
-  )
-  const totalMessages = data.series.reduce(
-    (sum, point) => sum + point.messages,
-    0,
-  )
   const peak = data.series.reduce((best, point) =>
     point.conversations > best.conversations ? point : best,
   )
@@ -262,7 +254,6 @@ function chartAnswer(topic: string): MockAnswer {
     {
       kind: 'bar',
       title: `Conversations per ${bucket}`,
-      subtitle: `${numberFormat.format(totalConversations)} conversations in the last ${data.days} days`,
       labels,
       series: [
         {
@@ -274,20 +265,7 @@ function chartAnswer(topic: string): MockAnswer {
     {
       kind: 'pie',
       title: 'Conversations by topic',
-      subtitle: 'Share of the selected period',
       slices: data.topics,
-    },
-    {
-      kind: 'line',
-      title: `Messages per ${bucket}`,
-      subtitle: `${numberFormat.format(totalMessages)} messages in the last ${data.days} days`,
-      labels,
-      series: [
-        {
-          label: 'Messages',
-          values: data.series.map((point) => point.messages),
-        },
-      ],
     },
   ]
 
