@@ -17,59 +17,10 @@ export function prefersReducedMotion() {
   )
 }
 
-/**
- * Turns a CSS cubic-bezier curve into a function, so JS-driven tweens such as
- * the theme reveal can follow the same easing as the declarative animations.
- */
-export function cubicBezier(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-) {
-  const cx = 3 * x1
-  const bx = 3 * (x2 - x1) - cx
-  const ax = 1 - cx - bx
-  const cy = 3 * y1
-  const by = 3 * (y2 - y1) - cy
-  const ay = 1 - cy - by
-
-  const sampleX = (t: number) => ((ax * t + bx) * t + cx) * t
-  const sampleY = (t: number) => ((ay * t + by) * t + cy) * t
-  const sampleDX = (t: number) => (3 * ax * t + 2 * bx) * t + cx
-
-  const solveX = (x: number) => {
-    let t = x
-    for (let i = 0; i < 8; i += 1) {
-      const dx = sampleX(t) - x
-      if (Math.abs(dx) < 1e-5) return t
-      const derivative = sampleDX(t)
-      if (Math.abs(derivative) < 1e-6) break
-      t -= dx / derivative
-    }
-
-    let low = 0
-    let high = 1
-    t = x
-    for (let i = 0; i < 20; i += 1) {
-      const dx = sampleX(t) - x
-      if (Math.abs(dx) < 1e-5) return t
-      if (dx > 0) high = t
-      else low = t
-      t = (low + high) / 2
-    }
-    return t
-  }
-
-  return (x: number) => sampleY(solveX(x))
-}
-
 type TweenOptions = {
   duration: number
   /** Milliseconds to wait before the first frame. */
   delay?: number
-  /** Maps linear progress (0–1) to eased progress. */
-  ease?: (progress: number) => number
   onUpdate: (progress: number) => void
   onComplete?: () => void
 }
@@ -85,7 +36,6 @@ export type Tween = {
 export function tween({
   duration,
   delay = 0,
-  ease = (progress) => progress,
   onUpdate,
   onComplete,
 }: TweenOptions): Tween {
@@ -100,7 +50,7 @@ export function tween({
 
     const elapsed = now - startedAt
     const progress = duration <= 0 ? 1 : Math.min(elapsed / duration, 1)
-    onUpdate(ease(progress))
+    onUpdate(progress)
 
     if (progress < 1) {
       frame = requestAnimationFrame(step)

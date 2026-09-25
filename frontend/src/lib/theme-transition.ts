@@ -1,10 +1,5 @@
 import { flushSync } from 'react-dom'
-import {
-  cubicBezier,
-  prefersReducedMotion,
-  tween,
-  type Tween,
-} from './motion'
+import { prefersReducedMotion, tween, type Tween } from './motion'
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => {
@@ -13,11 +8,7 @@ type ViewTransitionDocument = Document & {
   }
 }
 
-/**
- * Starts and lands gently. The old shared curve accelerated hard on the first
- * frame, which read as a snap rather than a sweep.
- */
-const REVEAL_EASE = cubicBezier(0.65, 0, 0.35, 1)
+/** Constant speed: the circle grows at the same rate from first frame to last. */
 const REVEAL_DURATION = 760
 
 /** Soft band at the edge of the circle, matched by `--mira-vt-feather`. */
@@ -33,10 +24,9 @@ let revealGeneration = 0
  * with one motion instead of a hard flip.
  *
  * The reveal is a plain `mask-image` on the snapshot (`index.css`) that reads
- * the `--mira-vt-radius` custom property. The tween below animates that
- * property after `ready`, so the circle follows the same curves as every other
- * animation here. The snapshot starts fully masked out, which means there is no
- * flash of the finished page before the first frame.
+ * the `--mira-vt-radius` custom property. The tween below grows that property
+ * at a constant rate after `ready`. The snapshot starts fully masked out, which
+ * means there is no flash of the finished page before the first frame.
  *
  * Falls back to an instant swap where the View Transitions API is missing and
  * whenever the user asked for reduced motion.
@@ -80,7 +70,6 @@ export function runThemeTransition(
       if (generation !== revealGeneration) return
       runningReveal = tween({
         duration: REVEAL_DURATION,
-        ease: REVEAL_EASE,
         onUpdate: (progress) => {
           root.style.setProperty('--mira-vt-radius', `${progress * radius}px`)
         },
