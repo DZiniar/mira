@@ -17,62 +17,6 @@ export function prefersReducedMotion() {
   )
 }
 
-type TweenOptions = {
-  duration: number
-  /** Milliseconds to wait before the first frame. */
-  delay?: number
-  onUpdate: (progress: number) => void
-  onComplete?: () => void
-}
-
-export type Tween = {
-  pause: () => void
-}
-
-/**
- * Small requestAnimationFrame tween for values the Web Animations API cannot
- * reach, such as the CSS custom property that grows the theme reveal circle.
- */
-export function tween({
-  duration,
-  delay = 0,
-  onUpdate,
-  onComplete,
-}: TweenOptions): Tween {
-  let frame: number | undefined
-  let timer: number | undefined
-  let startedAt: number | undefined
-  let stopped = false
-
-  const step = (now: number) => {
-    if (stopped) return
-    if (startedAt === undefined) startedAt = now
-
-    const elapsed = now - startedAt
-    const progress = duration <= 0 ? 1 : Math.min(elapsed / duration, 1)
-    onUpdate(progress)
-
-    if (progress < 1) {
-      frame = requestAnimationFrame(step)
-    } else {
-      onComplete?.()
-    }
-  }
-
-  timer = window.setTimeout(() => {
-    timer = undefined
-    frame = requestAnimationFrame(step)
-  }, delay)
-
-  return {
-    pause() {
-      stopped = true
-      if (timer !== undefined) window.clearTimeout(timer)
-      if (frame !== undefined) cancelAnimationFrame(frame)
-    },
-  }
-}
-
 type EnterMotionOptions = {
   /** Milliseconds to wait before the element starts moving. */
   delay?: number
