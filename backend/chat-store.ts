@@ -50,6 +50,8 @@ export type ChatChartPlacement = {
 export type ChatThreadSummary = {
   id: string
   title: string
+  /** Marketplace agent picked for the conversation; `null` for the default. */
+  agentId: string | null
   preview: string
   createdAt: number
   updatedAt: number
@@ -82,6 +84,7 @@ export function initChatSchema(): void {
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
       title TEXT NOT NULL,
+      agent_id TEXT,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     );
@@ -117,11 +120,20 @@ export function initChatSchema(): void {
   if (!messageColumns.some((column) => column.name === 'charts')) {
     db.exec('ALTER TABLE chat_messages ADD COLUMN charts TEXT')
   }
+
+  // Older conversations predate the agent picker and fall back to the default.
+  const threadColumns = db
+    .prepare('PRAGMA table_info(chat_threads)')
+    .all() as { name: string }[]
+  if (!threadColumns.some((column) => column.name === 'agent_id')) {
+    db.exec('ALTER TABLE chat_threads ADD COLUMN agent_id TEXT')
+  }
 }
 
 type ThreadRow = {
   id: string
   title: string
+  agent_id: string | null
   preview: string | null
   created_at: number
   updated_at: number
@@ -151,6 +163,7 @@ function toSummary(row: ThreadRow): ChatThreadSummary {
   return {
     id: row.id,
     title: row.title,
+    agentId: row.agent_id ?? null,
     preview: (row.preview ?? '').slice(0, PREVIEW_LENGTH),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -352,7 +365,7 @@ export function listChatThreads(
 ): ChatThreadSummary[] {
   const rows = db
     .prepare(
-      `SELECT t.id, t.title, t.created_at, t.updated_at,
+      `SELECT t.id, t.title, t.agent_id, t.created_at, t.updated_at,
               (SELECT m.content FROM chat_messages m
                 WHERE m.thread_id = t.id
                 ORDER BY m.created_at DESC, m.rowid DESC
@@ -372,7 +385,7 @@ export function listChatThreads(
 function getThreadDetail(threadId: string): ChatThreadDetail | null {
   const row = db
     .prepare(
-      `SELECT t.id, t.title, t.created_at, t.updated_at,
+      `SELECT t.id, t.title, t.agent_id, t.created_at, t.updated_at,
               (SELECT COUNT(*) FROM chat_messages m
                 WHERE m.thread_id = t.id) AS message_count,
               (SELECT m.content FROM chat_messages m
@@ -449,18 +462,20 @@ export function getSharedChatThread(token: string): ChatThreadDetail | null {
 export function createChatThread(
   userId: string,
   title: string,
+  agentId: string | null = null,
 ): ChatThreadSummary {
   const id = randomUUID()
   const now = Date.now()
 
   db.prepare(
-    `INSERT INTO chat_threads (id, user_id, title, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?)`,
-  ).run(id, userId, title, now, now)
+    `INSERT INTO chat_threads (id, user_id, title, agent_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(id, userId, title, agentId, now, now)
 
   return {
     id,
     title,
+    agentId,
     preview: '',
     createdAt: now,
     updatedAt: now,

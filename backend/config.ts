@@ -19,6 +19,12 @@ export const config = {
       ? undefined
       : 'mira-dev-secret-do-not-use-in-production'),
   databasePath: process.env.AUTH_DB_PATH ?? './data/auth.db',
+  /**
+   * Python LangGraph service. When set, chat replies come from there; when
+   * empty, the mock agent in `agent.ts` keeps the demo running.
+   */
+  agentServiceUrl:
+    process.env.AGENT_SERVICE_URL?.trim().replace(/\/$/, '') || null,
   demoAccess,
   // A regular email/password account with public credentials: the login page
   // fills these in, so a visitor can sign in and out like any other user.

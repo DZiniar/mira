@@ -4,9 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n web,api -c cyan,green \"vite frontend\" \"npm:dev:server\"",
+    "dev": "concurrently -k -n web,api,agent -c cyan,green,magenta \"vite frontend\" \"npm:dev:server\" \"npm:dev:agent\"",
     "dev:web": "vite frontend",
     "dev:server": "tsx watch backend/index.ts",
+    "dev:agent": "uv run --directory agent-service uvicorn mira_agent.app:app --host 127.0.0.1 --port 8000 --reload",
     "build": "tsc -b && vite build frontend",
     "lint": "oxlint",
     "preview": "vite preview frontend",
