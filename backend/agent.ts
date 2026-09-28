@@ -1,43 +1,30 @@
-import type { ChatChart, ChatRole } from './chat-store'
+import type { ChatChart } from './chat-store'
+import { config } from './config'
+import { runRemoteAgent } from './agent-client'
+import type {
+  AgentEvent,
+  AgentRunInput,
+} from './agent-protocol'
+
+export { agentStatuses } from './agent-protocol'
+export type {
+  AgentEvent,
+  AgentRunInput,
+  AgentStatus,
+  AgentTurn,
+} from './agent-protocol'
 
 /**
- * Mock agent. This is the single seam between the chat API and the agent: the
- * route only knows `runAgent`, so connecting a real model later replaces this
- * file and leaves the transport, the stream format and the client untouched.
+ * The agent seam. The route only knows `runAgent`, so the fake and the real
+ * runtime are interchangeable and the transport, the stream format and the
+ * client stay untouched.
  *
- * Statuses are duplicated in `frontend/src/lib/chat-status.ts` and events in
- * `frontend/src/lib/chat.ts` — change both sides together.
+ * `AGENT_SERVICE_URL` points at the Python LangGraph service; without it the
+ * mock below keeps the demo running. Statuses are duplicated in
+ * `frontend/src/lib/chat-status.ts` and events in `frontend/src/lib/chat.ts` —
+ * change both sides together.
  */
-export const agentStatuses = [
-  'planning',
-  'thinking',
-  'executing',
-  'tool_calling',
-  'waiting',
-  'retrying',
-  'completed',
-] as const
-
-export type AgentStatus = (typeof agentStatuses)[number]
-
-/** What the agent emits while it works on one reply. */
-export type AgentEvent =
-  | { type: 'status'; status: AgentStatus }
-  | { type: 'text'; delta: string }
-  | { type: 'chart'; chart: ChatChart }
-  | { type: 'usage'; inputTokens: number; outputTokens: number }
-
-export type AgentTurn = {
-  role: ChatRole
-  content: string
-}
-
-export type AgentRunInput = {
-  /** The prompt the agent answers. */
-  message: string
-  /** Earlier turns of the conversation, oldest first, without the prompt. */
-  history: AgentTurn[]
-}
+export const agentServiceEnabled = Boolean(config.agentServiceUrl)
 
 /** Shown at the end of every mocked answer so the demo never pretends to reason. */
 const MOCK_NOTICE =
@@ -375,9 +362,9 @@ async function* runMockAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
 }
 
 /**
- * Runs the agent for one prompt. Swap the returned generator for a real model
- * call; the route reacts to the events the same way.
+ * Runs the agent for one prompt. With `AGENT_SERVICE_URL` set the events come
+ * from the Python service; otherwise the mock below produces them.
  */
 export function runAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
-  return runMockAgent(input)
+  return agentServiceEnabled ? runRemoteAgent(input) : runMockAgent(input)
 }

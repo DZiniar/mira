@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { stream } from 'hono/streaming'
 import type { AppEnv } from '../middleware/session'
 import {
+  agentServiceEnabled,
   runAgent,
   type AgentStatus,
   type AgentTurn,
@@ -122,6 +123,8 @@ export const chatRoutes = new Hono<AppEnv>()
       'json',
       z.object({
         threadId: z.string().min(1).optional(),
+        /** Marketplace agent for a new conversation; saved on the thread. */
+        agentId: z.string().trim().min(1).max(40).optional(),
         message: z.string().trim().min(1).max(4000),
         /**
          * Set when the client asks for another answer to the last user
@@ -132,8 +135,12 @@ export const chatRoutes = new Hono<AppEnv>()
     ),
     (c) => {
       const session = c.get('session')!
-      const { threadId: requestedThreadId, message, regenerate } =
-        c.req.valid('json')
+      const {
+        threadId: requestedThreadId,
+        agentId,
+        message,
+        regenerate,
+      } = c.req.valid('json')
 
       let thread: ChatThreadSummary
       let history: AgentTurn[] = []
@@ -148,6 +155,7 @@ export const chatRoutes = new Hono<AppEnv>()
         thread = createChatThread(
           session.user.id,
           titleFromMessage(message),
+          agentId ?? null,
         )
       }
 
@@ -175,6 +183,9 @@ export const chatRoutes = new Hono<AppEnv>()
           return !stream.aborted
         }
 
+        // Pacing belongs to the mock: a real model streams at its own speed.
+        const paced = !agentServiceEnabled
+
         let answer = ''
         // A chart remembers how much text came before it, so the saved reply
         // keeps the same prose/chart order as the live stream.
@@ -200,17 +211,27 @@ export const chatRoutes = new Hono<AppEnv>()
           }
 
           // The mock agent produces statuses, text deltas and usage; this
-          // route only adds pacing and persistence.
-          for await (const event of runAgent({ message, history })) {
+          // route only adds pacing and persistence. A real stream is already
+          // paced by the model, so the artificial delays stay off.
+          for await (const event of runAgent({
+            message,
+            history,
+            agentId: thread.agentId,
+            threadId: thread.id,
+          })) {
             if (event.type === 'status') {
-              if (!(await step(event.status))) return
+              if (paced) {
+                if (!(await step(event.status))) return
+              } else if (!(await emit(event))) {
+                return
+              }
               continue
             }
 
             if (event.type === 'text') {
               if (!(await emit(event))) return
               answer += event.delta
-              await stream.sleep(textDelay)
+              if (paced) await stream.sleep(textDelay)
               continue
             }
 
@@ -227,6 +248,11 @@ export const chatRoutes = new Hono<AppEnv>()
           // must already see the finished reply.
           saveAnswer()
           await emit({ type: 'status', status: 'completed' })
+        } catch (error) {
+          // Headers are already sent, so a failed run cannot turn into an
+          // error response. Keep the stream open no further and log it; the
+          // partial answer is saved in `finally`.
+          console.error('Agent run failed:', error)
         } finally {
           // A cancelled run keeps the part the user has already seen.
           saveAnswer()
