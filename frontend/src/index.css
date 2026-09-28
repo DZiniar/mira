@@ -28,10 +28,9 @@ body {
 
 /*
  * Theme switch: the incoming page snapshot is revealed from the toggle
- * (see lib/theme-transition.ts). The default cross-fade is off, and the radius
- * is a custom property driven by the tween in that file. The snapshot is
- * masked out until the animation writes the first radius, so nothing can
- * flash first.
+ * (see lib/theme-transition.ts). The default cross-fade is off, and the
+ * reveal is a CSS animation on the snapshot, which the browser holds until
+ * the new snapshot is ready, so nothing can flash first.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -59,22 +58,19 @@ body {
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: none;
-  /*
-   * A feathered edge instead of a hard cut: the incoming snapshot is opaque
-   * inside `radius - feather` and fades out over the last few pixels, so text
-   * never flips colour across a sharp line. Radius at zero hides everything.
-   */
-  -webkit-mask-image: radial-gradient(
-    circle at var(--mira-vt-x, 50%) var(--mira-vt-y, 50%),
-    #000 calc(var(--mira-vt-radius, 0px) - var(--mira-vt-feather, 96px)),
-    transparent var(--mira-vt-radius, 0px)
-  );
-  mask-image: radial-gradient(
-    circle at var(--mira-vt-x, 50%) var(--mira-vt-y, 50%),
-    #000 calc(var(--mira-vt-radius, 0px) - var(--mira-vt-feather, 96px)),
-    transparent var(--mira-vt-radius, 0px)
-  );
+  /* Linear: the circle grows at one speed, with no easing curve. */
+  animation: mira-theme-reveal 520ms linear forwards;
+  clip-path: circle(0px at var(--mira-vt-x, 50%) var(--mira-vt-y, 50%));
+}
+
+@keyframes mira-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--mira-vt-x, 50%) var(--mira-vt-y, 50%));
+  }
+
+  to {
+    clip-path: circle(200vmax at var(--mira-vt-x, 50%) var(--mira-vt-y, 50%));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

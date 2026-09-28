@@ -15,6 +15,8 @@ const cardSx = {
 type DocumentsShellProps = {
   title: string
   description: string
+  /** Section label above the title. Defaults to the Documents section. */
+  overline?: string
   children?: ReactNode
 }
 
@@ -25,6 +27,7 @@ type DocumentsShellProps = {
 export function DocumentsShell({
   title,
   description,
+  overline = 'Documents',
   children,
 }: DocumentsShellProps) {
   return (
@@ -35,7 +38,7 @@ export function DocumentsShell({
     >
       <Box sx={{ mb: { xs: 3, md: 4 } }}>
         <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-          Documents
+          {overline}
         </Typography>
         <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
           {title}

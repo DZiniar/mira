@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
+import { ArrowForwardRounded } from '@mui/icons-material'
 import type { Theme } from '@mui/material/styles'
+import { Link as RouterLink } from 'react-router-dom'
 import { accentAlpha, cardShadow, radii } from '../../theme'
 
 export type AgentTool = {
@@ -19,6 +21,8 @@ export type AgentSummary = {
 const cardSx = {
   p: { xs: 3, md: 4 },
   height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
   border: '1px solid',
   borderColor: 'divider',
   borderRadius: `${radii.surface}px`,
@@ -31,13 +35,14 @@ type AgentCardProps = {
 }
 
 /**
- * Read-only card that names an agent and lists the tools it can call.
- * No actions yet: the section is a preview of the planned agents.
+ * Marketplace card: names an agent, lists the tools it can call and offers a
+ * single entry point into the chat. The button only carries the agent id for
+ * now; the chat itself still runs the mock agent.
  */
 export function AgentCard({ agent }: AgentCardProps) {
   return (
     <Paper elevation={0} component="article" sx={cardSx}>
-      <Stack spacing={2}>
+      <Stack spacing={2} sx={{ flex: 1 }}>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <Box
             aria-hidden
@@ -73,7 +78,7 @@ export function AgentCard({ agent }: AgentCardProps) {
           {agent.description}
         </Typography>
 
-        <Box>
+        <Box sx={{ flex: 1 }}>
           <Typography
             variant="overline"
             component="h3"
@@ -107,6 +112,17 @@ export function AgentCard({ agent }: AgentCardProps) {
           </Box>
         </Box>
       </Stack>
+
+      <Button
+        component={RouterLink}
+        to={`/dashboard?agent=${agent.id}`}
+        variant="outlined"
+        endIcon={<ArrowForwardRounded />}
+        aria-label={`Try ${agent.name}`}
+        sx={{ mt: 3, minHeight: 44, alignSelf: 'flex-start' }}
+      >
+        Try
+      </Button>
     </Paper>
   )
 }
