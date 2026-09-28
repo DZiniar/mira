@@ -42,7 +42,7 @@ function buildGroups() {
           end: true,
         },
         {
-          label: 'Agents',
+          label: 'Marketplace',
           to: '/dashboard/documents/agents',
           icon: <SmartToyOutlined fontSize="small" />,
           end: true,
