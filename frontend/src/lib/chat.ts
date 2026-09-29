@@ -65,11 +65,14 @@ export async function* streamChatReply(
   message: string,
   {
     threadId,
+    agentId,
     regenerate,
     signal,
   }: {
     /** Existing conversation to continue; omit to start a new one. */
     threadId?: string | null
+    /** Marketplace agent for a new conversation; ignored by existing threads. */
+    agentId?: string | null
     /** Ask for another answer to the last stored prompt, without saving it twice. */
     regenerate?: boolean
     signal: AbortSignal
@@ -81,6 +84,7 @@ export async function* streamChatReply(
     body: JSON.stringify({
       message,
       ...(threadId ? { threadId } : {}),
+      ...(agentId ? { agentId } : {}),
       ...(regenerate ? { regenerate: true } : {}),
     }),
     credentials: 'include',

@@ -21,11 +21,12 @@ import {
   AgentCard,
   type AgentSummary,
 } from '../../components/documents/AgentCard'
+import { agentNames } from '../../lib/agents'
 
 const agents: AgentSummary[] = [
   {
     id: 'analyst',
-    name: 'Research Analyst',
+    name: agentNames.analyst,
     description:
       'Researches a question across the web and the workspace, then turns the findings into a short answer with charts.',
     icon: <InsightsOutlined />,
@@ -39,7 +40,7 @@ const agents: AgentSummary[] = [
   },
   {
     id: 'logs',
-    name: 'Log Investigator',
+    name: agentNames.logs,
     description:
       'Follows an incident through application logs: finds matching entries, pulls the surrounding context and groups repeating errors.',
     icon: <TroubleshootOutlined />,
@@ -52,7 +53,7 @@ const agents: AgentSummary[] = [
   },
   {
     id: 'database',
-    name: 'Database Investigator',
+    name: agentNames.database,
     description:
       'Answers questions from the production database: reads the schema, runs read-only SQL and explains slow queries.',
     icon: <StorageOutlined />,
@@ -71,6 +72,7 @@ export function AgentsPage() {
       overline="Marketplace"
       title="Agent marketplace"
       description="Ready-made agents for research, log investigation and database work. Pick one to see what it can do."
+      maxWidth="lg"
     >
       <Box
         component="ul"
@@ -78,8 +80,8 @@ export function AgentsPage() {
           display: 'grid',
           gridTemplateColumns: {
             xs: '1fr',
-            sm: 'repeat(2, minmax(0, 1fr))',
-            md: 'repeat(3, minmax(0, 1fr))',
+            md: 'repeat(2, minmax(0, 1fr))',
+            lg: 'repeat(3, minmax(0, 1fr))',
           },
           gap: 3,
           m: 0,

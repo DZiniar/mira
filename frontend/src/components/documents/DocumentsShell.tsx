@@ -17,6 +17,8 @@ type DocumentsShellProps = {
   description: string
   /** Section label above the title. Defaults to the Documents section. */
   overline?: string
+  /** Widens the content frame for pages built from multi-column cards. */
+  maxWidth?: 'md' | 'lg'
   children?: ReactNode
 }
 
@@ -28,11 +30,12 @@ export function DocumentsShell({
   title,
   description,
   overline = 'Documents',
+  maxWidth = 'md',
   children,
 }: DocumentsShellProps) {
   return (
     <Container
-      maxWidth="md"
+      maxWidth={maxWidth}
       component="main"
       sx={{ flex: 1, py: { xs: 3, md: 4 } }}
     >

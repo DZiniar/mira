@@ -217,7 +217,7 @@ function UserMessage() {
   )
 }
 
-function AssistantMessage() {
+function AssistantMessage({ agentName }: { agentName: string }) {
   const message = useAuiState((state) => state.message)
   const status = useAgentStatus()
   // A reply may be charts only, so data parts count as content too.
@@ -265,9 +265,21 @@ function AssistantMessage() {
             fontWeight: 600,
           }}
         >
-          M
+          {agentName.trim().charAt(0).toUpperCase() || 'M'}
         </Box>
         <Stack sx={{ alignItems: 'flex-start', minWidth: 0, flex: 1 }}>
+          <Typography
+            variant="caption"
+            component="p"
+            sx={{
+              mb: 0.5,
+              ml: 0.5,
+              color: 'text.secondary',
+              fontWeight: 600,
+            }}
+          >
+            {agentName}
+          </Typography>
           <Box
             sx={{
               ...assistantBubble,
@@ -719,9 +731,12 @@ function ThreadSkeleton() {
 export function ChatThread({
   onNewConversation,
   loading = false,
+  agentName = 'Mira',
 }: {
   onNewConversation?: (() => void) | undefined
   loading?: boolean | undefined
+  /** Agent label shown above each assistant bubble. */
+  agentName?: string | undefined
 }) {
   return (
     <Box sx={{ flex: 1, minHeight: 0 }}>
@@ -752,7 +767,7 @@ export function ChatThread({
                       message.role === 'user' ? (
                         <UserMessage />
                       ) : (
-                        <AssistantMessage />
+                        <AssistantMessage agentName={agentName} />
                       )
                     }
                   </ThreadPrimitive.Messages>

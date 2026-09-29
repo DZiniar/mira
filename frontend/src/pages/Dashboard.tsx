@@ -7,7 +7,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ThreadMessageLike } from '@assistant-ui/react'
 import type { Theme } from '@mui/material/styles'
 import { cardShadow, radii } from '../theme'
@@ -16,7 +16,9 @@ import { ChatThread } from '../components/chat/ChatThread'
 import { ChatThreadActions } from '../components/chat/ChatThreadActions'
 import { TokenUsage } from '../components/chat/TokenUsage'
 import { Logo } from '../components/Logo'
+import { agentName } from '../lib/agents'
 import { toMessageParts } from '../lib/chat-charts'
+import { setSelectedAgentId } from '../lib/chat-agent'
 import { useEnterMotion } from '../lib/motion'
 import {
   fetchChatThread,
@@ -70,11 +72,22 @@ function TitleReveal({ title }: { title: string }) {
 export function Dashboard() {
   const { threadId: routeThreadId } = useParams<{ threadId: string }>()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  // The marketplace opens the chat with `?agent=<id>`; the id is attached to
+  // the thread when its first message creates it.
+  const requestedAgentId = searchParams.get('agent')
+  const requestedAgentName = agentName(requestedAgentId)
   const [loadedThread, setLoadedThread] = useState<ChatThreadDetail | null>(null)
   const [failedThreadId, setFailedThreadId] = useState<string | null>(null)
   const [newConversationKey, setNewConversationKey] = useState(0)
   const currentThreadId = useCurrentChatThreadId()
   const { threads } = useChatThreads()
+
+  // A new conversation sends the picked agent with its first message; saved
+  // threads already carry the agent they were started with.
+  useEffect(() => {
+    setSelectedAgentId(requestedAgentId)
+  }, [requestedAgentId])
 
   // The route owns which conversation is open: `/dashboard` is a new one and
   // `/dashboard/chats/:id` loads a saved thread from the sidebar.
@@ -138,6 +151,10 @@ export function Dashboard() {
     (candidate) => candidate.id === displayThreadId,
   )
   const title = thread?.title ?? activeSummary?.title ?? ''
+  // A saved thread knows its own agent; a new one shows the marketplace pick.
+  const agentLabel = thread
+    ? agentName(thread.agentId)
+    : requestedAgentName
   // Keep the mounted runtime (and the composer inside it) while the next
   // conversation loads; only swap it once the new thread is ready.
   const providerKey =
@@ -234,6 +251,7 @@ export function Dashboard() {
             <ChatThread
               onNewConversation={startNewConversation}
               loading={loadingThread}
+              agentName={agentLabel ?? 'Mira'}
             />
           </ChatProvider>
         )}

@@ -4,6 +4,8 @@ import type { ChatChartPlacement } from './chat-charts'
 export type ChatThreadSummary = {
   id: string
   title: string
+  /** Marketplace agent saved with the conversation; `null` for the default. */
+  agentId: string | null
   preview: string
   createdAt: number
   updatedAt: number
