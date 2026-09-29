@@ -3,7 +3,13 @@ import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
 import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
-import { accentAlpha, cardShadow, radii } from '../../theme'
+import {
+  accentAlpha,
+  cardShadow,
+  popShadow,
+  radii,
+  textAlpha,
+} from '../../theme'
 
 export type AgentTool = {
   name: string
@@ -19,7 +25,7 @@ export type AgentSummary = {
 }
 
 const cardSx = {
-  p: { xs: 3, md: 4 },
+  p: { xs: 2.5, md: 3 },
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
@@ -28,6 +34,15 @@ const cardSx = {
   borderRadius: `${radii.surface}px`,
   backgroundColor: 'background.paper',
   boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
+  transition:
+    'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
+  // The lift follows the pointer, and focus-within keeps the same edge for
+  // keyboard users when the CTA takes focus.
+  '&:hover, &:focus-within': {
+    borderColor: (theme: Theme) => textAlpha(theme.palette.mode, 0.2),
+    boxShadow: (theme: Theme) => popShadow(theme.palette.mode),
+    transform: 'translateY(-2px)',
+  },
 } as const
 
 type AgentCardProps = {
@@ -42,86 +57,116 @@ type AgentCardProps = {
 export function AgentCard({ agent }: AgentCardProps) {
   return (
     <Paper elevation={0} component="article" sx={cardSx}>
-      <Stack spacing={2} sx={{ flex: 1 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <Box
-            aria-hidden
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+        <Box
+          aria-hidden
+          sx={{
+            flexShrink: 0,
+            width: 44,
+            height: 44,
+            display: 'grid',
+            placeItems: 'center',
+            borderRadius: `${radii.control}px`,
+            backgroundColor: (theme: Theme) =>
+              accentAlpha(theme.palette.mode, 0.08),
+            color: 'primary.main',
+            '& svg': { fontSize: 22 },
+          }}
+        >
+          {agent.icon}
+        </Box>
+
+        <Box sx={{ minWidth: 0, flex: 1, pt: 0.25 }}>
+          <Typography
+            variant="overline"
+            component="p"
             sx={{
-              flexShrink: 0,
-              width: 40,
-              height: 40,
-              display: 'grid',
-              placeItems: 'center',
-              borderRadius: `${radii.control}px`,
-              backgroundColor: (theme: Theme) =>
-                accentAlpha(theme.palette.mode, 0.08),
-              color: 'primary.main',
-              '& svg': { fontSize: 20 },
+              color: 'text.secondary',
+              fontSize: '0.6875rem',
+              lineHeight: 1.4,
             }}
           >
-            {agent.icon}
-          </Box>
+            {agent.tools.length} tools
+          </Typography>
           <Typography
             variant="h3"
             component="h2"
-            sx={{ fontSize: '1.125rem' }}
+            sx={{
+              fontSize: '1.0625rem',
+              lineHeight: 1.3,
+              letterSpacing: '-0.01em',
+              textWrap: 'balance',
+            }}
           >
             {agent.name}
           </Typography>
-        </Stack>
-
-        <Typography
-          variant="body2"
-          component="p"
-          sx={{ color: 'text.secondary' }}
-        >
-          {agent.description}
-        </Typography>
-
-        <Box sx={{ flex: 1 }}>
-          <Typography
-            variant="overline"
-            component="h3"
-            sx={{ display: 'block', color: 'text.secondary', mb: 1 }}
-          >
-            Tools
-          </Typography>
-          <Box
-            component="ul"
-            aria-label={`${agent.name} tools`}
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 1,
-              m: 0,
-              p: 0,
-              listStyle: 'none',
-            }}
-          >
-            {agent.tools.map((tool) => (
-              <li key={tool.name}>
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  icon={tool.icon}
-                  label={tool.name}
-                  sx={{ '& .MuiChip-icon': { color: 'text.secondary' } }}
-                />
-              </li>
-            ))}
-          </Box>
         </Box>
       </Stack>
+
+      <Typography
+        variant="body2"
+        component="p"
+        sx={{ color: 'text.secondary', mt: 1.5, textWrap: 'pretty' }}
+      >
+        {agent.description}
+      </Typography>
+
+      <Box sx={{ flex: 1, mt: 2 }}>
+        <Box
+          component="ul"
+          aria-label={`${agent.name} tools`}
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 0.75,
+            m: 0,
+            p: 0,
+            listStyle: 'none',
+          }}
+        >
+          {agent.tools.map((tool) => (
+            <li key={tool.name}>
+              <Chip
+                size="small"
+                icon={tool.icon}
+                label={tool.name}
+                sx={{
+                  height: 26,
+                  backgroundColor: 'action.hover',
+                  color: 'text.secondary',
+                  fontSize: '0.75rem',
+                  '& .MuiChip-icon': {
+                    color: 'text.secondary',
+                    fontSize: 14,
+                    ml: 1,
+                    mr: -0.25,
+                  },
+                  '& .MuiChip-label': { pl: 0.75, pr: 1.25 },
+                }}
+              />
+            </li>
+          ))}
+        </Box>
+      </Box>
 
       <Button
         component={RouterLink}
         to={`/dashboard?agent=${agent.id}`}
-        variant="outlined"
+        variant="contained"
+        fullWidth
         endIcon={<ArrowForwardRounded />}
-        aria-label={`Try ${agent.name}`}
-        sx={{ mt: 3, minHeight: 44, alignSelf: 'flex-start' }}
+        aria-label={`Open ${agent.name}`}
+        sx={{
+          mt: 2.5,
+          '& .MuiButton-endIcon': {
+            transition: 'transform 200ms ease',
+          },
+          '&:hover .MuiButton-endIcon': {
+            transform: 'translateX(2px)',
+          },
+        }}
       >
-        Try
+        Open agent
       </Button>
     </Paper>
   )

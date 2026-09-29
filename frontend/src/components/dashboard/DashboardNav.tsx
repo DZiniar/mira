@@ -36,15 +36,15 @@ function buildGroups() {
       label: 'Documents',
       items: [
         {
-          label: 'Projects',
-          to: '/dashboard/documents/projects',
-          icon: <FolderOutlined fontSize="small" />,
-          end: true,
-        },
-        {
           label: 'Marketplace',
           to: '/dashboard/documents/agents',
           icon: <SmartToyOutlined fontSize="small" />,
+          end: true,
+        },
+        {
+          label: 'Projects',
+          to: '/dashboard/documents/projects',
+          icon: <FolderOutlined fontSize="small" />,
           end: true,
         },
         {
