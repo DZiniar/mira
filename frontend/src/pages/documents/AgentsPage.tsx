@@ -55,12 +55,13 @@ const agents: AgentSummary[] = [
     id: 'database',
     name: agentNames.database,
     description:
-      'Answers questions from three bundled SQLite databases — recruiting, commerce and support. Reads schemas and runs read-only SQL, with no web access.',
+      'Answers questions from three bundled SQLite databases — recruiting, commerce and support. Reads schemas, runs read-only SQL and turns the results into charts, with no web access.',
     icon: <StorageOutlined />,
     tools: [
       { name: 'SQL query', icon: <StorageOutlined /> },
       { name: 'Table schema', icon: <TableChartOutlined /> },
       { name: 'Database list', icon: <TableRowsOutlined /> },
+      { name: 'Charts', icon: <InsertChartOutlined /> },
       { name: 'Read-only', icon: <LockOutlined /> },
     ],
   },
