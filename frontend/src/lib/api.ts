@@ -9,6 +9,8 @@ export type PublicConfig = {
   socialProviders: SocialProvider[]
   demoAccess: boolean
   demo: DemoCredentials | null
+  /** Whether the Python agent service is wired up; live replies are unavailable without it. */
+  agentServiceEnabled: boolean
 }
 
 export type UsagePeriod = '7d' | '30d' | '90d'

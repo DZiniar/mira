@@ -36,4 +36,6 @@ export type AgentRunInput = {
   agentId: string | null
   /** Saved conversation id; the agent service uses it as its session id. */
   threadId?: string
+  /** Answers from the mock and skips the model when set to `mock`. */
+  agentMode?: 'live' | 'mock'
 }

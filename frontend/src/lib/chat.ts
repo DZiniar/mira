@@ -67,6 +67,7 @@ export async function* streamChatReply(
     threadId,
     agentId,
     regenerate,
+    agentMode,
     signal,
   }: {
     /** Existing conversation to continue; omit to start a new one. */
@@ -75,6 +76,8 @@ export async function* streamChatReply(
     agentId?: string | null
     /** Ask for another answer to the last stored prompt, without saving it twice. */
     regenerate?: boolean
+    /** Mock keeps the canned agent and spends no tokens. */
+    agentMode?: 'live' | 'mock'
     signal: AbortSignal
   },
 ): AsyncGenerator<ChatEvent> {
@@ -86,6 +89,7 @@ export async function* streamChatReply(
       ...(threadId ? { threadId } : {}),
       ...(agentId ? { agentId } : {}),
       ...(regenerate ? { regenerate: true } : {}),
+      ...(agentMode ? { agentMode } : {}),
     }),
     credentials: 'include',
     signal,

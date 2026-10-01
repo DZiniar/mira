@@ -366,5 +366,6 @@ async function* runMockAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
  * from the Python service; otherwise the mock below produces them.
  */
 export function runAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
-  return agentServiceEnabled ? runRemoteAgent(input) : runMockAgent(input)
+  const mock = input.agentMode === 'mock' || !agentServiceEnabled
+  return mock ? runMockAgent(input) : runRemoteAgent(input)
 }
