@@ -7,8 +7,10 @@ import {
   Chip,
   Container,
   Divider,
+  FormControlLabel,
   Paper,
   Stack,
+  Switch,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -25,7 +27,9 @@ import { useNavigate } from 'react-router-dom'
 import type { Theme } from '@mui/material/styles'
 import { useAuth } from '../auth/useAuth'
 import { useColorMode, type ColorModePreference } from '../lib/color-mode-context'
+import { setAgentMode, useAgentMode } from '../lib/agent-mode'
 import { authClient } from '../lib/auth-client'
+import { usePublicConfig } from '../lib/usePublicConfig'
 import { useTopProgress } from '../lib/useTopProgress'
 import { cardShadow, radii } from '../theme'
 
@@ -45,6 +49,11 @@ export function Settings() {
   const { session, isDemo, signOut, refetch } = useAuth()
   const { preference, setPreference } = useColorMode()
   const { start, stop } = useTopProgress()
+  const agentMode = useAgentMode()
+  const publicConfig = usePublicConfig()
+  // Unknown while the config loads; live replies need a wired-up service.
+  const liveAvailable = publicConfig?.agentServiceEnabled
+  const mockActive = agentMode === 'mock' || liveAvailable === false
 
   const currentName = session?.user.name ?? ''
   const [draft, setDraft] = useState<string | null>(null)
@@ -231,6 +240,53 @@ export function Settings() {
               Dark
             </ToggleButton>
           </ToggleButtonGroup>
+        </Paper>
+
+        <Paper elevation={0} sx={cardSx}>
+          <Typography variant="h3" component="h2" sx={sectionTitleSx}>
+            Agent
+          </Typography>
+          <Typography
+            variant="body2"
+            component="p"
+            sx={{ color: 'text.secondary', mb: 2 }}
+          >
+            Choose who writes the replies. The mock returns canned answers and
+            spends no tokens.
+          </Typography>
+
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                Use mock agent
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                {liveAvailable === false
+                  ? 'The live agent is not configured, so mock answers are always used.'
+                  : mockActive
+                    ? 'Canned answers; no model calls.'
+                    : 'Live model via OpenCode Go.'}
+              </Typography>
+            </Box>
+            <FormControlLabel
+              label="Mock"
+              labelPlacement="start"
+              sx={{ mr: 0, gap: 1, flexShrink: 0 }}
+              control={
+                <Switch
+                  checked={mockActive}
+                  disabled={liveAvailable !== true}
+                  onChange={(event) => {
+                    setAgentMode(event.target.checked ? 'mock' : 'live')
+                  }}
+                />
+              }
+            />
+          </Stack>
         </Paper>
 
         <Paper elevation={0} sx={cardSx}>

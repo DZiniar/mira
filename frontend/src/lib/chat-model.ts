@@ -2,6 +2,7 @@ import type { ChatModelAdapter, ThreadMessage } from '@assistant-ui/react'
 import { streamChatReply } from './chat'
 import { getAgentStatus, setAgentStatus } from './chat-status'
 import { getSelectedAgentId } from './chat-agent'
+import { getAgentMode } from './agent-mode'
 import type { ChatMessagePart } from './chat-charts'
 import {
   getCurrentThreadId,
@@ -62,6 +63,7 @@ export const miraChatModel: ChatModelAdapter = {
       for await (const event of streamChatReply(textOf(lastUserMessage), {
         threadId,
         agentId: getSelectedAgentId(),
+        agentMode: getAgentMode(),
         regenerate,
         signal: abortSignal,
       })) {

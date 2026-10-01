@@ -12,7 +12,12 @@ export function usePublicConfig() {
       })
       .catch(() => {
         if (!cancelled) {
-          setConfig({ socialProviders: [], demoAccess: false, demo: null })
+          setConfig({
+            socialProviders: [],
+            demoAccess: false,
+            demo: null,
+            agentServiceEnabled: false,
+          })
         }
       })
     return () => {

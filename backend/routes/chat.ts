@@ -127,6 +127,11 @@ export const chatRoutes = new Hono<AppEnv>()
         agentId: z.string().trim().min(1).max(40).optional(),
         message: z.string().trim().min(1).max(4000),
         /**
+         * `mock` answers from `backend/agent.ts` and spends no tokens. Only
+         * `live` reaches the Python service.
+         */
+        agentMode: z.enum(['live', 'mock']).optional(),
+        /**
          * Set when the client asks for another answer to the last user
          * message: the message is already stored and must not be duplicated.
          */
@@ -140,7 +145,11 @@ export const chatRoutes = new Hono<AppEnv>()
         agentId,
         message,
         regenerate,
+        agentMode,
       } = c.req.valid('json')
+
+      // Without a configured service there is no live agent to fall back to.
+      const mock = agentMode === 'mock' || !agentServiceEnabled
 
       let thread: ChatThreadSummary
       let history: AgentTurn[] = []
@@ -184,7 +193,7 @@ export const chatRoutes = new Hono<AppEnv>()
         }
 
         // Pacing belongs to the mock: a real model streams at its own speed.
-        const paced = !agentServiceEnabled
+        const paced = mock
 
         let answer = ''
         // A chart remembers how much text came before it, so the saved reply
@@ -218,6 +227,7 @@ export const chatRoutes = new Hono<AppEnv>()
             history,
             agentId: thread.agentId,
             threadId: thread.id,
+            agentMode: mock ? 'mock' : 'live',
           })) {
             if (event.type === 'status') {
               if (paced) {

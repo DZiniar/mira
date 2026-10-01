@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { HTTPException } from 'hono/http-exception'
 import { auth, isAdmin } from './auth'
+import { agentServiceEnabled } from './agent'
 import { getSharedChatThread } from './chat-store'
 import { config, socialProviders } from './config'
 import {
@@ -35,6 +36,8 @@ app.get('/api/config', (c) =>
     demo: config.demoAccess
       ? { email: config.demo.email, password: config.demo.password }
       : null,
+    // The Settings page only offers live replies when the service is wired up.
+    agentServiceEnabled,
   }),
 )
 
