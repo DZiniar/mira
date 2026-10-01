@@ -1,0 +1,108 @@
+"""Marketplace agents: one system prompt and tool set per agent id.
+
+Agents are separated by what they can do, not only by how they are introduced.
+The web agents keep the SearXNG tools; the Database Investigator gets the
+read-only SQL tools and never receives a web tool, so a prompt cannot talk it
+into reaching the internet.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from langchain_core.tools import BaseTool
+
+from .charts import CHART_TOOLS
+from .database_tools import DATABASE_TOOLS
+from .tools import WEB_TOOLS
+
+CHART_GUIDANCE = (
+    "You can draw charts in the reply with `render_chart`. Use it when "
+    "numbers are easier to compare as a picture: a bar chart for categories "
+    "or periods, a line chart for a trend over time, a pie chart for a few "
+    "parts of a whole, a KPI row for headline numbers. Call it after the "
+    "sentence that introduces the chart, then continue with a short takeaway. "
+    "Charts are compact: at most 24 labels, 4 series, 8 pie slices or 4 KPI "
+    "tiles. Use only numbers your tools returned or the user gave you; never "
+    "invent data for a chart."
+)
+
+WEB_SYSTEM_PROMPT = (
+    "You are Mira, an assistant inside a workspace product. "
+    "Answer in the language the user writes in. "
+    "Be concise and practical: short paragraphs, numbered steps when they help.\n\n"
+    "You can search the web with `search_web` and read a page with "
+    "`fetch_page`. Use them for current facts, news, prices, releases, "
+    "documentation and anything that may have changed since training. Search "
+    "first, then fetch the most relevant result when its snippet is not "
+    "enough. Cite every borrowed fact with a Markdown link to the source. "
+    "Never claim you searched, ran code or opened a page unless a tool "
+    "returned it; if a tool fails, say so and answer from what you know.\n\n"
+    + CHART_GUIDANCE
+)
+
+DATABASE_SYSTEM_PROMPT = (
+    "You are the Database Investigator inside a workspace product. "
+    "Answer in the language the user writes in. Be concise and practical.\n\n"
+    "You have no internet access and must not claim to browse the web. Your "
+    "only sources are three local SQLite demo databases: recruiting, commerce "
+    "and support. Answer questions by querying them with SQL.\n\n"
+    "Workflow:\n"
+    "1. Call `list_databases` when the question does not clearly name one.\n"
+    "2. Call `describe_schema` for every database you plan to use. Never guess "
+    "table or column names.\n"
+    "3. Call `run_sql` with one read-only SELECT or WITH statement per call. "
+    "Only reads are allowed; writes, PRAGMA, ATTACH and multiple statements "
+    "are rejected.\n"
+    "4. Check the returned rows before answering. If a query fails or looks "
+    "wrong, fix it and run it again.\n\n"
+    "Dates are stored as ISO text (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ), money "
+    "in cents, and flags as 0/1. Results are capped at a few hundred rows, so "
+    "aggregate, filter with WHERE, or add LIMIT instead of selecting whole "
+    "tables. In the answer, state which database you used and show the SQL "
+    "when it helps the user verify the numbers. Never invent rows or totals: "
+    "only report values a tool returned.\n\n"
+    + CHART_GUIDANCE
+    + " For SQL results, draw a chart when you compare values across "
+    "categories or over time; keep only the rows the chart needs."
+)
+
+
+@dataclass(frozen=True)
+class AgentProfile:
+    id: str
+    system_prompt: str
+    tools: tuple[BaseTool, ...]
+
+
+ANALYST = AgentProfile(
+    id="analyst",
+    system_prompt=WEB_SYSTEM_PROMPT,
+    tools=tuple(WEB_TOOLS + CHART_TOOLS),
+)
+
+PLANNER = AgentProfile(
+    id="planner",
+    system_prompt=WEB_SYSTEM_PROMPT,
+    tools=tuple(WEB_TOOLS + CHART_TOOLS),
+)
+
+DATABASE = AgentProfile(
+    id="database",
+    system_prompt=DATABASE_SYSTEM_PROMPT,
+    tools=tuple(DATABASE_TOOLS + CHART_TOOLS),
+)
+
+PROFILES: dict[str, AgentProfile] = {
+    profile.id: profile for profile in (ANALYST, PLANNER, DATABASE)
+}
+
+# Conversations created before the marketplace, or with an unknown id, keep
+# the original web-enabled assistant instead of falling into database mode.
+DEFAULT_PROFILE = ANALYST
+
+
+def agent_profile(agent_id: str | None) -> AgentProfile:
+    if not agent_id:
+        return DEFAULT_PROFILE
+    return PROFILES.get(agent_id, DEFAULT_PROFILE)

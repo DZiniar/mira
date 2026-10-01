@@ -5,6 +5,7 @@ import type {
   AgentRunInput,
   AgentStatus,
 } from './agent-protocol'
+import type { ChatChart } from './chat-store'
 
 /**
  * Client for the Python agent service (`agent-service/`). It speaks the same
@@ -23,6 +24,73 @@ function isTokenCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
+
+function isNumberArray(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'number')
+}
+
+/**
+ * A chart the agent service drew with `render_chart`. The service validates it
+ * on its side too; checking again here keeps a malformed event from being
+ * stored and breaking the reply on reload.
+ */
+function isChatChart(value: unknown): value is ChatChart {
+  if (!isRecord(value)) return false
+
+  if (value.kind === 'kpi') {
+    return (
+      Array.isArray(value.items) &&
+      value.items.length > 0 &&
+      value.items.every(
+        (item) =>
+          isRecord(item) &&
+          typeof item.label === 'string' &&
+          typeof item.value === 'string',
+      )
+    )
+  }
+
+  if (value.kind === 'bar' || value.kind === 'line') {
+    return (
+      typeof value.title === 'string' &&
+      isStringArray(value.labels) &&
+      value.labels.length > 0 &&
+      Array.isArray(value.series) &&
+      value.series.length > 0 &&
+      value.series.every(
+        (series) =>
+          isRecord(series) &&
+          typeof series.label === 'string' &&
+          isNumberArray(series.values) &&
+          series.values.length === (value.labels as string[]).length,
+      )
+    )
+  }
+
+  if (value.kind === 'pie') {
+    return (
+      typeof value.title === 'string' &&
+      Array.isArray(value.slices) &&
+      value.slices.length > 0 &&
+      value.slices.every(
+        (slice) =>
+          isRecord(slice) &&
+          typeof slice.label === 'string' &&
+          typeof slice.value === 'number',
+      )
+    )
+  }
+
+  return false
+}
+
 /** Parses one line into an event, or `null` for lines this client ignores. */
 function parseEvent(line: string): AgentEvent | null {
   let payload: unknown
@@ -36,10 +104,19 @@ function parseEvent(line: string): AgentEvent | null {
   const event = payload as Record<string, unknown>
 
   if (event.type === 'status' && isAgentStatus(event.status)) {
-    return { type: 'status', status: event.status }
+    return {
+      type: 'status',
+      status: event.status,
+      ...(typeof event.detail === 'string' && event.detail.trim()
+        ? { detail: event.detail }
+        : {}),
+    }
   }
   if (event.type === 'text' && typeof event.delta === 'string') {
     return { type: 'text', delta: event.delta }
+  }
+  if (event.type === 'chart' && isChatChart(event.chart)) {
+    return { type: 'chart', chart: event.chart }
   }
   if (
     event.type === 'usage' &&
@@ -48,6 +125,10 @@ function parseEvent(line: string): AgentEvent | null {
   ) {
     return {
       type: 'usage',
+      model:
+        typeof event.model === 'string' && event.model.trim()
+          ? event.model
+          : 'unknown',
       inputTokens: event.inputTokens,
       outputTokens: event.outputTokens,
     }
