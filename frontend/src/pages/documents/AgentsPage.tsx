@@ -1,20 +1,20 @@
 import { Box } from '@mui/material'
 import {
-  AccountTreeOutlined,
-  BugReportOutlined,
   CalculateOutlined,
   DescriptionOutlined,
+  DifferenceOutlined,
+  FindInPageOutlined,
+  FormatQuoteOutlined,
   InsightsOutlined,
   InsertChartOutlined,
   LanguageOutlined,
-  ReceiptLongOutlined,
-  SearchOutlined,
+  LockOutlined,
+  MenuBookOutlined,
   StorageOutlined,
+  SummarizeOutlined,
   TableChartOutlined,
   TableRowsOutlined,
-  TimelineOutlined,
   TravelExploreOutlined,
-  TroubleshootOutlined,
 } from '@mui/icons-material'
 import { DocumentsShell } from '../../components/documents/DocumentsShell'
 import {
@@ -28,40 +28,40 @@ const agents: AgentSummary[] = [
     id: 'analyst',
     name: agentNames.analyst,
     description:
-      'Researches a question across the web and the workspace, then turns the findings into a short answer with charts.',
+      'Researches a question across the web, then turns the findings into a short answer with charts.',
     icon: <InsightsOutlined />,
     tools: [
       { name: 'Web search', icon: <TravelExploreOutlined /> },
       { name: 'Page fetch', icon: <LanguageOutlined /> },
-      { name: 'Document search', icon: <DescriptionOutlined /> },
       { name: 'Charts', icon: <InsertChartOutlined /> },
       { name: 'Calculator', icon: <CalculateOutlined /> },
     ],
   },
   {
-    id: 'logs',
-    name: agentNames.logs,
+    id: 'documents',
+    name: agentNames.documents,
     description:
-      'Follows an incident through application logs: finds matching entries, pulls the surrounding context and groups repeating errors.',
-    icon: <TroubleshootOutlined />,
+      'Reads the documents you upload to a project: finds the right passages, summarises long files and answers with citations.',
+    icon: <DescriptionOutlined />,
     tools: [
-      { name: 'Log search', icon: <SearchOutlined /> },
-      { name: 'Log context', icon: <ReceiptLongOutlined /> },
-      { name: 'Trace lookup', icon: <TimelineOutlined /> },
-      { name: 'Error grouping', icon: <BugReportOutlined /> },
+      { name: 'Document search', icon: <FindInPageOutlined /> },
+      { name: 'Read document', icon: <MenuBookOutlined /> },
+      { name: 'Summarize', icon: <SummarizeOutlined /> },
+      { name: 'Cite sources', icon: <FormatQuoteOutlined /> },
+      { name: 'Compare documents', icon: <DifferenceOutlined /> },
     ],
   },
   {
     id: 'database',
     name: agentNames.database,
     description:
-      'Answers questions from the production database: reads the schema, runs read-only SQL and explains slow queries.',
+      'Answers questions from three bundled SQLite databases — recruiting, commerce and support. Reads schemas and runs read-only SQL, with no web access.',
     icon: <StorageOutlined />,
     tools: [
       { name: 'SQL query', icon: <StorageOutlined /> },
       { name: 'Table schema', icon: <TableChartOutlined /> },
-      { name: 'Explain plan', icon: <AccountTreeOutlined /> },
-      { name: 'Sample rows', icon: <TableRowsOutlined /> },
+      { name: 'Database list', icon: <TableRowsOutlined /> },
+      { name: 'Read-only', icon: <LockOutlined /> },
     ],
   },
 ]
@@ -71,7 +71,7 @@ export function AgentsPage() {
     <DocumentsShell
       overline="Marketplace"
       title="Agent marketplace"
-      description="Ready-made agents for research, log investigation and database work. Pick one to see what it can do."
+      description="Ready-made agents for research, documents and database work. Pick one to see what it can do."
       maxWidth="lg"
     >
       <Box

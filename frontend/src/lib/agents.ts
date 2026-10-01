@@ -5,8 +5,10 @@
  */
 export const agentNames = {
   analyst: 'Research Analyst',
-  logs: 'Log Investigator',
+  documents: 'Document Analyst',
   database: 'Database Investigator',
+  /** Conversations created while the marketplace still offered Planner. */
+  planner: 'Planner',
 } as const
 
 export type AgentId = keyof typeof agentNames
