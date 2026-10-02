@@ -28,6 +28,10 @@ import type { Theme } from '@mui/material/styles'
 import { useAuth } from '../auth/useAuth'
 import { useColorMode, type ColorModePreference } from '../lib/color-mode-context'
 import { setAgentMode, useAgentMode } from '../lib/agent-mode'
+import {
+  setChatTitleMode,
+  useChatTitleMode,
+} from '../lib/chat-title-mode'
 import { authClient } from '../lib/auth-client'
 import { usePublicConfig } from '../lib/usePublicConfig'
 import { useTopProgress } from '../lib/useTopProgress'
@@ -50,6 +54,7 @@ export function Settings() {
   const { preference, setPreference } = useColorMode()
   const { start, stop } = useTopProgress()
   const agentMode = useAgentMode()
+  const titleMode = useChatTitleMode()
   const publicConfig = usePublicConfig()
   // Unknown while the config loads; live replies need a wired-up service.
   const liveAvailable = publicConfig?.agentServiceEnabled
@@ -282,6 +287,41 @@ export function Settings() {
                   disabled={liveAvailable !== true}
                   onChange={(event) => {
                     setAgentMode(event.target.checked ? 'mock' : 'live')
+                  }}
+                />
+              }
+            />
+          </Stack>
+
+          <Divider sx={{ my: 3 }} />
+
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                Name chats with the agent
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                {liveAvailable === false
+                  ? 'Needs the live agent; without it the first 60 characters of the first message are used.'
+                  : titleMode === 'agent'
+                    ? 'The model writes a short title for each new chat.'
+                    : 'Titles come from the first 60 characters of the first message.'}
+              </Typography>
+            </Box>
+            <FormControlLabel
+              label="Agent"
+              labelPlacement="start"
+              sx={{ mr: 0, gap: 1, flexShrink: 0 }}
+              control={
+                <Switch
+                  checked={titleMode === 'agent'}
+                  disabled={liveAvailable !== true}
+                  onChange={(event) => {
+                    setChatTitleMode(event.target.checked ? 'agent' : 'prompt')
                   }}
                 />
               }

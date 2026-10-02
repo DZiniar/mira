@@ -4,6 +4,7 @@ import { getAgentStatus, setAgentStatus } from './chat-status'
 import { getSelectedAgentId } from './chat-agent'
 import { getSelectedProjectId } from './chat-project'
 import { getAgentMode } from './agent-mode'
+import { getChatTitleMode } from './chat-title-mode'
 import type { ChatMessagePart } from './chat-charts'
 import {
   getCurrentThreadId,
@@ -67,6 +68,7 @@ export const miraChatModel: ChatModelAdapter = {
         agentId: getSelectedAgentId(),
         projectId: getSelectedProjectId(),
         agentMode: getAgentMode(),
+        titleMode: getChatTitleMode(),
         regenerate,
         signal: abortSignal,
       })) {

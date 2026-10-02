@@ -84,6 +84,7 @@ export async function* streamChatReply(
     projectId,
     regenerate,
     agentMode,
+    titleMode,
     signal,
   }: {
     /** Existing conversation to continue; omit to start a new one. */
@@ -96,6 +97,8 @@ export async function* streamChatReply(
     regenerate?: boolean
     /** Mock keeps the canned agent and spends no tokens. */
     agentMode?: 'live' | 'mock'
+    /** `agent` asks the live model for a short title of a new conversation. */
+    titleMode?: 'prompt' | 'agent'
     signal: AbortSignal
   },
 ): AsyncGenerator<ChatEvent> {
@@ -109,6 +112,7 @@ export async function* streamChatReply(
       ...(projectId ? { projectId } : {}),
       ...(regenerate ? { regenerate: true } : {}),
       ...(agentMode ? { agentMode } : {}),
+      ...(titleMode ? { titleMode } : {}),
     }),
     credentials: 'include',
     signal,

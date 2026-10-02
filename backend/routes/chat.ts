@@ -5,6 +5,7 @@ import { stream } from 'hono/streaming'
 import type { AppEnv } from '../middleware/session'
 import {
   agentServiceEnabled,
+  generateChatTitle,
   runAgent,
   type AgentStatus,
   type AgentTurn,
@@ -15,6 +16,7 @@ import {
   createChatThread,
   getChatThread,
   listChatThreads,
+  setChatThreadTitle,
   titleFromMessage,
   type ChatChart,
   type ChatChartPlacement,
@@ -150,6 +152,11 @@ export const chatRoutes = new Hono<AppEnv>()
          */
         agentMode: z.enum(['live', 'mock']).optional(),
         /**
+         * `agent` asks the live model for a short title of a new conversation;
+         * `prompt` keeps the first 60 characters of the first user message.
+         */
+        titleMode: z.enum(['prompt', 'agent']).optional(),
+        /**
          * Set when the client asks for another answer to the last user
          * message: the message is already stored and must not be duplicated.
          */
@@ -165,6 +172,7 @@ export const chatRoutes = new Hono<AppEnv>()
         message,
         regenerate,
         agentMode,
+        titleMode,
       } = c.req.valid('json')
 
       // Without a configured service there is no live agent to fall back to.
@@ -197,6 +205,17 @@ export const chatRoutes = new Hono<AppEnv>()
       if (!(regenerate && requestedThreadId)) {
         addChatMessage(thread.id, 'user', message)
       }
+
+      // The title is written while the reply streams. The update lands in the
+      // DB as soon as the model answers, so an aborted reply keeps its title
+      // too; waiting before `completed` makes the list refresh see it.
+      const generatedTitle =
+        !requestedThreadId && titleMode === 'agent' && !mock
+          ? generateChatTitle(message, agentId ?? null).then((title) => {
+              if (title) setChatThreadTitle(thread.id, title)
+              return title
+            })
+          : null
 
       // Only the Document Analyst reads project files. Loading them here keeps
       // ownership checks and the Markdown conversion on the Node side; the
@@ -310,6 +329,7 @@ export const chatRoutes = new Hono<AppEnv>()
           // Save before `completed`: the list refresh triggered by that event
           // must already see the finished reply.
           saveAnswer()
+          if (generatedTitle) await generatedTitle
           await emit({ type: 'status', status: 'completed' })
         } catch (error) {
           // Headers are already sent, so a failed run cannot turn into an

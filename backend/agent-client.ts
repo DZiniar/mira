@@ -137,6 +137,37 @@ function parseEvent(line: string): AgentEvent | null {
 }
 
 /**
+ * Asks the service for a short title of a new conversation. The model call is
+ * separate from the reply, so a title can be generated while the answer
+ * streams. Returns `null` when the service answers without a usable title.
+ */
+export async function requestRemoteChatTitle(
+  message: string,
+  agentId: string | null,
+): Promise<string | null> {
+  const response = await fetch(`${config.agentServiceUrl}/title`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, agentId }),
+  })
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '')
+    throw new Error(
+      `Agent title request responded ${response.status}${
+        detail ? `: ${detail.slice(0, 200)}` : ''
+      }`,
+    )
+  }
+
+  const payload = (await response.json()) as { title?: unknown }
+  if (typeof payload.title !== 'string') return null
+
+  const title = payload.title.replace(/\s+/g, ' ').trim()
+  return title ? title.slice(0, 60) : null
+}
+
+/**
  * Streams events from `POST /run` on the agent service. The fetch is aborted
  * when the caller stops iterating, so a cancelled chat does not keep the model
  * running.
