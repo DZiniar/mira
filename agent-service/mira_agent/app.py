@@ -15,7 +15,12 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
+from langchain_core.messages import (
+    AIMessage,
+    AIMessageChunk,
+    HumanMessage,
+    SystemMessage,
+)
 from pydantic import BaseModel, Field
 
 from .agents import agent_profile
@@ -66,6 +71,29 @@ class RunRequest(BaseModel):
     # Only the Document Analyst receives project documents; other agents get
     # `null` so their prompts cannot reach them.
     knowledge: KnowledgePayload | None = None
+
+
+class TitleRequest(BaseModel):
+    """First user message of a new conversation, for naming it."""
+
+    message: str = Field(min_length=1, max_length=4000)
+    agentId: str | None = None
+
+
+TITLE_SYSTEM_PROMPT = (
+    "You name chat conversations. Read the user's first message and reply with "
+    "a title only: 2 to 6 words, at most 60 characters, no quotes around it, no "
+    "trailing punctuation. Keep the language of the message. Do not answer the "
+    "message and do not explain the title."
+)
+
+
+def clean_title(text: str) -> str:
+    """A one-line title no longer than the one the API makes from a prompt."""
+    line = " ".join(text.split()).strip().strip("\"'`“”‘’").strip()
+    if len(line) <= 60:
+        return line
+    return f"{line[:57].rstrip()}…"
 
 
 def knowledge_base(payload: KnowledgePayload | None) -> KnowledgeBase:
@@ -327,6 +355,37 @@ async def health() -> dict[str, Any]:
         "model": settings.model,
         "configured": settings.api_key is not None,
     }
+
+
+@app.post("/title")
+async def title(body: TitleRequest) -> dict[str, Any]:
+    """Short name for a new conversation, written by the same model as replies.
+
+    Called in parallel with `POST /run` when the user enables agent titles. A
+    failure is reported to the Node API, which keeps the title from the prompt.
+    """
+    if not settings.api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="OPENCODE_API_KEY is not set for the agent service.",
+        )
+
+    model = build_model(settings, "mira-title")
+    try:
+        response = await model.bind(max_tokens=64).ainvoke(
+            [
+                SystemMessage(content=TITLE_SYSTEM_PROMPT),
+                HumanMessage(content=body.message),
+            ]
+        )
+    except Exception:
+        logger.exception("Title generation failed")
+        raise HTTPException(status_code=502, detail="Could not name the chat.")
+
+    result = clean_title(chunk_text(response))
+    if not result:
+        raise HTTPException(status_code=502, detail="The model returned no title.")
+    return {"title": result}
 
 
 @app.post("/run")

@@ -1,6 +1,6 @@
 import type { ChatChart } from './chat-store'
 import { config } from './config'
-import { runRemoteAgent } from './agent-client'
+import { requestRemoteChatTitle, runRemoteAgent } from './agent-client'
 import type {
   AgentEvent,
   AgentRunInput,
@@ -371,4 +371,22 @@ async function* runMockAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
 export function runAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
   const mock = input.agentMode === 'mock' || !agentServiceEnabled
   return mock ? runMockAgent(input) : runRemoteAgent(input)
+}
+
+/**
+ * Title of a new conversation written by the live model. Never throws: a
+ * failed title call falls back to the title from the first message, so naming
+ * a chat cannot break the reply.
+ */
+export async function generateChatTitle(
+  message: string,
+  agentId: string | null = null,
+): Promise<string | null> {
+  if (!agentServiceEnabled) return null
+  try {
+    return await requestRemoteChatTitle(message, agentId)
+  } catch (error) {
+    console.error('Agent title generation failed:', error)
+    return null
+  }
 }

@@ -613,6 +613,14 @@ export function createChatThread(
   }
 }
 
+/** Renames a conversation, e.g. after the agent has written its title. */
+export function setChatThreadTitle(threadId: string, title: string): void {
+  db.prepare('UPDATE chat_threads SET title = ? WHERE id = ?').run(
+    title,
+    threadId,
+  )
+}
+
 /**
  * Appends a message and bumps the conversation to the top of the list.
  * `replaceReply` drops the stored answers to the last prompt first, so a
