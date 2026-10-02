@@ -18,17 +18,25 @@ import {
   titleFromMessage,
   type ChatChart,
   type ChatChartPlacement,
+  type ChatMessageUsage,
   type ChatThreadDetail,
   type ChatThreadSummary,
 } from '../chat-store'
+import { config } from '../config'
+import { getProjectKnowledge, ownsProject } from '../project-store'
 
 /** One line of the newline-delimited JSON stream returned by `POST /messages`. */
 type ChatEvent =
   | { type: 'thread'; threadId: string; title: string }
-  | { type: 'status'; status: AgentStatus }
+  | { type: 'status'; status: AgentStatus; detail?: string }
   | { type: 'text'; delta: string }
   | { type: 'chart'; chart: ChatChart }
-  | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | {
+      type: 'usage'
+      model: string
+      inputTokens: number
+      outputTokens: number
+    }
 
 /**
  * How long the mock agent's status stays on screen before the next event.
@@ -38,6 +46,11 @@ const statusDelays: Record<AgentStatus, number> = {
   planning: 400,
   thinking: 600,
   tool_calling: 500,
+  searching: 0,
+  searching_documents: 0,
+  reading: 0,
+  fetching: 0,
+  querying: 0,
   waiting: 400,
   executing: 0,
   retrying: 400,
@@ -57,6 +70,9 @@ function agentHistory(
 ): AgentTurn[] {
   const messages = [...thread.messages]
   if (regenerate) {
+    // The stored trailing answer is the one being replaced and the prompt it
+    // answers is sent as `message`, so neither belongs in the earlier turns.
+    while (messages.at(-1)?.role === 'assistant') messages.pop()
     while (messages.at(-1)?.role === 'user') messages.pop()
   }
   return messages.map(({ role, content }) => ({ role, content }))
@@ -123,6 +139,8 @@ export const chatRoutes = new Hono<AppEnv>()
       'json',
       z.object({
         threadId: z.string().min(1).optional(),
+        /** Project the new conversation belongs to. */
+        projectId: z.string().trim().min(1).max(64).optional(),
         /** Marketplace agent for a new conversation; saved on the thread. */
         agentId: z.string().trim().min(1).max(40).optional(),
         message: z.string().trim().min(1).max(4000),
@@ -143,6 +161,7 @@ export const chatRoutes = new Hono<AppEnv>()
       const {
         threadId: requestedThreadId,
         agentId,
+        projectId: requestedProjectId,
         message,
         regenerate,
         agentMode,
@@ -161,10 +180,15 @@ export const chatRoutes = new Hono<AppEnv>()
         thread = existing
         history = agentHistory(existing, Boolean(regenerate))
       } else {
+        // A project-scoped conversation must point at a project of this user.
+        if (requestedProjectId && !ownsProject(session.user.id, requestedProjectId)) {
+          return c.json({ error: 'Project not found.' }, 404)
+        }
         thread = createChatThread(
           session.user.id,
           titleFromMessage(message),
           agentId ?? null,
+          requestedProjectId ?? null,
         )
       }
 
@@ -173,6 +197,19 @@ export const chatRoutes = new Hono<AppEnv>()
       if (!(regenerate && requestedThreadId)) {
         addChatMessage(thread.id, 'user', message)
       }
+
+      // Only the Document Analyst reads project files. Loading them here keeps
+      // ownership checks and the Markdown conversion on the Node side; the
+      // other agents never see project documents at all.
+      const knowledge =
+        !mock && thread.agentId === 'documents'
+          ? thread.projectId
+            ? getProjectKnowledge(session.user.id, thread.projectId, {
+                maxChars: config.knowledgeMaxChars,
+                maxFiles: config.knowledgeMaxFiles,
+              })
+            : null
+          : null
 
       c.header('Content-Type', 'application/x-ndjson; charset=utf-8')
       c.header('Cache-Control', 'no-store')
@@ -199,10 +236,15 @@ export const chatRoutes = new Hono<AppEnv>()
         // A chart remembers how much text came before it, so the saved reply
         // keeps the same prose/chart order as the live stream.
         const charts: ChatChartPlacement[] = []
+        // The last usage event of the run belongs to this reply; the model
+        // reports it just before the answer completes.
+        let usage: ChatMessageUsage | null = null
         let saved = false
         const saveAnswer = () => {
           if (saved || (answer.trim() === '' && charts.length === 0)) return
-          addChatMessage(thread.id, 'assistant', answer, [...charts])
+          addChatMessage(thread.id, 'assistant', answer, [...charts], usage, {
+            replaceReply: Boolean(regenerate && requestedThreadId),
+          })
           saved = true
         }
 
@@ -228,6 +270,7 @@ export const chatRoutes = new Hono<AppEnv>()
             agentId: thread.agentId,
             threadId: thread.id,
             agentMode: mock ? 'mock' : 'live',
+            knowledge,
           })) {
             if (event.type === 'status') {
               if (paced) {
@@ -248,6 +291,16 @@ export const chatRoutes = new Hono<AppEnv>()
             if (event.type === 'chart') {
               if (!(await emit(event))) return
               charts.push({ chart: event.chart, after: answer.length })
+              continue
+            }
+
+            if (event.type === 'usage') {
+              usage = {
+                model: event.model,
+                inputTokens: event.inputTokens,
+                outputTokens: event.outputTokens,
+              }
+              if (!(await emit(event))) return
               continue
             }
 

@@ -11,6 +11,7 @@ import {
   type AppEnv,
 } from './middleware/session'
 import { chatRoutes } from './routes/chat'
+import { projectRoutes } from './routes/projects'
 import { usageRoutes } from './routes/usage'
 
 export const app = new Hono<AppEnv>()
@@ -66,6 +67,9 @@ app.route('/api/chat', chatRoutes)
 
 app.use('/api/usage/*', sessionMiddleware, requireSession)
 app.route('/api/usage', usageRoutes)
+
+app.use('/api/projects/*', sessionMiddleware, requireSession)
+app.route('/api/projects', projectRoutes)
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404))
 

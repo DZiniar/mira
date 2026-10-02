@@ -8,7 +8,6 @@ import {
 } from '@mui/material'
 import {
   BarChartOutlined,
-  DescriptionOutlined,
   FolderOutlined,
   ForumOutlined,
   InsightsOutlined,
@@ -33,7 +32,7 @@ function buildGroups() {
       ],
     },
     {
-      label: 'Documents',
+      label: 'Library',
       items: [
         {
           label: 'Marketplace',
@@ -45,13 +44,7 @@ function buildGroups() {
           label: 'Projects',
           to: '/dashboard/documents/projects',
           icon: <FolderOutlined fontSize="small" />,
-          end: true,
-        },
-        {
-          label: 'Documents',
-          to: '/dashboard/documents',
-          icon: <DescriptionOutlined fontSize="small" />,
-          end: true,
+          end: false,
         },
       ],
     },

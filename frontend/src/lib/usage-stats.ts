@@ -37,3 +37,12 @@ export function loadUsage(period: UsagePeriod): Promise<UserUsageStats> {
 export function prefetchUsage(period: UsagePeriod): void {
   loadUsage(period).catch(() => undefined)
 }
+
+/**
+ * Drops cached periods after a reply reports token usage. The next visit to
+ * the Usage page then shows the server-side billing totals of that reply.
+ */
+export function invalidateUsage(): void {
+  cache.clear()
+  pending.clear()
+}

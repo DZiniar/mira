@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material'
 import {
   agentStatusLabels,
   useAgentStatus,
+  useAgentStatusDetail,
 } from '../../lib/chat-status'
 import { prefersReducedMotion } from '../../lib/motion'
 
@@ -13,9 +14,22 @@ import { prefersReducedMotion } from '../../lib/motion'
  */
 export function AgentStatus() {
   const status = useAgentStatus()
+  const detail = useAgentStatusDetail()
   if (status === 'idle') return null
 
   const isDone = status === 'completed'
+  const label =
+    status === 'fetching' && detail
+      ? `Fetching ${detail}`
+      : status === 'searching' && detail
+        ? `Searching the web · ${detail}`
+        : status === 'searching_documents' && detail
+          ? `Searching project documents · ${detail}`
+          : status === 'reading' && detail
+            ? `Reading ${detail}`
+            : status === 'querying' && detail
+              ? `Querying database · ${detail}`
+              : agentStatusLabels[status]
 
   return (
     <Box
@@ -23,8 +37,13 @@ export function AgentStatus() {
       sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
     >
       <StatusDot pulse={!isDone} done={isDone} />
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        {agentStatusLabels[status]}
+      <Typography
+        variant="caption"
+        noWrap
+        title={label}
+        sx={{ color: 'text.secondary', minWidth: 0 }}
+      >
+        {label}
       </Typography>
     </Box>
   )

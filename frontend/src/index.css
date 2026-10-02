@@ -73,6 +73,25 @@ body {
   }
 }
 
+/*
+ * Streaming replies: MarkdownText wraps the text that arrived in the latest
+ * chunk (see components/chat/MarkdownText.tsx), so each chunk fades in instead
+ * of appearing in one frame. Saved replies carry no spans and never animate.
+ */
+@keyframes mira-stream-chunk-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.mira-stream-chunk {
+  animation: mira-stream-chunk-in 180ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

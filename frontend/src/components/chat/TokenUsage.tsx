@@ -55,9 +55,21 @@ export function TokenUsage() {
   const total = usage.inputTokens + usage.outputTokens
   const animatedTotal = useAnimatedTokens(total)
   const replyWord = usage.replies === 1 ? 'reply' : 'replies'
-  const details = `${tokenFormat.format(usage.inputTokens)} sent, ${tokenFormat.format(
-    usage.outputTokens,
-  )} received in ${usage.replies} ${replyWord}. Stored in this browser.`
+  const models = Object.entries(usage.models).sort(
+    ([, a], [, b]) =>
+      b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens),
+  )
+  const details = [
+    `${tokenFormat.format(usage.inputTokens)} sent, ${tokenFormat.format(
+      usage.outputTokens,
+    )} received in ${usage.replies} ${replyWord}.`,
+    ...models.map(
+      ([model, spend]) =>
+        `${model}: ${tokenFormat.format(spend.inputTokens + spend.outputTokens)} tokens in ${spend.replies} ${
+          spend.replies === 1 ? 'reply' : 'replies'
+        }`,
+    ),
+  ].join('\n')
 
   return (
     <Stack

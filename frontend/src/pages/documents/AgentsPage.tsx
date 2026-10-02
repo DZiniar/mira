@@ -1,8 +1,8 @@
 import { Box } from '@mui/material'
 import {
+  ArticleOutlined,
   CalculateOutlined,
   DescriptionOutlined,
-  DifferenceOutlined,
   FindInPageOutlined,
   FormatQuoteOutlined,
   InsightsOutlined,
@@ -11,7 +11,6 @@ import {
   LockOutlined,
   MenuBookOutlined,
   StorageOutlined,
-  SummarizeOutlined,
   TableChartOutlined,
   TableRowsOutlined,
   TravelExploreOutlined,
@@ -44,11 +43,10 @@ const agents: AgentSummary[] = [
       'Reads the documents you upload to a project: finds the right passages, summarises long files and answers with citations.',
     icon: <DescriptionOutlined />,
     tools: [
+      { name: 'Document list', icon: <MenuBookOutlined /> },
       { name: 'Document search', icon: <FindInPageOutlined /> },
-      { name: 'Read document', icon: <MenuBookOutlined /> },
-      { name: 'Summarize', icon: <SummarizeOutlined /> },
+      { name: 'Read document', icon: <ArticleOutlined /> },
       { name: 'Cite sources', icon: <FormatQuoteOutlined /> },
-      { name: 'Compare documents', icon: <DifferenceOutlined /> },
     ],
   },
   {

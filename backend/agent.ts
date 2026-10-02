@@ -354,6 +354,9 @@ async function* runMockAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
 
   yield {
     type: 'usage',
+    // No model ran, so the estimate is billed under its own name instead of
+    // pretending to be a real model's spend.
+    model: 'mock',
     inputTokens: estimateTokens(input.message),
     outputTokens: estimateTokens(
       `${answer.intro}\n${answer.outro}\n${JSON.stringify(answer.charts)}`,

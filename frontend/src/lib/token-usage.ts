@@ -1,19 +1,46 @@
 import { useSyncExternalStore } from 'react'
 
-/** Token spend of finished replies, accumulated in this browser. */
-export type TokenUsage = {
+/** Token spend of finished replies, split by the model that reported it. */
+export type TokenUsageModel = {
   inputTokens: number
   outputTokens: number
   replies: number
 }
 
-/** Versioned so the shape can change without reading stale records. */
-const STORAGE_KEY = 'mira.token-usage.v1'
+/** Token spend of finished replies, accumulated in this browser. */
+export type TokenUsage = TokenUsageModel & {
+  models: Record<string, TokenUsageModel>
+}
 
-const emptyUsage: TokenUsage = { inputTokens: 0, outputTokens: 0, replies: 0 }
+/** Versioned so the shape can change without reading stale records. */
+const STORAGE_KEY = 'mira.token-usage.v2'
+
+const emptyUsage: TokenUsage = {
+  inputTokens: 0,
+  outputTokens: 0,
+  replies: 0,
+  models: {},
+}
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
+}
+
+function parseModelUsage(value: unknown): TokenUsageModel | null {
+  if (typeof value !== 'object' || value === null) return null
+  const record = value as Record<string, unknown>
+  if (
+    !isCount(record.inputTokens) ||
+    !isCount(record.outputTokens) ||
+    !isCount(record.replies)
+  ) {
+    return null
+  }
+  return {
+    inputTokens: record.inputTokens,
+    outputTokens: record.outputTokens,
+    replies: record.replies,
+  }
 }
 
 function parseUsage(raw: string | null): TokenUsage {
@@ -32,10 +59,19 @@ function parseUsage(raw: string | null): TokenUsage {
       return emptyUsage
     }
 
+    const models: Record<string, TokenUsageModel> = {}
+    if (typeof record.models === 'object' && record.models !== null) {
+      for (const [model, value] of Object.entries(record.models)) {
+        const parsed = parseModelUsage(value)
+        if (parsed) models[model] = parsed
+      }
+    }
+
     return {
       inputTokens: record.inputTokens,
       outputTokens: record.outputTokens,
       replies: record.replies,
+      models,
     }
   } catch {
     return emptyUsage
@@ -54,6 +90,8 @@ function readStorage(): TokenUsage {
 /**
  * Chat has one running counter, so usage lives in a module-level store that
  * mirrors localStorage: the transport adds to it, the chat UI subscribes.
+ * The server copy in `chat_message_usage` is the billing source of truth; this
+ * store exists so the header updates on the same event the reply completes.
  */
 let currentUsage = readStorage()
 const listeners = new Set<() => void>()
@@ -70,12 +108,31 @@ export function useTokenUsage(): TokenUsage {
   return useSyncExternalStore(subscribeTokenUsage, getTokenUsage)
 }
 
-export function addTokenUsage(inputTokens: number, outputTokens: number): void {
+export function addTokenUsage(
+  inputTokens: number,
+  outputTokens: number,
+  model: string,
+): void {
+  const input = Math.max(0, Math.round(inputTokens))
+  const output = Math.max(0, Math.round(outputTokens))
+  const previous = currentUsage.models[model] ?? {
+    inputTokens: 0,
+    outputTokens: 0,
+    replies: 0,
+  }
+
   currentUsage = {
-    inputTokens: currentUsage.inputTokens + Math.max(0, Math.round(inputTokens)),
-    outputTokens:
-      currentUsage.outputTokens + Math.max(0, Math.round(outputTokens)),
+    inputTokens: currentUsage.inputTokens + input,
+    outputTokens: currentUsage.outputTokens + output,
     replies: currentUsage.replies + 1,
+    models: {
+      ...currentUsage.models,
+      [model]: {
+        inputTokens: previous.inputTokens + input,
+        outputTokens: previous.outputTokens + output,
+        replies: previous.replies + 1,
+      },
+    },
   }
 
   try {

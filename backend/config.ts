@@ -9,6 +9,11 @@ const appOrigins = (process.env.APP_ORIGINS ?? 'http://localhost:5173')
 const demoAccess = process.env.DEMO_ACCESS !== 'false'
 const demoEmail = process.env.DEMO_EMAIL ?? 'demo@mira.dev'
 
+function positiveNumber(value: string | undefined, fallback: number): number {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
 export const config = {
   port,
   appOrigins,
@@ -19,12 +24,25 @@ export const config = {
       ? undefined
       : 'mira-dev-secret-do-not-use-in-production'),
   databasePath: process.env.AUTH_DB_PATH ?? './data/auth.db',
+  /** Legacy directory for originals saved before uploads became Markdown-only. */
+  uploadDir: process.env.UPLOAD_DIR ?? './data/uploads',
+  maxUploadBytes: Number(process.env.MAX_UPLOAD_MB ?? 25) * 1024 * 1024,
   /**
    * Python LangGraph service. When set, chat replies come from there; when
    * empty, the mock agent in `agent.ts` keeps the demo running.
    */
   agentServiceUrl:
     process.env.AGENT_SERVICE_URL?.trim().replace(/\/$/, '') || null,
+  /**
+   * Caps on project documents sent to the Document Analyst: the total Markdown
+   * characters and the number of files per run. Files beyond the budget are
+   * left out and the agent is told the project was truncated.
+   */
+  knowledgeMaxChars: positiveNumber(
+    process.env.AGENT_KNOWLEDGE_MAX_CHARS,
+    120_000,
+  ),
+  knowledgeMaxFiles: positiveNumber(process.env.AGENT_KNOWLEDGE_MAX_FILES, 40),
   demoAccess,
   // A regular email/password account with public credentials: the login page
   // fills these in, so a visitor can sign in and out like any other user.
