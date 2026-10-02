@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from langchain_core.tools import BaseTool
 
+from .calculator import CALCULATOR_TOOLS
 from .charts import CHART_TOOLS
 from .database_tools import DATABASE_TOOLS
 from .tools import WEB_TOOLS
@@ -51,6 +52,9 @@ WEB_SYSTEM_PROMPT = (
     "enough. Cite every borrowed fact with a Markdown link to the source. "
     "Never claim you searched, ran code or opened a page unless a tool "
     "returned it; if a tool fails, say so and answer from what you know.\n\n"
+    "You can compute with `calculate`. Use it for arithmetic, unit conversions "
+    "and percentages instead of doing the maths in your head, and show the "
+    "expression and its result in the answer when the numbers matter.\n\n"
     + CHART_GUIDANCE
 )
 
@@ -117,13 +121,13 @@ class AgentProfile:
 ANALYST = AgentProfile(
     id="analyst",
     system_prompt=WEB_SYSTEM_PROMPT,
-    tools=tuple(WEB_TOOLS + CHART_TOOLS),
+    tools=tuple(WEB_TOOLS + CHART_TOOLS + CALCULATOR_TOOLS),
 )
 
 PLANNER = AgentProfile(
     id="planner",
     system_prompt=WEB_SYSTEM_PROMPT,
-    tools=tuple(WEB_TOOLS + CHART_TOOLS),
+    tools=tuple(WEB_TOOLS + CHART_TOOLS + CALCULATOR_TOOLS),
 )
 
 DATABASE = AgentProfile(
