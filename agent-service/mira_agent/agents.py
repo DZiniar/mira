@@ -3,7 +3,9 @@
 Agents are separated by what they can do, not only by how they are introduced.
 The web agents keep the SearXNG tools; the Database Investigator gets the
 read-only SQL tools and never receives a web tool, so a prompt cannot talk it
-into reaching the internet.
+into reaching the internet. The Document Analyst works only with the files of
+the project the conversation belongs to: those tools bind to the documents sent
+with the run, so its profile carries no fixed tool list.
 """
 
 from __future__ import annotations
@@ -21,7 +23,18 @@ CHART_GUIDANCE = (
     "numbers are easier to compare as a picture: a bar chart for categories "
     "or periods, a line chart for a trend over time, a pie chart for a few "
     "parts of a whole, a KPI row for headline numbers. Call it after the "
-    "sentence that introduces the chart, then continue with a short takeaway. "
+    "sentence that introduces the chart, then continue with a short takeaway.\n\n"
+    "Prefer the round view for breakdowns. When the numbers are parts of one "
+    "whole — shares, a distribution by plan, source, topic or region, top "
+    "categories with an 'Other' rest — draw a `pie` chart instead of a bar "
+    "chart. Keep it to 2–8 slices; merge the tail into one 'Other' slice. Use "
+    "bar or line only when the order along an axis matters (time, size, rank).\n\n"
+    "Be proactive about charts. If the user did not ask for one but the reply "
+    "contains comparable numbers, draw a chart anyway — a pie for shares, a "
+    "bar for categories, a line for a trend — and mention in one short "
+    "sentence that it is there. Do not ask permission first. If no chart fits "
+    "the answer, end with one short line reminding the user that you can turn "
+    "the numbers into a chart.\n\n"
     "Charts are compact: at most 24 labels, 4 series, 8 pie slices or 4 KPI "
     "tiles. Use only numbers your tools returned or the user gave you; never "
     "invent data for a chart."
