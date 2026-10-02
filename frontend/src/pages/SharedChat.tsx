@@ -17,6 +17,7 @@ import { chartPartIndex, toMessageParts } from '../lib/chat-charts'
 import type { ChatThreadDetail } from '../lib/chat-threads'
 import { Logo } from '../components/Logo'
 import { MessageChart } from '../components/chat/MessageChart'
+import { MarkdownText } from '../components/chat/MarkdownText'
 import { alpha } from '@mui/material/styles'
 import { radii } from '../theme'
 
@@ -186,13 +187,7 @@ export function SharedChat() {
                 thread.messages.map((message) =>
                   message.role === 'user' ? (
                     <Box key={message.id} sx={userBubble}>
-                      <Typography
-                        variant="body2"
-                        component="p"
-                        sx={{ whiteSpace: 'pre-line' }}
-                      >
-                        {message.content}
-                      </Typography>
+                      <MarkdownText text={message.content} />
                     </Box>
                   ) : (
                     <Stack
@@ -222,17 +217,9 @@ export function SharedChat() {
                         {toMessageParts(message.content, message.charts).map(
                           (part, index) =>
                             part.type === 'text' ? (
-                              <Typography
-                                key={index}
-                                variant="body2"
-                                component="p"
-                                sx={{
-                                  whiteSpace: 'pre-line',
-                                  mt: index > 0 ? 1.5 : 0,
-                                }}
-                              >
-                                {part.text}
-                              </Typography>
+                              <Box key={index} sx={{ mt: index > 0 ? 1.5 : 0 }}>
+                                <MarkdownText text={part.text} />
+                              </Box>
                             ) : (
                               <MessageChart
                                 key={index}

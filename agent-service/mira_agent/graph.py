@@ -1,25 +1,22 @@
 """LangGraph graph for the chat agent.
 
-One node for now: the model answers with the system prompt and the thread so
-far. Tools, routing and per-marketplace-agent prompts attach here later without
-changing the streaming layer in `app.py`.
+The model answers with the selected agent's system prompt and the thread so
+far. Its tools run through a normal tool-calling loop: the model asks, the tool
+node executes, the model continues with the results. The caller picks the tool
+set, so the web agents never see SQL tools and the database agent never sees a
+web tool.
 """
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import SystemMessage
+from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import MessagesState
+from langgraph.prebuilt import ToolNode, tools_condition
 
+from .agents import WEB_SYSTEM_PROMPT
 from .config import Settings
-
-SYSTEM_PROMPT = (
-    "You are Mira, an assistant inside a workspace product. "
-    "Answer in the language the user writes in. "
-    "Be concise and practical: short paragraphs, numbered steps when they help. "
-    "You have no tools yet, so never claim you searched, ran code or opened a "
-    "file."
-)
 
 
 def build_model(settings: Settings, session_id: str) -> BaseChatModel:
@@ -41,24 +38,43 @@ def build_model(settings: Settings, session_id: str) -> BaseChatModel:
         base_url=settings.base_url,
         timeout=settings.request_timeout,
         default_headers=headers,
+        # A custom base URL turns LangChain's automatic usage streaming off, so
+        # ask for it explicitly: the final chunk then carries the provider's
+        # real input/output token counts for billing.
+        stream_usage=True,
     )
 
 
-def build_graph(model: BaseChatModel):
+def build_graph(
+    model: BaseChatModel,
+    tools: list[BaseTool] | None = None,
+    system_prompt: str = WEB_SYSTEM_PROMPT,
+):
     """Compile the graph for one run.
 
     Building per request is cheap and keeps the model bound to the thread's
-    session header.
+    session header. `tools` is exactly what the selected agent may call.
     """
+    tools = tools or []
+    bound = model.bind_tools(tools) if tools else model
 
     async def answer(state: MessagesState) -> dict:
-        response = await model.ainvoke(
-            [SystemMessage(content=SYSTEM_PROMPT), *state["messages"]]
+        response = await bound.ainvoke(
+            [SystemMessage(content=system_prompt), *state["messages"]]
         )
         return {"messages": [response]}
 
     graph = StateGraph(MessagesState)
     graph.add_node("answer", answer)
     graph.add_edge(START, "answer")
-    graph.add_edge("answer", END)
+
+    if tools:
+        graph.add_node("tools", ToolNode(tools))
+        graph.add_conditional_edges(
+            "answer", tools_condition, {"tools": "tools", END: END}
+        )
+        graph.add_edge("tools", "answer")
+    else:
+        graph.add_edge("answer", END)
+
     return graph.compile()

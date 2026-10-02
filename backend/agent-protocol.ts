@@ -8,6 +8,11 @@ export const agentStatuses = [
   'thinking',
   'executing',
   'tool_calling',
+  'searching',
+  'searching_documents',
+  'reading',
+  'fetching',
+  'querying',
   'waiting',
   'retrying',
   'completed',
@@ -17,10 +22,21 @@ export type AgentStatus = (typeof agentStatuses)[number]
 
 /** What the agent emits while it works on one reply. */
 export type AgentEvent =
-  | { type: 'status'; status: AgentStatus }
+  | {
+      type: 'status'
+      status: AgentStatus
+      /** Extra context, e.g. the site being fetched. */
+      detail?: string
+    }
   | { type: 'text'; delta: string }
   | { type: 'chart'; chart: import('./chat-store').ChatChart }
-  | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | {
+      type: 'usage'
+      /** Model that reported the counts; `mock` for the canned agent. */
+      model: string
+      inputTokens: number
+      outputTokens: number
+    }
 
 export type AgentTurn = {
   role: import('./chat-store').ChatRole
@@ -38,4 +54,9 @@ export type AgentRunInput = {
   threadId?: string
   /** Answers from the mock and skips the model when set to `mock`. */
   agentMode?: 'live' | 'mock'
+  /**
+   * Documents of the project the conversation lives in, for the Document
+   * Analyst. Other agents never receive them.
+   */
+  knowledge?: import('./project-store').AgentKnowledge | null
 }

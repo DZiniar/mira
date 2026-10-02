@@ -15,7 +15,7 @@ import { Settings } from './pages/Settings'
 import { SharedChat } from './pages/SharedChat'
 import { Usage } from './pages/Usage'
 import { AgentsPage } from './pages/documents/AgentsPage'
-import { DocumentsPage } from './pages/documents/DocumentsPage'
+import { ProjectPage } from './pages/documents/ProjectPage'
 import { ProjectsPage } from './pages/documents/ProjectsPage'
 import { DemoPage } from './pages/auth/DemoPage'
 import { LoginPage } from './pages/auth/LoginPage'
@@ -49,8 +49,19 @@ function ThemedApp() {
                   <Route path="analytics" element={<Analytics />} />
                 </Route>
                 <Route path="documents">
-                  <Route index element={<DocumentsPage />} />
-                  <Route path="projects" element={<ProjectsPage />} />
+                  <Route
+                    index
+                    element={<Navigate to="/dashboard" replace />}
+                  />
+                  <Route path="projects">
+                    <Route index element={<ProjectsPage />} />
+                    <Route path=":projectId" element={<ProjectPage />} />
+                    <Route
+                      path=":projectId/chat/:threadId"
+                      element={<Dashboard />}
+                    />
+                    <Route path=":projectId/chat" element={<Dashboard />} />
+                  </Route>
                   <Route path="agents" element={<AgentsPage />} />
                 </Route>
                 <Route path="settings" element={<Settings />} />

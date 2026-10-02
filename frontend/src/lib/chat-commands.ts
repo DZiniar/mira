@@ -20,6 +20,34 @@ export const chatCommands = [
     name: 'stop',
     description: 'Stop the reply in progress',
   },
+  {
+    name: 'dark',
+    description: 'Switch to the dark theme',
+  },
+  {
+    name: 'light',
+    description: 'Switch to the light theme',
+  },
+  {
+    name: 'usage',
+    description: 'Open usage and token billing',
+  },
+  {
+    name: 'analytics',
+    description: 'Open workspace analytics',
+  },
+  {
+    name: 'agents',
+    description: 'Open the agent marketplace',
+  },
+  {
+    name: 'projects',
+    description: 'Open projects',
+  },
+  {
+    name: 'settings',
+    description: 'Open settings',
+  },
 ] as const
 
 export type ChatCommand = (typeof chatCommands)[number]

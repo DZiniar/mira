@@ -12,6 +12,8 @@
     "lint": "oxlint",
     "preview": "vite preview frontend",
     "auth:migrate": "tsx backend/migrate.ts",
+    "seed:demo": "tsx backend/seed-demo-databases.ts",
+    "parse:files": "tsx backend/parse-project-files.ts",
     "start:api": "tsx backend/index.ts"
   },
   "dependencies": {
@@ -28,9 +30,14 @@
     "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
     "hono": "^4.13.19",
+    "mammoth": "^1.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.5",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "unpdf": "^2.2.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

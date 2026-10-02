@@ -155,6 +155,7 @@ export async function* runRemoteAgent(
         history: input.history,
         agentId: input.agentId,
         threadId: input.threadId ?? null,
+        knowledge: input.knowledge ?? null,
       }),
       signal: controller.signal,
     })

@@ -20,6 +20,8 @@ Landing page and auth shell for **Mira**, an AI agent for conversations that lea
 npm install
 cp .env.example .env       # then fill BETTER_AUTH_SECRET and OPENCODE_API_KEY
 npm run auth:migrate       # create/update auth tables in ./data/auth.db
+npm run seed:demo          # generate three demo SQLite databases (1000 users each)
+npm run parse:files        # backfill Markdown copies for already uploaded project files
 npm run dev                # Vite + API + agent service together
 npm run dev:web            # frontend only (proxies /api to :3000)
 npm run dev:server         # API only
@@ -52,8 +54,12 @@ agent-service/
   uv.lock             pinned versions
   mira_agent/
     app.py            FastAPI: /health and the NDJSON `POST /run` stream
-    graph.py          LangGraph: system prompt, model, answer node
-    config.py         env: OpenCode Go, model, timeout
+    graph.py          LangGraph: selected agent's prompt, model, answer/tools nodes
+    agents.py         agent profiles: prompt + tool set per marketplace id
+    tools.py          web tools: search_web (SearXNG JSON) and fetch_page
+    database_tools.py read-only SQL tools over the three demo databases
+    document_tools.py project knowledge: catalog, keyword search, part reader
+    config.py         env: OpenCode Go, SearXNG, demo SQL limits, timeouts
 backend/
   agent.ts            agent seam: mock, or the Python service when configured
   agent-client.ts     NDJSON client for the Python service
@@ -63,10 +69,17 @@ backend/
   config.ts           env parsing and provider availability
   db.ts               shared SQLite connection for auth and chat
   chat-store.ts       chat schema, thread list/read, message writes
+  project-store.ts    project and file schema, project list/create, project with chats and files
+  file-storage.ts     converts uploads to Markdown; reads/removes only legacy originals
+  markdown.ts         converts uploaded .txt/.md/.pdf/.docx files to Markdown
   index.ts            Node server entry
   migrate.ts          applies the Better Auth and chat schemas
+  parse-project-files.ts  backfills Markdown copies for legacy uploads
+  seed-demo-databases.ts  generates the three demo SQLite databases for the agent
+  demo-data/          schema and seed generators for recruiting, commerce and support
   middleware/         session lookup, requireSession and requireAdmin guards
   routes/chat.ts      chat API: reply stream and conversation history
+  routes/projects.ts  project API: list, create, detail with chats, file upload/download/delete
   routes/usage.ts     personal usage totals and chart series for the signed-in user
 frontend/
   index.html          Vite entry document
@@ -81,12 +94,42 @@ frontend/
     lib/                better-auth client, public config, progress hooks, chat transport, chart types, thread history
     sections/           landing sections (hero, features, how it works, FAQ, CTA)
     pages/              Landing page composition
+    pages/documents/    projects list, project detail, agent marketplace, documents placeholder
     pages/auth/         /login, /signup, /demo + shared auth layout
     theme.ts            MUI theme: palette, typography (Allo), component defaults
     index.css           global resets, focus, motion preferences
 ```
 
 The shared `package.json`, `.env` and `node_modules` stay at the project root (`demo1/`); backend and frontend are separate source folders, not separate packages. The Python agent service sits next to them in `agent-service/` with its own `pyproject.toml` and `uv.lock`, and reads the same root `.env`.
+
+## Demo databases
+
+`npm run seed:demo` writes three independent SQLite files to `./data/demo` (override with `DEMO_DB_DIR`) plus a `manifest.json` that describes each database, its purpose, tables, row counts and sample questions. Every database has exactly 1000 rows in `users` and all related records. The seed is deterministic apart from timestamps, which stay relative to the run time; it replaces existing files, so every run tells the same story.
+
+| File | Purpose | `users` are | Main tables |
+| --- | --- | --- | --- |
+| `recruiting.db` | Job board / applicant tracking | candidates | `users`, `companies`, `jobs`, `applications`, `skills` |
+| `commerce.db` | Online store | customers | `users`, `products`, `orders`, `order_items`, `reviews` |
+| `support.db` | Customer support helpdesk | customers on a plan | `users`, `agents`, `tickets`, `messages` |
+
+The databases use `journal_mode = DELETE`, so each one is a single portable file that an agent can open read-only with Python's `sqlite3` or any SQL client:
+
+```bash
+sqlite3 data/demo/recruiting.db ".tables"
+sqlite3 data/demo/commerce.db "select category, count(*) from products group by 1"
+```
+
+The generator lives in `backend/demo-data/` (one module per database, shared names and dates in `common.ts`); `backend/seed-demo-databases.ts` is the CLI entry point. The Database Investigator agent reads `data/demo/manifest.json` through `list_databases`, inspects `sqlite_master` through `describe_schema`, and queries one database at a time through `run_sql`. SQL is single-statement and read-only (`SELECT` / `WITH`); connections open with `mode=ro` and `PRAGMA query_only`, results are capped by `DEMO_SQL_MAX_ROWS` / `DEMO_SQL_MAX_CHARS`, and long statements stop after `DEMO_SQL_TIMEOUT` seconds. The database agent has no web tools at all.
+
+## Project files
+
+Uploads accept `.txt`, `.md`, `.pdf` and `.docx` (up to `MAX_UPLOAD_MB`). Every upload is converted to Markdown and stored only in `project_files.markdown`; the original file is not kept, so the document lives as a `.md` file (a PDF or DOCX download arrives as `<name>.md`). The file row shows the size of the original upload. Mammoth keeps DOCX headings, lists and tables, PDF text is read page by page with a `---` between pages, and plain text is stored as-is. A file with no readable text (for example a scanned PDF) is rejected with `422` instead of leaving an empty row. `GET /api/projects/:projectId/files/:fileId/markdown` returns the document and the file row opens it in a preview dialog. `npm run parse:files` backfills Markdown for files uploaded before parsing existed, reading their originals from `UPLOAD_DIR`.
+
+## Project knowledge
+
+The Document Analyst answers only from the files of the project its conversation belongs to. On every message the Node API checks that the thread and project are the user's, loads the project's Markdown through `getProjectKnowledge` and sends it to the Python service in the `knowledge` field of `POST /run`; other agents receive `null`. The payload is capped by `AGENT_KNOWLEDGE_MAX_CHARS` (total Markdown characters) and `AGENT_KNOWLEDGE_MAX_FILES`; anything beyond the budget is left out and the agent is told the project was truncated.
+
+In the service, `document_tools.py` splits each file into ~1000-character parts and exposes three tools: `list_documents` (catalog with part counts), `search_documents` (keyword-scored passages with file name and part number) and `read_document` (one part, read on demand). The prompt requires citations as `[file.md, part N]` and forbids answering outside the returned passages. There is no index to rebuild: each run sees the project's current files. The agent has no web tools and cannot see another project's documents. A conversation without a project, or a project without files, gets a plain "no documents attached" answer instead of an invented one.
 
 ## Routes
 
@@ -96,7 +139,10 @@ The shared `package.json`, `.env` and `node_modules` stay at the project root (`
 - `/demo` — start a demo session
 - `/dashboard` — authenticated workspace (new chat); sidebar navigation with the latest conversations on desktop, drawer on mobile
 - `/dashboard/chats/:threadId` — open a saved conversation
-- `/dashboard/usage` — personal usage charts: conversations, messages and tokens
+- `/dashboard/documents/projects` — projects list and creation
+- `/dashboard/documents/projects/:projectId` — one project with its chats and new-chat actions
+- `/dashboard/documents/projects/:projectId/chat[/:threadId]` — chat inside a project (optional `?agent=`)
+- `/dashboard/usage` — personal usage charts plus token billing, split by model
 - `/dashboard/settings` — profile settings
 - `/dashboard/admin/analytics` — workspace analytics (all signed-in users)
 - `*` — redirect to `/`
@@ -105,4 +151,4 @@ The shared `package.json`, `.env` and `node_modules` stay at the project root (`
 
 Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat API. The workspace at `/dashboard` uses a sidebar layout with Chat and Settings, an account menu and a demo badge; conversations are saved per user in SQLite, and the latest three sit under Chat in the sidebar with a Show all toggle.
 
-Chat replies now come from a real model: `agent-service/` is a FastAPI + LangGraph service that streams `status` / `text` / `usage` events as NDJSON over OpenCode Go (`https://opencode.ai/inference/go/openai/v1`). The Node API proxies that stream inside `POST /api/chat/messages`, so auth, persistence and the browser client are unchanged; the artificial mock pacing is skipped for real answers. Settings → Agent has a **Use mock agent** switch that keeps answering from the canned mock without spending tokens; the choice is stored in the browser and sent with each message, and it is locked on when no service is configured. Set `AGENT_SERVICE_URL` and `OPENCODE_API_KEY` in `.env` to use it (the model is picked with `AGENT_MODEL`; the default `hy4-flash-free` is free and zero-retention), or drop `AGENT_SERVICE_URL` to fall back to the mock in `backend/agent.ts`, which still emits statuses, a canned reply, token estimates and demo charts. Asking for a chart, graph, stats or usage in mock mode yields a compact Analytics-style dashboard right in the reply — a KPI row, a bar chart and a topic donut rendered with MUI X Charts from the same sample numbers, entering one block after another; charts are stored with the message and come back on reload, in the shared conversation and (as `[Chart: …]` lines) in the Markdown export.
+Chat replies now come from a real model: `agent-service/` is a FastAPI + LangGraph service that streams `status` / `text` / `usage` events as NDJSON over OpenCode Go (`https://opencode.ai/inference/go/openai/v1`). Agents are separated by functionality: the Research Analyst and Planner get the web tools, where `search_web` queries a self-hosted SearXNG instance (`SEARXNG_URL`, JSON format enabled) and `fetch_page` reads a result, while the `searching` status lists the result domains and `fetching` names the page being read; both stay visible after the answer starts streaming. The Database Investigator gets no web tools: `list_databases`, `describe_schema` and `run_sql` work only with the three seeded SQLite files, and the `querying` status names the database being read. The Document Analyst gets the files of the conversation's project: `list_documents`, `search_documents` and `read_document` search the Markdown the Node API sends with the run, with `searching_documents` and `reading` statuses naming the query or file. The Node API proxies that stream inside `POST /api/chat/messages`, so auth, persistence and the browser client are unchanged; the artificial mock pacing is skipped for real answers. Settings → Agent has a **Use mock agent** switch that keeps answering from the canned mock without spending tokens; the choice is stored in the browser and sent with each message, and it is locked on when no service is configured. Set `AGENT_SERVICE_URL` and `OPENCODE_API_KEY` in `.env` to use it (the model is picked with `AGENT_MODEL`; the default `hy4-flash-free` is free and zero-retention), or drop `AGENT_SERVICE_URL` to fall back to the mock in `backend/agent.ts`, which still emits statuses, a canned reply, token estimates and demo charts. Real model usage is stored per reply in SQLite (`chat_message_usage`, with the model name and provider-reported input/output counts) and billed on `/dashboard/usage`, which lists totals sent/received and a per-model breakdown; the header counter updates immediately from the same `usage` event. Asking for a chart, graph, stats or usage in mock mode yields a compact Analytics-style dashboard right in the reply — a KPI row, a bar chart and a topic donut rendered with MUI X Charts from the same sample numbers, entering one block after another; charts are stored with the message and come back on reload, in the shared conversation and (as `[Chart: …]` lines) in the Markdown export.

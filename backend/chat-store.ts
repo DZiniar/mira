@@ -52,6 +52,8 @@ export type ChatThreadSummary = {
   title: string
   /** Marketplace agent picked for the conversation; `null` for the default. */
   agentId: string | null
+  /** Project the conversation belongs to; `null` for a standalone chat. */
+  projectId: string | null
   preview: string
   createdAt: number
   updatedAt: number
@@ -71,6 +73,17 @@ export type ChatThreadDetail = ChatThreadSummary & {
   messages: ChatThreadMessage[]
 }
 
+/**
+ * Token counts the model reported for one reply, with the model that produced
+ * them. Usage is billing data, so it is stored next to the message that caused
+ * it rather than kept in the browser.
+ */
+export type ChatMessageUsage = {
+  model: string
+  inputTokens: number
+  outputTokens: number
+}
+
 /** Number of characters kept in the list preview of the last message. */
 const PREVIEW_LENGTH = 160
 
@@ -85,6 +98,7 @@ export function initChatSchema(): void {
       user_id TEXT NOT NULL,
       title TEXT NOT NULL,
       agent_id TEXT,
+      project_id TEXT,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     );
@@ -110,6 +124,21 @@ export function initChatSchema(): void {
         REFERENCES chat_threads (id) ON DELETE CASCADE,
       created_at INTEGER NOT NULL
     );
+
+    -- Billing rows, one per assistant reply that reported model usage.
+    CREATE TABLE IF NOT EXISTS chat_message_usage (
+      message_id TEXT PRIMARY KEY
+        REFERENCES chat_messages (id) ON DELETE CASCADE,
+      thread_id TEXT NOT NULL
+        REFERENCES chat_threads (id) ON DELETE CASCADE,
+      model TEXT NOT NULL,
+      input_tokens INTEGER NOT NULL,
+      output_tokens INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS chat_message_usage_thread
+      ON chat_message_usage (thread_id, created_at);
   `)
 
   // Databases created before replies could carry charts get the column added
@@ -128,12 +157,22 @@ export function initChatSchema(): void {
   if (!threadColumns.some((column) => column.name === 'agent_id')) {
     db.exec('ALTER TABLE chat_threads ADD COLUMN agent_id TEXT')
   }
+
+  // Adjacency: conversations started before projects existed have no project.
+  if (!threadColumns.some((column) => column.name === 'project_id')) {
+    db.exec('ALTER TABLE chat_threads ADD COLUMN project_id TEXT')
+  }
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS chat_threads_project_updated
+      ON chat_threads (project_id, updated_at DESC);
+  `)
 }
 
 type ThreadRow = {
   id: string
   title: string
   agent_id: string | null
+  project_id: string | null
   preview: string | null
   created_at: number
   updated_at: number
@@ -164,6 +203,7 @@ function toSummary(row: ThreadRow): ChatThreadSummary {
     id: row.id,
     title: row.title,
     agentId: row.agent_id ?? null,
+    projectId: row.project_id ?? null,
     preview: (row.preview ?? '').slice(0, PREVIEW_LENGTH),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -200,6 +240,14 @@ export type UsageSeriesPoint = {
   conversations: number
 }
 
+/** Token spend of one model in the period, for the billing breakdown. */
+export type UsageModelStats = {
+  model: string
+  inputTokens: number
+  outputTokens: number
+  replies: number
+}
+
 export type UserUsageStats = {
   period: UsagePeriod
   bucket: UsageBucket
@@ -214,6 +262,15 @@ export type UserUsageStats = {
   activeDaysDelta: number
   lastActivity: number | null
   series: UsageSeriesPoint[]
+  /** Tokens the model reported in this period. */
+  tokenInput: number
+  tokenOutput: number
+  tokenReplies: number
+  /** Relative change against the previous period, in percent. */
+  tokenInputDelta: number
+  tokenOutputDelta: number
+  /** Per-model split, largest spend first. */
+  models: UsageModelStats[]
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -245,6 +302,13 @@ function percentDelta(current: number, previous: number): number {
 
 type UsageMessageRow = {
   role: ChatRole
+  created_at: number
+}
+
+type UsageTokenRow = {
+  model: string
+  input_tokens: number
+  output_tokens: number
   created_at: number
 }
 
@@ -296,6 +360,15 @@ export function getUserUsageStats(
     )
     .all(userId, previousStart) as { created_at: number }[]
 
+  const usageRows = db
+    .prepare(
+      `SELECT u.model, u.input_tokens, u.output_tokens, u.created_at
+         FROM chat_message_usage u
+         JOIN chat_threads t ON t.id = u.thread_id
+        WHERE t.user_id = ? AND u.created_at >= ?`,
+    )
+    .all(userId, previousStart) as UsageTokenRow[]
+
   const bucketIndex = (time: number) =>
     Math.min(
       bucketCount - 1,
@@ -309,6 +382,13 @@ export function getUserUsageStats(
   let previousMessages = 0
   const activeDayKeys = new Set<number>()
   const previousDayKeys = new Set<number>()
+
+  let tokenInput = 0
+  let tokenOutput = 0
+  let tokenReplies = 0
+  let previousTokenInput = 0
+  let previousTokenOutput = 0
+  const models = new Map<string, UsageModelStats>()
 
   for (const thread of threads) {
     if (thread.created_at >= periodStart) {
@@ -335,6 +415,29 @@ export function getUserUsageStats(
     else point.sent += 1
   }
 
+  for (const row of usageRows) {
+    if (row.created_at < periodStart) {
+      previousTokenInput += row.input_tokens
+      previousTokenOutput += row.output_tokens
+      continue
+    }
+
+    tokenInput += row.input_tokens
+    tokenOutput += row.output_tokens
+    tokenReplies += 1
+
+    const entry = models.get(row.model) ?? {
+      model: row.model,
+      inputTokens: 0,
+      outputTokens: 0,
+      replies: 0,
+    }
+    entry.inputTokens += row.input_tokens
+    entry.outputTokens += row.output_tokens
+    entry.replies += 1
+    models.set(row.model, entry)
+  }
+
   const previousAvgLength =
     previousConversations > 0 ? previousMessages / previousConversations : 0
   const avgLength = conversations > 0 ? messages / conversations : 0
@@ -355,6 +458,15 @@ export function getUserUsageStats(
     activeDaysDelta: activeDayKeys.size - previousDayKeys.size,
     lastActivity: activity.last,
     series,
+    tokenInput,
+    tokenOutput,
+    tokenReplies,
+    tokenInputDelta: percentDelta(tokenInput, previousTokenInput),
+    tokenOutputDelta: percentDelta(tokenOutput, previousTokenOutput),
+    models: [...models.values()].sort(
+      (a, b) =>
+        b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens),
+    ),
   }
 }
 
@@ -362,10 +474,12 @@ export function getUserUsageStats(
 export function listChatThreads(
   userId: string,
   limit = 50,
+  projectId?: string,
 ): ChatThreadSummary[] {
   const rows = db
     .prepare(
-      `SELECT t.id, t.title, t.agent_id, t.created_at, t.updated_at,
+      `SELECT t.id, t.title, t.agent_id, t.project_id,
+              t.created_at, t.updated_at,
               (SELECT m.content FROM chat_messages m
                 WHERE m.thread_id = t.id
                 ORDER BY m.created_at DESC, m.rowid DESC
@@ -374,10 +488,11 @@ export function listChatThreads(
                 WHERE m.thread_id = t.id) AS message_count
          FROM chat_threads t
         WHERE t.user_id = ?
+          AND (? IS NULL OR t.project_id = ?)
         ORDER BY t.updated_at DESC
         LIMIT ?`,
     )
-    .all(userId, limit) as ThreadRow[]
+    .all(userId, projectId ?? null, projectId ?? null, limit) as ThreadRow[]
 
   return rows.map(toSummary)
 }
@@ -385,7 +500,8 @@ export function listChatThreads(
 function getThreadDetail(threadId: string): ChatThreadDetail | null {
   const row = db
     .prepare(
-      `SELECT t.id, t.title, t.agent_id, t.created_at, t.updated_at,
+      `SELECT t.id, t.title, t.agent_id, t.project_id,
+              t.created_at, t.updated_at,
               (SELECT COUNT(*) FROM chat_messages m
                 WHERE m.thread_id = t.id) AS message_count,
               (SELECT m.content FROM chat_messages m
@@ -463,19 +579,33 @@ export function createChatThread(
   userId: string,
   title: string,
   agentId: string | null = null,
+  projectId: string | null = null,
 ): ChatThreadSummary {
   const id = randomUUID()
   const now = Date.now()
 
-  db.prepare(
-    `INSERT INTO chat_threads (id, user_id, title, agent_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-  ).run(id, userId, title, agentId, now, now)
+  const insert = db.transaction(() => {
+    db.prepare(
+      `INSERT INTO chat_threads
+         (id, user_id, title, agent_id, project_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(id, userId, title, agentId, projectId, now, now)
+
+    // A new conversation brings its project back to the top of the list.
+    if (projectId) {
+      db.prepare('UPDATE projects SET updated_at = ? WHERE id = ?').run(
+        now,
+        projectId,
+      )
+    }
+  })
+  insert()
 
   return {
     id,
     title,
     agentId,
+    projectId,
     preview: '',
     createdAt: now,
     updatedAt: now,
@@ -483,12 +613,19 @@ export function createChatThread(
   }
 }
 
-/** Appends a message and bumps the conversation to the top of the list. */
+/**
+ * Appends a message and bumps the conversation to the top of the list.
+ * `replaceReply` drops the stored answers to the last prompt first, so a
+ * regenerated reply overwrites the previous one instead of being saved next to
+ * it and showing up twice when the conversation is reopened.
+ */
 export function addChatMessage(
   threadId: string,
   role: ChatRole,
   content: string,
   charts: ChatChartPlacement[] = [],
+  usage: ChatMessageUsage | null = null,
+  { replaceReply = false }: { replaceReply?: boolean } = {},
 ): ChatThreadMessage {
   const message: ChatThreadMessage = {
     id: randomUUID(),
@@ -499,6 +636,16 @@ export function addChatMessage(
   }
 
   const insert = db.transaction(() => {
+    // Usage rows cascade with the message they belong to (`foreign_keys` is on).
+    if (replaceReply) {
+      db.prepare(
+        `DELETE FROM chat_messages
+          WHERE thread_id = ? AND role = 'assistant'
+            AND rowid > COALESCE((SELECT MAX(rowid) FROM chat_messages
+                                   WHERE thread_id = ? AND role = 'user'), 0)`,
+      ).run(threadId, threadId)
+    }
+
     db.prepare(
       `INSERT INTO chat_messages
          (id, thread_id, role, content, charts, created_at)
@@ -511,6 +658,24 @@ export function addChatMessage(
       charts.length > 0 ? JSON.stringify(charts) : null,
       message.createdAt,
     )
+
+    // Usage is written with the reply it belongs to, so billing can never
+    // drift from the stored conversation.
+    if (usage) {
+      db.prepare(
+        `INSERT INTO chat_message_usage
+           (message_id, thread_id, model, input_tokens, output_tokens, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      ).run(
+        message.id,
+        threadId,
+        usage.model,
+        Math.max(0, Math.round(usage.inputTokens)),
+        Math.max(0, Math.round(usage.outputTokens)),
+        message.createdAt,
+      )
+    }
+
     db.prepare('UPDATE chat_threads SET updated_at = ? WHERE id = ?').run(
       message.createdAt,
       threadId,

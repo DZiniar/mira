@@ -19,6 +19,13 @@ type DocumentsShellProps = {
   overline?: string
   /** Widens the content frame for pages built from multi-column cards. */
   maxWidth?: 'md' | 'lg'
+  /** Page-level actions shown beside the title, e.g. a primary button. */
+  actions?: ReactNode
+  /**
+   * Keeps the page on one screen and lets the children manage their own
+   * scrolling. Use for dashboards with several panes.
+   */
+  fill?: boolean
   children?: ReactNode
 }
 
@@ -31,31 +38,64 @@ export function DocumentsShell({
   description,
   overline = 'Documents',
   maxWidth = 'md',
+  actions,
+  fill = false,
   children,
 }: DocumentsShellProps) {
   return (
     <Container
       maxWidth={maxWidth}
       component="main"
-      sx={{ flex: 1, py: { xs: 3, md: 4 } }}
+      sx={{
+        flex: 1,
+        py: { xs: 3, md: 4 },
+        ...(fill
+          ? {
+              height: '100%',
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+            }
+          : {}),
+      }}
     >
-      <Box sx={{ mb: { xs: 3, md: 4 } }}>
-        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-          {overline}
-        </Typography>
-        <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
-          {title}
-        </Typography>
-        <Typography
-          variant="body2"
-          component="p"
-          sx={{ color: 'text.secondary', maxWidth: 520 }}
-        >
-          {description}
-        </Typography>
+      <Box
+        sx={{
+          mb: { xs: 3, md: 4 },
+          display: 'flex',
+          gap: 2,
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          flexShrink: 0,
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary' }}>
+            {overline}
+          </Typography>
+          <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
+            {title}
+          </Typography>
+          <Typography
+            variant="body2"
+            component="p"
+            sx={{ color: 'text.secondary', maxWidth: 520 }}
+          >
+            {description}
+          </Typography>
+        </Box>
+
+        {actions && <Box sx={{ flexShrink: 0, pt: { xs: 0.5, md: 1 } }}>{actions}</Box>}
       </Box>
 
-      {children}
+      {fill ? (
+        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          {children}
+        </Box>
+      ) : (
+        children
+      )}
     </Container>
   )
 }

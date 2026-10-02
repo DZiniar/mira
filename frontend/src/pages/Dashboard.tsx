@@ -3,11 +3,13 @@ import {
   Box,
   Button,
   Container,
+  IconButton,
   Paper,
   Stack,
   Typography,
 } from '@mui/material'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowBackRounded } from '@mui/icons-material'
+import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ThreadMessageLike } from '@assistant-ui/react'
 import type { Theme } from '@mui/material/styles'
 import { cardShadow, radii } from '../theme'
@@ -19,6 +21,7 @@ import { Logo } from '../components/Logo'
 import { agentName } from '../lib/agents'
 import { toMessageParts } from '../lib/chat-charts'
 import { setSelectedAgentId } from '../lib/chat-agent'
+import { setSelectedProjectId } from '../lib/chat-project'
 import { useEnterMotion } from '../lib/motion'
 import {
   fetchChatThread,
@@ -70,13 +73,15 @@ function TitleReveal({ title }: { title: string }) {
 }
 
 export function Dashboard() {
-  const { threadId: routeThreadId } = useParams<{ threadId: string }>()
+  const {
+    threadId: routeThreadId,
+    projectId: routeProjectId,
+  } = useParams<{ threadId: string; projectId: string }>()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   // The marketplace opens the chat with `?agent=<id>`; the id is attached to
   // the thread when its first message creates it.
   const requestedAgentId = searchParams.get('agent')
-  const requestedAgentName = agentName(requestedAgentId)
   const [loadedThread, setLoadedThread] = useState<ChatThreadDetail | null>(null)
   const [failedThreadId, setFailedThreadId] = useState<string | null>(null)
   const [newConversationKey, setNewConversationKey] = useState(0)
@@ -88,6 +93,12 @@ export function Dashboard() {
   useEffect(() => {
     setSelectedAgentId(requestedAgentId)
   }, [requestedAgentId])
+
+  // A conversation started from a project is saved inside that project; the
+  // adapter reads the id outside React, so it is mirrored into a store.
+  useEffect(() => {
+    setSelectedProjectId(routeProjectId ?? null)
+  }, [routeProjectId])
 
   // The route owns which conversation is open: `/dashboard` is a new one and
   // `/dashboard/chats/:id` loads a saved thread from the sidebar.
@@ -104,6 +115,12 @@ export function Dashboard() {
     fetchChatThread(routeThreadId).then(
       (thread) => {
         if (cancelled) return
+        // A project route only opens conversations saved in that project.
+        if (routeProjectId && thread.projectId !== routeProjectId) {
+          setFailedThreadId(routeThreadId)
+          setCurrentThreadId(null)
+          return
+        }
         const show = () => {
           if (cancelled) return
           setLoadedThread(thread)
@@ -128,7 +145,7 @@ export function Dashboard() {
       cancelled = true
       if (timer !== undefined) window.clearTimeout(timer)
     }
-  }, [routeThreadId])
+  }, [routeThreadId, routeProjectId])
 
   const isThreadRoute = Boolean(routeThreadId)
   const thread = loadedThread?.id === routeThreadId ? loadedThread : null
@@ -142,7 +159,13 @@ export function Dashboard() {
   const startNewConversation = () => {
     setCurrentThreadId(null)
     setNewConversationKey((key) => key + 1)
-    if (routeThreadId) navigate('/dashboard')
+    if (routeThreadId) {
+      navigate(
+        routeProjectId
+          ? `/dashboard/documents/projects/${routeProjectId}/chat`
+          : '/dashboard',
+      )
+    }
   }
 
   // While a saved thread loads, do not show actions for the previous one.
@@ -152,9 +175,8 @@ export function Dashboard() {
   )
   const title = thread?.title ?? activeSummary?.title ?? ''
   // A saved thread knows its own agent; a new one shows the marketplace pick.
-  const agentLabel = thread
-    ? agentName(thread.agentId)
-    : requestedAgentName
+  const selectedAgentId = thread ? thread.agentId : requestedAgentId
+  const agentLabel = agentName(selectedAgentId)
   // Keep the mounted runtime (and the composer inside it) while the next
   // conversation loads; only swap it once the new thread is ready.
   const providerKey =
@@ -210,6 +232,17 @@ export function Dashboard() {
             spacing={1}
             sx={{ flex: 1, minWidth: 0, alignItems: 'center' }}
           >
+            {routeProjectId && (
+              <IconButton
+                component={RouterLink}
+                to={`/dashboard/documents/projects/${routeProjectId}`}
+                aria-label="Back to project"
+                size="small"
+                sx={{ flexShrink: 0, width: 44, height: 44 }}
+              >
+                <ArrowBackRounded fontSize="small" />
+              </IconButton>
+            )}
             <Box sx={{ flexShrink: 0, display: 'flex' }}>
               <Logo fontSize="1.375rem" />
             </Box>
@@ -252,6 +285,7 @@ export function Dashboard() {
               onNewConversation={startNewConversation}
               loading={loadingThread}
               agentName={agentLabel ?? 'Mira'}
+              agentId={selectedAgentId}
             />
           </ChatProvider>
         )}

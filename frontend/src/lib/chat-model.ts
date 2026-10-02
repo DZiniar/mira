@@ -2,6 +2,7 @@ import type { ChatModelAdapter, ThreadMessage } from '@assistant-ui/react'
 import { streamChatReply } from './chat'
 import { getAgentStatus, setAgentStatus } from './chat-status'
 import { getSelectedAgentId } from './chat-agent'
+import { getSelectedProjectId } from './chat-project'
 import { getAgentMode } from './agent-mode'
 import type { ChatMessagePart } from './chat-charts'
 import {
@@ -10,6 +11,7 @@ import {
   setCurrentThreadId,
 } from './chat-threads'
 import { addTokenUsage } from './token-usage'
+import { invalidateUsage } from './usage-stats'
 
 /**
  * Set by the "Regenerate" action, read by the next run. The runtime gives the
@@ -63,6 +65,7 @@ export const miraChatModel: ChatModelAdapter = {
       for await (const event of streamChatReply(textOf(lastUserMessage), {
         threadId,
         agentId: getSelectedAgentId(),
+        projectId: getSelectedProjectId(),
         agentMode: getAgentMode(),
         regenerate,
         signal: abortSignal,
@@ -74,12 +77,15 @@ export const miraChatModel: ChatModelAdapter = {
         }
 
         if (event.type === 'status') {
-          setAgentStatus(event.status)
+          setAgentStatus(event.status, event.detail ?? null)
           continue
         }
 
         if (event.type === 'usage') {
-          addTokenUsage(event.inputTokens, event.outputTokens)
+          addTokenUsage(event.inputTokens, event.outputTokens, event.model)
+          // The server saved this usage with the reply, so the Usage page's
+          // cached billing totals are now stale.
+          invalidateUsage()
           continue
         }
 

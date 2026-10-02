@@ -27,7 +27,6 @@ import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import type { UsagePeriod, UserUsageStats } from '../lib/api'
 import { useColorMode } from '../lib/color-mode-context'
-import { useTokenUsage } from '../lib/token-usage'
 import { getCachedUsage, loadUsage } from '../lib/usage-stats'
 import {
   accentAlpha,
@@ -81,7 +80,6 @@ const chartSx = {
 export function Usage() {
   const { mode } = useColorMode()
   const colors = chartColors[mode]
-  const tokens = useTokenUsage()
   const [period, setPeriod] = useState<UsagePeriod>('30d')
   // The workspace prefetches the default period, so the first paint already
   // has numbers; a cold cache falls back to skeleton lines, not dashes.
@@ -133,11 +131,17 @@ export function Usage() {
     null,
   )
 
-  const totalTokens = tokens.inputTokens + tokens.outputTokens
+  // Billing comes from the server: every stored reply carries the model that
+  // reported its token counts, so totals survive a browser reset.
+  const tokenInput = shown?.tokenInput ?? 0
+  const tokenOutput = shown?.tokenOutput ?? 0
+  const totalTokens = tokenInput + tokenOutput
+  const tokenReplies = shown?.tokenReplies ?? 0
+  const models = shown?.models ?? []
   const sentShare =
-    totalTokens > 0 ? Math.round((tokens.inputTokens / totalTokens) * 100) : 0
+    totalTokens > 0 ? Math.round((tokenInput / totalTokens) * 100) : 0
   const receivedShare = totalTokens > 0 ? 100 - sentShare : 0
-  const replyWord = tokens.replies === 1 ? 'reply' : 'replies'
+  const replyWord = tokenReplies === 1 ? 'reply' : 'replies'
   const avgLength =
     shown && shown.conversations > 0
       ? shown.messages / shown.conversations
@@ -333,8 +337,8 @@ export function Usage() {
 
         <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
           <ChartHeading
-            title="Token breakdown"
-            subtitle={`From ${tokens.replies} ${replyWord} finished in this browser`}
+            title="Token billing"
+            subtitle={`${numberFormat.format(totalTokens)} tokens reported by the model across ${tokenReplies} ${replyWord}`}
           />
           <Box
             role="img"
@@ -351,13 +355,13 @@ export function Usage() {
                   data: [
                     {
                       id: 'sent',
-                      value: tokens.inputTokens,
+                      value: tokenInput,
                       label: 'Sent',
                       color: colors[0],
                     },
                     {
                       id: 'received',
-                      value: tokens.outputTokens,
+                      value: tokenOutput,
                       label: 'Received',
                       color: colors[3],
                     },
@@ -371,23 +375,49 @@ export function Usage() {
             <TokenRow
               color={colors[0]}
               label="Sent to Mira"
-              value={tokens.inputTokens}
+              value={tokenInput}
               share={sentShare}
             />
             <TokenRow
               color={colors[3]}
               label="Received from Mira"
-              value={tokens.outputTokens}
+              value={tokenOutput}
               share={receivedShare}
             />
           </Stack>
+
+          {models.length > 0 && (
+            <>
+              <Divider sx={{ my: 2 }} />
+              <Typography
+                variant="caption"
+                component="p"
+                sx={{ color: 'text.secondary', fontWeight: 600, mb: 1 }}
+              >
+                Billing by model
+              </Typography>
+              <Stack spacing={1}>
+                {models.map((model) => (
+                  <ModelRow
+                    key={model.model}
+                    model={model.model}
+                    inputTokens={model.inputTokens}
+                    outputTokens={model.outputTokens}
+                    replies={model.replies}
+                    totalTokens={totalTokens}
+                  />
+                ))}
+              </Stack>
+            </>
+          )}
+
           <Typography
             variant="caption"
             component="p"
             sx={{ color: 'text.secondary', mt: 2 }}
           >
-            Token totals are stored locally in this browser, so another device
-            or a cleared browser starts from zero.
+            Counts are reported by the model and saved with each reply on the
+            server.
           </Typography>
         </Paper>
       </Box>
@@ -496,7 +526,7 @@ export function Usage() {
         sx={{ color: 'text.secondary', mt: 3 }}
       >
         Conversation and message counts come from your saved history. Token
-        totals live in this browser only.
+        totals are the usage reported by each model and billed per reply.
       </Typography>
     </Container>
   )
@@ -577,6 +607,57 @@ function TokenRow({ color, label, value, share }: TokenRowProps) {
         sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
       >
         {numberFormat.format(value)} · {share}%
+      </Typography>
+    </Stack>
+  )
+}
+
+type ModelRowProps = {
+  model: string
+  inputTokens: number
+  outputTokens: number
+  replies: number
+  totalTokens: number
+}
+
+/** One model's line in the billing breakdown. */
+function ModelRow({
+  model,
+  inputTokens,
+  outputTokens,
+  replies,
+  totalTokens,
+}: ModelRowProps) {
+  const total = inputTokens + outputTokens
+  const share = totalTokens > 0 ? Math.round((total / totalTokens) * 100) : 0
+
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ alignItems: 'baseline', justifyContent: 'space-between' }}
+    >
+      <Box sx={{ minWidth: 0 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            fontFamily: 'monospace',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {model}
+        </Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          {numberFormat.format(replies)} {replies === 1 ? 'reply' : 'replies'}
+        </Typography>
+      </Box>
+      <Typography
+        variant="body2"
+        sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
+      >
+        {numberFormat.format(total)} · {share}%
       </Typography>
     </Stack>
   )

@@ -6,10 +6,15 @@ const apiBase = import.meta.env.VITE_API_URL ?? ''
 /** One event of the newline-delimited JSON stream returned by the API. */
 export type ChatEvent =
   | { type: 'thread'; threadId: string; title: string }
-  | { type: 'status'; status: AgentRunStatus }
+  | { type: 'status'; status: AgentRunStatus; detail?: string }
   | { type: 'text'; delta: string }
   | { type: 'chart'; chart: ChatChart }
-  | { type: 'usage'; inputTokens: number; outputTokens: number }
+  | {
+      type: 'usage'
+      model: string
+      inputTokens: number
+      outputTokens: number
+    }
 
 function isTokenCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
@@ -34,7 +39,13 @@ function parseEvent(line: string): ChatEvent | null {
     return { type: 'thread', threadId: event.threadId, title: event.title }
   }
   if (event.type === 'status' && isAgentStatus(event.status)) {
-    return { type: 'status', status: event.status }
+    return {
+      type: 'status',
+      status: event.status,
+      ...(typeof event.detail === 'string' && event.detail.trim()
+        ? { detail: event.detail }
+        : {}),
+    }
   }
   if (event.type === 'text' && typeof event.delta === 'string') {
     return { type: 'text', delta: event.delta }
@@ -49,6 +60,10 @@ function parseEvent(line: string): ChatEvent | null {
   ) {
     return {
       type: 'usage',
+      model:
+        typeof event.model === 'string' && event.model.trim()
+          ? event.model
+          : 'unknown',
       inputTokens: event.inputTokens,
       outputTokens: event.outputTokens,
     }
@@ -66,6 +81,7 @@ export async function* streamChatReply(
   {
     threadId,
     agentId,
+    projectId,
     regenerate,
     agentMode,
     signal,
@@ -74,6 +90,8 @@ export async function* streamChatReply(
     threadId?: string | null
     /** Marketplace agent for a new conversation; ignored by existing threads. */
     agentId?: string | null
+    /** Project that owns a new conversation; ignored by existing threads. */
+    projectId?: string | null
     /** Ask for another answer to the last stored prompt, without saving it twice. */
     regenerate?: boolean
     /** Mock keeps the canned agent and spends no tokens. */
@@ -88,6 +106,7 @@ export async function* streamChatReply(
       message,
       ...(threadId ? { threadId } : {}),
       ...(agentId ? { agentId } : {}),
+      ...(projectId ? { projectId } : {}),
       ...(regenerate ? { regenerate: true } : {}),
       ...(agentMode ? { agentMode } : {}),
     }),

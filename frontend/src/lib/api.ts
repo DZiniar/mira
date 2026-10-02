@@ -25,6 +25,14 @@ export type UsageSeriesPoint = {
   conversations: number
 }
 
+/** Token spend of one model in the period, for the billing breakdown. */
+export type UsageModelStats = {
+  model: string
+  inputTokens: number
+  outputTokens: number
+  replies: number
+}
+
 export type UserUsageStats = {
   period: UsagePeriod
   bucket: UsageBucket
@@ -38,6 +46,12 @@ export type UserUsageStats = {
   activeDaysDelta: number
   lastActivity: number | null
   series: UsageSeriesPoint[]
+  tokenInput: number
+  tokenOutput: number
+  tokenReplies: number
+  tokenInputDelta: number
+  tokenOutputDelta: number
+  models: UsageModelStats[]
 }
 
 const apiBase = import.meta.env.VITE_API_URL ?? ''

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Box,
   Button,
@@ -7,14 +8,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import {
-  CompareArrowsRounded,
-  InsightsOutlined,
-  MailOutlineRounded,
-  SendRounded,
-  StopRounded,
-  TodayRounded,
-} from '@mui/icons-material'
+import { SendRounded, StopRounded } from '@mui/icons-material'
 import {
   AuiIf,
   ComposerPrimitive,
@@ -26,11 +20,15 @@ import {
   type DataMessagePartProps,
   type ThreadMessage,
 } from '@assistant-ui/react'
+import { useAuth } from '../../auth/useAuth'
+import { starterPromptsFor } from '../../lib/agent-starters'
 import { chartPartIndex, type ChatChart } from '../../lib/chat-charts'
 import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
+import { useColorMode } from '../../lib/color-mode-context'
 import { prefersReducedMotion } from '../../lib/motion'
+import { runThemeTransition } from '../../lib/theme-transition'
 import {
   chatCommandsHelp,
   matchingChatCommands,
@@ -38,6 +36,7 @@ import {
   type ChatCommand,
 } from '../../lib/chat-commands'
 import { AgentStatus } from './AgentStatus'
+import { MarkdownText } from './MarkdownText'
 import { TypingDot } from '../TypingDot'
 import {
   AssistantMessageActions,
@@ -73,29 +72,6 @@ const assistantBubble = {
   maxWidth: '82%',
 } as const
 
-const starterPrompts = [
-  {
-    icon: TodayRounded,
-    label: 'Plan my week',
-    prompt: 'Help me plan my week and pick the top three priorities.',
-  },
-  {
-    icon: MailOutlineRounded,
-    label: 'Draft an email',
-    prompt: 'Draft a friendly follow-up email to a client.',
-  },
-  {
-    icon: CompareArrowsRounded,
-    label: 'Compare options',
-    prompt: 'Compare two options for me and recommend one.',
-  },
-  {
-    icon: InsightsOutlined,
-    label: 'Chart activity',
-    prompt: 'Show the workspace activity for the last 30 days as charts.',
-  },
-] as const
-
 /** Text of the newest assistant reply, used by the `/copy` command. */
 function lastAssistantText(messages: readonly ThreadMessage[]): string {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
@@ -114,13 +90,20 @@ function lastAssistantText(messages: readonly ThreadMessage[]): string {
 }
 
 function MessageText() {
+  const text = useAuiState((state) =>
+    state.part.type === 'text' ? state.part.text : '',
+  )
+  const streaming = useAuiState(
+    (state) => state.part.status?.type === 'running',
+  )
+
   return (
-    <Typography component="p" variant="body2" sx={{ whiteSpace: 'pre-line' }}>
-      <MessagePartPrimitive.Text />
+    <>
+      <MarkdownText text={text} streaming={streaming} />
       <MessagePartPrimitive.InProgress>
         <TypingDot sx={{ marginInlineStart: 0.5 }} />
       </MessagePartPrimitive.InProgress>
-    </Typography>
+    </>
   )
 }
 
@@ -190,14 +173,19 @@ function UserEditComposer() {
 }
 
 function UserMessage() {
+  const { session } = useAuth()
+  const userName = session?.user.name.trim() || 'You'
   const isEditing = useAuiState((state) => state.message.composer.isEditing)
   if (isEditing) return <UserEditComposer />
 
   return (
     <MessagePrimitive.Root>
       <Stack
+        direction="row"
+        spacing={1.5}
         sx={{
-          alignItems: 'flex-end',
+          alignItems: 'flex-start',
+          justifyContent: 'flex-end',
           // A question opens a new turn: the list keeps 8 px inside a
           // question/answer pair and 24 px before the next question.
           mt: 2,
@@ -208,10 +196,41 @@ function UserMessage() {
             },
         }}
       >
-        <Box sx={userBubble}>
-          <MessagePrimitive.Parts components={messageParts} />
+        <Stack sx={{ alignItems: 'flex-end', minWidth: 0, flex: 1 }}>
+          <Typography
+            variant="caption"
+            component="p"
+            sx={{
+              mb: 0.5,
+              mr: 0.5,
+              color: 'text.secondary',
+              fontWeight: 600,
+            }}
+          >
+            {userName}
+          </Typography>
+          <Box sx={userBubble}>
+            <MessagePrimitive.Parts components={messageParts} />
+          </Box>
+          <UserMessageActions />
+        </Stack>
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 32,
+            height: 32,
+            flexShrink: 0,
+            borderRadius: `${radii.control}px`,
+            backgroundColor: 'primary.main',
+            color: 'primary.contrastText',
+            display: 'grid',
+            placeItems: 'center',
+            fontSize: '0.875rem',
+            fontWeight: 600,
+          }}
+        >
+          {userName.trim().charAt(0).toUpperCase() || 'Y'}
         </Box>
-        <UserMessageActions />
       </Stack>
     </MessagePrimitive.Root>
   )
@@ -233,6 +252,16 @@ function AssistantMessage({ agentName }: { agentName: string }) {
 
   // Before the first token the bubble holds the agent status instead of text.
   const showStatus = !hasContent && status !== 'idle' && status !== 'completed'
+  // Tool work can also start after some text; keep its status visible then.
+  const showActivity =
+    hasContent &&
+    isRunning &&
+    (status === 'searching' ||
+      status === 'searching_documents' ||
+      status === 'reading' ||
+      status === 'fetching' ||
+      status === 'querying' ||
+      status === 'tool_calling')
   // An interrupted run that produced no content leaves nothing worth a bubble.
   if (!hasContent && (isInterrupted || (isRunning && !showStatus))) return null
 
@@ -291,6 +320,11 @@ function AssistantMessage({ agentName }: { agentName: string }) {
           >
             {hasContent ? (
               <>
+                {showActivity && (
+                  <Box sx={{ mb: 1 }}>
+                    <AgentStatus />
+                  </Box>
+                )}
                 <MessagePrimitive.Parts components={messageParts} />
                 {isInterrupted && (
                   <Typography
@@ -313,7 +347,7 @@ function AssistantMessage({ agentName }: { agentName: string }) {
   )
 }
 
-function EmptyThread() {
+function EmptyThread({ agentId }: { agentId?: string | null | undefined }) {
   return (
     <ThreadPrimitive.Empty>
       <Stack
@@ -351,7 +385,7 @@ function EmptyThread() {
             mt: 1,
           }}
         >
-          {starterPrompts.map(({ icon: Icon, label, prompt }) => (
+          {starterPromptsFor(agentId).map(({ icon: Icon, label, prompt }) => (
             <ThreadPrimitive.Suggestion
               key={label}
               prompt={prompt}
@@ -380,10 +414,14 @@ function EmptyThread() {
 
 function CommandMenu({
   commands,
+  activeName,
   onSelect,
+  onHover,
 }: {
   commands: readonly ChatCommand[]
+  activeName: string | null
   onSelect: (command: ChatCommand) => void
+  onHover: (command: ChatCommand) => void
 }) {
   return (
     <Box
@@ -411,8 +449,10 @@ function CommandMenu({
           key={command.name}
           component="button"
           type="button"
+          aria-current={command.name === activeName ? 'true' : undefined}
           // Keep the caret in the composer while picking with the mouse.
           onMouseDown={(event) => event.preventDefault()}
+          onMouseEnter={() => onHover(command)}
           onClick={() => onSelect(command)}
           sx={{
             display: 'flex',
@@ -425,7 +465,8 @@ function CommandMenu({
             border: 0,
             borderTop: index === 0 ? 0 : '1px solid',
             borderColor: 'divider',
-            backgroundColor: 'transparent',
+            backgroundColor:
+              command.name === activeName ? 'action.selected' : 'transparent',
             font: 'inherit',
             textAlign: 'start',
             cursor: 'pointer',
@@ -460,9 +501,17 @@ function Composer({
   disabled?: boolean | undefined
 }) {
   const aui = useAui()
+  const navigate = useNavigate()
+  const { mode, setPreference } = useColorMode()
+  const composerRef = useRef<HTMLDivElement>(null)
   const text = useAuiState((state) => state.thread.composer.text)
   const [notice, setNotice] = useState<string | null>(null)
+  const [highlighted, setHighlighted] = useState<string | null>(null)
   const matchingCommands = matchingChatCommands(text)
+  const activeCommandName =
+    matchingCommands.find((command) => command.name === highlighted)?.name ??
+    matchingCommands[0]?.name ??
+    null
 
   const appendAssistant = (message: string) => {
     aui.thread.append({
@@ -505,6 +554,38 @@ function Composer({
         )
         return
       }
+      case 'dark':
+      case 'light': {
+        if (mode === command.name) {
+          appendAssistant(`The ${command.name} theme is already on.`)
+          return
+        }
+        // Reuse the same circular reveal as the header toggle, growing from
+        // the composer the command was typed in.
+        const rect = composerRef.current?.getBoundingClientRect()
+        runThemeTransition(
+          () => setPreference(command.name),
+          rect
+            ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+            : undefined,
+        )
+        return
+      }
+      case 'usage':
+        navigate('/dashboard/usage')
+        return
+      case 'analytics':
+        navigate('/dashboard/admin/analytics')
+        return
+      case 'agents':
+        navigate('/dashboard/documents/agents')
+        return
+      case 'projects':
+        navigate('/dashboard/documents/projects')
+        return
+      case 'settings':
+        navigate('/dashboard/settings')
+        return
     }
   }
 
@@ -517,6 +598,13 @@ function Composer({
     // A lone slash only opens the command menu; Enter should not send it.
     if (draft === '/') {
       event.preventDefault()
+      // After Tab picked an entry, Enter runs that pick.
+      if (highlighted) {
+        const picked = matchingCommands.find(
+          (command) => command.name === highlighted,
+        )
+        if (picked) runCommand(picked)
+      }
       return true
     }
 
@@ -525,6 +613,16 @@ function Composer({
 
     event.preventDefault()
     if (resolution.type === 'unknown') {
+      // The typed prefix matches more than one command: Enter takes the
+      // highlighted entry instead of reporting the draft as unknown.
+      const highlightedCommand =
+        matchingCommands.find((command) => command.name === highlighted) ??
+        matchingCommands[0]
+      if (highlightedCommand) {
+        runCommand(highlightedCommand)
+        return true
+      }
+
       aui.thread.composer().setText('')
       appendAssistant(
         `Unknown command ${resolution.input}. Type /help to see the available commands.`,
@@ -536,8 +634,44 @@ function Composer({
     return true
   }
 
+  /**
+   * Tab picks from the open command menu. It cycles the highlight when the
+   * prefix matches several commands, and runs the only match at once.
+   */
+  const handleComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) {
+      return
+    }
+    if (disabled || matchingCommands.length === 0) return
+
+    const only = matchingCommands.length === 1
+    // Shift+Tab walks backwards; with a single match it keeps the normal
+    // focus move so the user can still leave the composer.
+    if (only && event.shiftKey) return
+
+    event.preventDefault()
+    if (only) {
+      runCommand(matchingCommands[0])
+      return
+    }
+
+    const current = matchingCommands.findIndex(
+      (command) => command.name === activeCommandName,
+    )
+    const step = event.shiftKey ? -1 : 1
+    const nextIndex =
+      current === -1
+        ? step === 1
+          ? 0
+          : matchingCommands.length - 1
+        : (current + step + matchingCommands.length) %
+          matchingCommands.length
+    setHighlighted(matchingCommands[nextIndex].name)
+  }
+
   return (
     <Box
+      ref={composerRef}
       sx={{
         position: 'relative',
         px: { xs: 2, md: 3 },
@@ -603,7 +737,12 @@ function Composer({
       }}
     >
       {matchingCommands.length > 0 && !disabled && (
-        <CommandMenu commands={matchingCommands} onSelect={runCommand} />
+        <CommandMenu
+          commands={matchingCommands}
+          activeName={activeCommandName}
+          onSelect={runCommand}
+          onHover={(command) => setHighlighted(command.name)}
+        />
       )}
       <ComposerPrimitive.Root
         onSubmit={(event) => {
@@ -616,6 +755,7 @@ function Composer({
           rows={1}
           maxRows={6}
           disabled={disabled}
+          onKeyDown={handleComposerKeyDown}
         />
         <AuiIf condition={(state) => state.thread.isRunning}>
           <ComposerPrimitive.Cancel aria-label="Stop generating">
@@ -641,8 +781,7 @@ function Composer({
         component="p"
         sx={{ mt: 1, color: 'text.secondary' }}
       >
-        The agent is not connected yet; replies are streamed by the API. Type /
-        for commands.
+        Replies come from the agent. Type / for commands.
       </Typography>
       <Snackbar
         open={notice !== null}
@@ -732,11 +871,14 @@ export function ChatThread({
   onNewConversation,
   loading = false,
   agentName = 'Mira',
+  agentId,
 }: {
   onNewConversation?: (() => void) | undefined
   loading?: boolean | undefined
   /** Agent label shown above each assistant bubble. */
   agentName?: string | undefined
+  /** Marketplace id of the selected agent; picks the empty-thread starters. */
+  agentId?: string | null | undefined
 }) {
   return (
     <Box sx={{ flex: 1, minHeight: 0 }}>
@@ -760,7 +902,7 @@ export function ChatThread({
               <ThreadSkeleton />
             ) : (
               <>
-                <EmptyThread />
+                <EmptyThread agentId={agentId} />
                 <Stack spacing={1}>
                   <ThreadPrimitive.Messages>
                     {({ message }) =>

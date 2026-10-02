@@ -28,6 +28,16 @@ class Settings:
     model: str
     org_id: str | None
     request_timeout: float
+    searxng_url: str
+    searxng_auth: str | None
+    http_timeout: float
+    searxng_results: int
+    fetch_max_chars: int
+    project_dir: Path
+    demo_db_dir: Path
+    demo_sql_max_rows: int
+    demo_sql_max_chars: int
+    demo_sql_timeout: float
 
 
 def _float_env(name: str, default: float) -> float:
@@ -36,6 +46,16 @@ def _float_env(name: str, default: float) -> float:
         return default
     try:
         return float(raw)
+    except ValueError:
+        return default
+
+
+def _int_env(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if not raw:
+        return default
+    try:
+        return int(raw)
     except ValueError:
         return default
 
@@ -49,4 +69,18 @@ settings = Settings(
     model=os.getenv("AGENT_MODEL", "hy4-flash-free"),
     org_id=os.getenv("OPENCODE_ORG_ID") or None,
     request_timeout=_float_env("AGENT_REQUEST_TIMEOUT", 120.0),
+    # Self-hosted SearXNG with the json format enabled in settings.yml.
+    searxng_url=os.getenv("SEARXNG_URL", "").rstrip("/"),
+    # Optional HTTP basic auth for a private instance: `user:password`.
+    searxng_auth=os.getenv("SEARXNG_AUTH") or None,
+    http_timeout=_float_env("SEARXNG_TIMEOUT", 15.0),
+    searxng_results=_int_env("SEARXNG_RESULTS", 5),
+    fetch_max_chars=_int_env("FETCH_MAX_CHARS", 6000),
+    # Same demo databases the Node seed writes; relative paths resolve from
+    # the project root, exactly like the root `.env` does.
+    project_dir=PROJECT_DIR,
+    demo_db_dir=Path(os.getenv("DEMO_DB_DIR", "./data/demo")),
+    demo_sql_max_rows=max(1, _int_env("DEMO_SQL_MAX_ROWS", 200)),
+    demo_sql_max_chars=max(1000, _int_env("DEMO_SQL_MAX_CHARS", 12_000)),
+    demo_sql_timeout=_float_env("DEMO_SQL_TIMEOUT", 5.0),
 )

@@ -22,6 +22,12 @@ from .agents import agent_profile
 from .charts import CHART_TOOL_NAME, chart_from_args
 from .config import settings
 from .database_tools import DATABASE_TOOL_NAMES
+from .document_tools import (
+    DOCUMENT_TOOL_NAMES,
+    KnowledgeBase,
+    KnowledgeSource,
+    build_document_tools,
+)
 from .graph import build_graph, build_model
 
 logger = logging.getLogger("mira_agent")
@@ -34,11 +40,51 @@ class Turn(BaseModel):
     content: str
 
 
+class KnowledgeDocument(BaseModel):
+    """One project file, already converted to Markdown by the Node API."""
+
+    id: str = ""
+    name: str
+    markdown: str = ""
+    truncated: bool = False
+
+
+class KnowledgePayload(BaseModel):
+    """The project the conversation belongs to, with the documents it holds."""
+
+    id: str | None = None
+    name: str | None = None
+    documents: list[KnowledgeDocument] = Field(default_factory=list)
+    truncated: bool = False
+
+
 class RunRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     history: list[Turn] = Field(default_factory=list)
     agentId: str | None = None
     threadId: str | None = None
+    # Only the Document Analyst receives project documents; other agents get
+    # `null` so their prompts cannot reach them.
+    knowledge: KnowledgePayload | None = None
+
+
+def knowledge_base(payload: KnowledgePayload | None) -> KnowledgeBase:
+    """Turns the run payload into the searchable document set of one project."""
+    if payload is None:
+        return KnowledgeBase([])
+    return KnowledgeBase(
+        project_name=(payload.name or "").strip(),
+        truncated=payload.truncated,
+        sources=[
+            KnowledgeSource(
+                id=document.id,
+                name=document.name,
+                text=document.markdown,
+                truncated=document.truncated,
+            )
+            for document in payload.documents
+        ],
+    )
 
 
 def encode(event: dict[str, Any]) -> bytes:
@@ -124,10 +170,23 @@ def database_detail(name: str, args: dict[str, Any]) -> str:
     return "catalog" if name == "list_databases" else "schema"
 
 
+def document_status(name: str, args: dict[str, Any]) -> tuple[str, str]:
+    """Status and detail for a document tool call."""
+    if name == "read_document":
+        return "reading", str(args.get("document") or "").strip()
+    # Search and catalog both walk the project files.
+    return "searching_documents", str(args.get("query") or "").strip()
+
+
 async def run_agent(body: RunRequest, request: Request) -> AsyncIterator[bytes]:
     model = build_model(settings, body.threadId or "mira-new-thread")
     profile = agent_profile(body.agentId)
-    graph = build_graph(model, list(profile.tools), profile.system_prompt)
+    tools = list(profile.tools)
+    if profile.id == "documents":
+        # The file tools close over this conversation's project, so they are
+        # not part of the static profile.
+        tools = build_document_tools(knowledge_base(body.knowledge))
+    graph = build_graph(model, tools, profile.system_prompt)
 
     messages = [
         HumanMessage(content=turn.content)
@@ -188,6 +247,15 @@ async def run_agent(body: RunRequest, request: Request) -> AsyncIterator[bytes]:
                             "detail": database_detail(name, args),
                         }
                     )
+                elif name in DOCUMENT_TOOL_NAMES:
+                    status, detail = document_status(name, args)
+                    status_event: dict[str, Any] = {
+                        "type": "status",
+                        "status": status,
+                    }
+                    if detail:
+                        status_event["detail"] = detail
+                    yield encode(status_event)
                 elif name == CHART_TOOL_NAME:
                     # Emit the chart when the call starts, so it sits between
                     # the text that introduced it and the takeaway after it.
