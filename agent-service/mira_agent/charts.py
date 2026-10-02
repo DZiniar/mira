@@ -230,10 +230,14 @@ def render_chart(
 
     Use it when numbers are easier to compare as a picture: a bar chart for
     categories or periods, a line chart for a trend, a pie chart for a few
-    parts of a whole, or a KPI row for headline numbers. Call it after the
-    sentence that introduces the chart, then continue the answer with what the
-    chart shows. Values must come from your own results or tool outputs, never
-    from guesses.
+    parts of a whole, or a KPI row for headline numbers. Prefer `pie` whenever
+    the numbers are shares of one whole (distribution, composition, top
+    categories plus 'Other'); use bar or line only when order along an axis
+    matters. Draw a chart even when the user did not ask for one, as long as
+    the answer contains comparable numbers, and say briefly that it is there.
+    Call it after the sentence that introduces the chart, then continue the
+    answer with what the chart shows. Values must come from your own results
+    or tool outputs, never from guesses.
     """
     chart, error = normalize_chart(
         {
