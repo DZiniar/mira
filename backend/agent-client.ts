@@ -20,6 +20,20 @@ function isAgentStatus(value: unknown): value is AgentStatus {
   )
 }
 
+/**
+ * Headers for the Python service. The token is sent only when configured; a
+ * service without one accepts loopback callers only.
+ */
+function agentHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  }
+  if (config.agentServiceToken) {
+    headers['x-agent-token'] = config.agentServiceToken
+  }
+  return headers
+}
+
 function isTokenCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
 }
@@ -148,7 +162,7 @@ export async function requestRemoteChatTitle(
 ): Promise<string | null> {
   const response = await fetch(`${config.agentServiceUrl}/title`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: agentHeaders(),
     body: JSON.stringify({
       message,
       agentId,
