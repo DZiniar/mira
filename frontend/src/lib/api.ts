@@ -31,6 +31,27 @@ export type UsageModelStats = {
   inputTokens: number
   outputTokens: number
   replies: number
+  /** Cost in USD of the input and output tokens, at the model's price. */
+  costInput: number
+  costOutput: number
+  cost: number
+}
+
+export type BudgetStatus = 'unset' | 'ok' | 'warning' | 'exceeded'
+
+/** The monthly cap and how this calendar month stands against it. */
+export type UserBudget = {
+  /** Cap in USD, or null when none is set. */
+  limit: number | null
+  spent: number
+  remaining: number | null
+  /** Spend as a share of the limit, in whole percent. */
+  percent: number
+  status: BudgetStatus
+  /** Start of the current UTC month, in milliseconds. */
+  periodStart: number
+  /** Start of the next UTC month, in milliseconds. */
+  periodEnd: number
 }
 
 export type UserUsageStats = {
@@ -51,7 +72,14 @@ export type UserUsageStats = {
   tokenReplies: number
   tokenInputDelta: number
   tokenOutputDelta: number
+  /** Spend in USD, split by input and output tokens. */
+  costInput: number
+  costOutput: number
+  cost: number
+  costDelta: number
   models: UsageModelStats[]
+  /** Current calendar month against the cap; spend ignores the period filter. */
+  budget: UserBudget
 }
 
 const apiBase = import.meta.env.VITE_API_URL ?? ''
@@ -85,6 +113,38 @@ export async function getMyUsage(
     throw new Error(`Usage request failed: ${response.status}`)
   }
   return response.json() as Promise<UserUsageStats>
+}
+
+/** Sets the monthly cap in USD, or clears it with null. */
+export async function setMyBudget(limit: number | null): Promise<UserBudget> {
+  const response = await fetch(`${apiBase}/api/usage/budget`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ limit }),
+    credentials: 'include',
+  })
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as {
+      error?: unknown
+    } | null
+    throw new Error(
+      typeof payload?.error === 'string'
+        ? payload.error
+        : `Budget request failed: ${response.status}`,
+    )
+  }
+  return response.json() as Promise<UserBudget>
+}
+
+/** One row per billed reply in the period, as a CSV download. */
+export async function getUsageExport(period: UsagePeriod): Promise<Blob> {
+  const response = await fetch(`${apiBase}/api/usage/me/export?period=${period}`, {
+    credentials: 'include',
+  })
+  if (!response.ok) {
+    throw new Error(`Usage export failed: ${response.status}`)
+  }
+  return response.blob()
 }
 
 export type MeResponse = {

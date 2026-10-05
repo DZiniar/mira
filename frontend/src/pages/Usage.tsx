@@ -5,29 +5,49 @@ import {
   Button,
   Chip,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   Divider,
+  LinearProgress,
   Paper,
   Skeleton,
   Stack,
+  TextField,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
 } from '@mui/material'
 import {
+  AccountBalanceWalletOutlined,
   ArrowDownwardRounded,
   ArrowUpwardRounded,
   ChatBubbleOutlined,
+  DownloadRounded,
+  EditOutlined,
   ForumOutlined,
-  NotesRounded,
+  PaymentsOutlined,
   ReplyOutlined,
 } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
-import type { UsagePeriod, UserUsageStats } from '../lib/api'
+import {
+  getUsageExport,
+  setMyBudget,
+  type BudgetStatus,
+  type UsagePeriod,
+  type UserUsageStats,
+} from '../lib/api'
 import { useColorMode } from '../lib/color-mode-context'
-import { getCachedUsage, loadUsage } from '../lib/usage-stats'
+import {
+  getCachedUsage,
+  loadUsage,
+  updateCachedBudget,
+} from '../lib/usage-stats'
 import {
   accentAlpha,
   cardShadow,
@@ -37,6 +57,19 @@ import {
 } from '../theme'
 
 const numberFormat = new Intl.NumberFormat('en-US')
+
+const moneyFormat = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/** Spend stays exact below a cent instead of rounding down to $0.00. */
+function formatCost(value: number): string {
+  if (value > 0 && value < 0.01) return `$${value.toFixed(4)}`
+  return moneyFormat.format(value)
+}
 
 const bucketDateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short',
@@ -48,6 +81,28 @@ const usagePeriods: { value: UsagePeriod; label: string }[] = [
   { value: '30d', label: '30 days' },
   { value: '90d', label: '90 days' },
 ]
+
+const budgetStatusCopy: Record<
+  BudgetStatus,
+  { label: string; color: 'default' | 'success' | 'warning' | 'error' }
+> = {
+  unset: { label: 'Not set', color: 'default' },
+  ok: { label: 'On track', color: 'success' },
+  warning: { label: 'Near limit', color: 'warning' },
+  exceeded: { label: 'Budget reached', color: 'error' },
+}
+
+const budgetMonthFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+const budgetResetFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
 
 const cardSx = {
   p: { xs: 3, md: 4 },
@@ -87,6 +142,11 @@ export function Usage() {
     getCachedUsage(period),
   )
   const [error, setError] = useState<string | null>(null)
+  const [budgetOpen, setBudgetOpen] = useState(false)
+  const [budgetDraft, setBudgetDraft] = useState('')
+  const [budgetError, setBudgetError] = useState<string | null>(null)
+  const [savingBudget, setSavingBudget] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -111,6 +171,8 @@ export function Usage() {
   // that period fill the gap; stats for another period are never shown.
   const shown =
     loadedStats?.period === period ? loadedStats : getCachedUsage(period)
+  const budget = shown?.budget
+  const budgetCopy = budgetStatusCopy[budget?.status ?? 'unset']
   const series = shown?.series ?? []
   const bucketLabel =
     shown?.bucket === 'day' ? 'day' : shown?.bucket === 'week' ? 'week' : 'day'
@@ -132,15 +194,18 @@ export function Usage() {
   )
 
   // Billing comes from the server: every stored reply carries the model that
-  // reported its token counts, so totals survive a browser reset.
+  // reported its token counts, so totals survive a browser reset. Costs apply
+  // that model's price to the tokens, so the page reports money, not just usage.
   const tokenInput = shown?.tokenInput ?? 0
   const tokenOutput = shown?.tokenOutput ?? 0
-  const totalTokens = tokenInput + tokenOutput
   const tokenReplies = shown?.tokenReplies ?? 0
   const models = shown?.models ?? []
-  const sentShare =
-    totalTokens > 0 ? Math.round((tokenInput / totalTokens) * 100) : 0
-  const receivedShare = totalTokens > 0 ? 100 - sentShare : 0
+  const costInput = shown?.costInput ?? 0
+  const costOutput = shown?.costOutput ?? 0
+  const totalCost = shown?.cost ?? 0
+  const inputShare =
+    totalCost > 0 ? Math.round((costInput / totalCost) * 100) : 0
+  const outputShare = totalCost > 0 ? 100 - inputShare : 0
   const replyWord = tokenReplies === 1 ? 'reply' : 'replies'
   const avgLength =
     shown && shown.conversations > 0
@@ -156,6 +221,64 @@ export function Usage() {
         year: 'numeric',
       })
     : null
+
+  const openBudget = () => {
+    setBudgetDraft(budget?.limit != null ? budget.limit.toFixed(2) : '')
+    setBudgetError(null)
+    setBudgetOpen(true)
+  }
+
+  const applyBudget = async (limit: number | null) => {
+    setSavingBudget(true)
+    setBudgetError(null)
+    try {
+      const next = await setMyBudget(limit)
+      updateCachedBudget(next)
+      setLoadedStats((current) =>
+        current ? { ...current, budget: next } : current,
+      )
+      setBudgetOpen(false)
+    } catch (cause) {
+      setBudgetError(
+        cause instanceof Error ? cause.message : 'Could not save the budget.',
+      )
+    } finally {
+      setSavingBudget(false)
+    }
+  }
+
+  const saveBudget = () => {
+    const value = Number(budgetDraft)
+    if (!budgetDraft.trim() || !Number.isFinite(value) || value < 0.01) {
+      setBudgetError('Enter a monthly limit of at least $0.01.')
+      return
+    }
+    if (value > 100_000) {
+      setBudgetError('The limit cannot be more than $100,000.')
+      return
+    }
+    void applyBudget(value)
+  }
+
+  const exportUsage = async () => {
+    setExporting(true)
+    setError(null)
+    try {
+      const blob = await getUsageExport(period)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `mira-usage-${period}.csv`
+      document.body.append(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      setError('Could not export your usage. Please try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <Container
@@ -185,46 +308,64 @@ export function Usage() {
             sx={{ color: 'text.secondary', maxWidth: 520 }}
           >
             Your own activity in this workspace: conversations, messages and
-            the tokens you have spent talking to Mira.
+            what you have spent talking to Mira.
           </Typography>
         </Box>
 
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          value={period}
-          onChange={(_event, next: UsagePeriod | null) => {
-            if (next) setPeriod(next)
-          }}
-          aria-label="Reporting period"
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={1}
           sx={{
             flexShrink: 0,
-            '& .MuiToggleButton-root': {
-              minHeight: 44,
-              minWidth: 88,
-              px: 2,
-              textTransform: 'none',
-              fontWeight: 500,
-              color: 'text.secondary',
-              borderColor: 'divider',
-              '&.Mui-selected': {
-                color: 'text.primary',
-                backgroundColor: (theme: Theme) =>
-                  accentAlpha(theme.palette.mode, 0.08),
-              },
-              '&.Mui-selected:hover': {
-                backgroundColor: (theme: Theme) =>
-                  accentAlpha(theme.palette.mode, 0.12),
-              },
-            },
+            alignItems: { xs: 'stretch', sm: 'center' },
           }}
         >
-          {usagePeriods.map((option) => (
-            <ToggleButton key={option.value} value={option.value}>
-              {option.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={period}
+            onChange={(_event, next: UsagePeriod | null) => {
+              if (next) setPeriod(next)
+            }}
+            aria-label="Reporting period"
+            sx={{
+              '& .MuiToggleButton-root': {
+                minHeight: 44,
+                minWidth: 88,
+                px: 2,
+                textTransform: 'none',
+                fontWeight: 500,
+                color: 'text.secondary',
+                borderColor: 'divider',
+                '&.Mui-selected': {
+                  color: 'text.primary',
+                  backgroundColor: (theme: Theme) =>
+                    accentAlpha(theme.palette.mode, 0.08),
+                },
+                '&.Mui-selected:hover': {
+                  backgroundColor: (theme: Theme) =>
+                    accentAlpha(theme.palette.mode, 0.12),
+                },
+              },
+            }}
+          >
+            {usagePeriods.map((option) => (
+              <ToggleButton key={option.value} value={option.value}>
+                {option.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<DownloadRounded />}
+            onClick={() => void exportUsage()}
+            disabled={exporting}
+            sx={{ minHeight: 44, flexShrink: 0 }}
+          >
+            {exporting ? 'Exporting…' : 'Export CSV'}
+          </Button>
+        </Stack>
       </Stack>
 
       {error && (
@@ -232,6 +373,135 @@ export function Usage() {
           {error}
         </Alert>
       )}
+
+      <Paper elevation={0} sx={{ ...cardSx, mb: 3 }}>
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={2}
+          sx={{
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-start', md: 'center' },
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+            >
+              <AccountBalanceWalletOutlined fontSize="small" />
+              <Typography variant="h3" component="h2" sx={{ fontSize: '1.125rem' }}>
+                Monthly budget
+              </Typography>
+              {budget && (
+                <Chip
+                  size="small"
+                  label={budgetCopy.label}
+                  color={budgetCopy.color}
+                  variant={budget.status === 'unset' ? 'outlined' : 'filled'}
+                />
+              )}
+            </Stack>
+
+            {budget ? (
+              <>
+                <Typography
+                  variant="caption"
+                  component="p"
+                  sx={{ color: 'text.secondary', mt: 0.5 }}
+                >
+                  {budgetMonthFormat.format(budget.periodStart)} · resets{' '}
+                  {budgetResetFormat.format(budget.periodEnd)}
+                </Typography>
+
+                {budget.limit !== null ? (
+                  <>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        mt: 2,
+                      }}
+                    >
+                      <Typography variant="body2">
+                        <Box component="span" sx={{ fontWeight: 700 }}>
+                          {formatCost(budget.spent)}
+                        </Box>{' '}
+                        of {formatCost(budget.limit)} used
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: 'text.secondary',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {budget.percent}%
+                      </Typography>
+                    </Stack>
+                    <LinearProgress
+                      variant="determinate"
+                      value={Math.min(100, budget.percent)}
+                      color={
+                        budget.status === 'exceeded'
+                          ? 'error'
+                          : budget.status === 'warning'
+                            ? 'warning'
+                            : 'primary'
+                      }
+                      aria-label={`${budget.percent}% of the monthly budget used`}
+                      sx={{ mt: 1, height: 8, borderRadius: 999 }}
+                    />
+                    <Typography
+                      variant="caption"
+                      component="p"
+                      sx={{ color: 'text.secondary', mt: 1 }}
+                    >
+                      {budget.remaining === 0
+                        ? 'No budget left this month.'
+                        : `${formatCost(budget.remaining ?? 0)} left this month.`}
+                    </Typography>
+                  </>
+                ) : (
+                  <Typography
+                    variant="body2"
+                    sx={{ color: 'text.secondary', mt: 1.5, maxWidth: 660 }}
+                  >
+                    No cap set. Add a monthly limit and Mira stops accepting new
+                    messages when the month's spend reaches it.
+                  </Typography>
+                )}
+              </>
+            ) : (
+              <Skeleton variant="text" width="60%" sx={{ mt: 1 }} />
+            )}
+          </Box>
+
+          <Button
+            variant="outlined"
+            startIcon={<EditOutlined />}
+            onClick={openBudget}
+            disabled={!shown}
+            sx={{ flexShrink: 0 }}
+          >
+            {budget?.limit != null ? 'Edit budget' : 'Set budget'}
+          </Button>
+        </Stack>
+
+        {budget?.status === 'exceeded' && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            Budget reached. New chat messages are paused until you raise or
+            remove the limit.
+          </Alert>
+        )}
+        {budget?.status === 'warning' && (
+          <Alert severity="warning" sx={{ mt: 2 }}>
+            You have used {budget.percent}% of this month's budget.
+          </Alert>
+        )}
+      </Paper>
 
       <Box
         sx={{
@@ -246,6 +516,14 @@ export function Usage() {
         }}
       >
         <StatCard
+          icon={<PaymentsOutlined fontSize="small" />}
+          label="Spend"
+          value={shown ? formatCost(totalCost) : null}
+          delta={shown?.costDelta ?? 0}
+          deltaUnit="%"
+          positiveIsGood={false}
+        />
+        <StatCard
           icon={<ForumOutlined fontSize="small" />}
           label="Conversations"
           value={shown ? numberFormat.format(shown.conversations) : null}
@@ -258,13 +536,6 @@ export function Usage() {
           value={shown ? numberFormat.format(shown.messages) : null}
           delta={shown?.messagesDelta ?? 0}
           deltaUnit="%"
-        />
-        <StatCard
-          icon={<NotesRounded fontSize="small" />}
-          label="Messages per conversation"
-          value={shown ? avgLength.toFixed(1) : null}
-          delta={shown?.avgLengthDelta ?? 0}
-          deltaUnit=""
         />
         <StatCard
           icon={<ReplyOutlined fontSize="small" />}
@@ -337,12 +608,12 @@ export function Usage() {
 
         <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
           <ChartHeading
-            title="Token billing"
-            subtitle={`${numberFormat.format(totalTokens)} tokens reported by the model across ${tokenReplies} ${replyWord}`}
+            title="Spending"
+            subtitle={`${formatCost(totalCost)} for ${tokenReplies} ${replyWord} in the selected period`}
           />
           <Box
             role="img"
-            aria-label="Donut chart of tokens sent to Mira and received from Mira"
+            aria-label="Donut chart of what you spent on input and output tokens"
             sx={{ mt: 1, ...chartSx }}
           >
             <PieChart
@@ -355,13 +626,13 @@ export function Usage() {
                   data: [
                     {
                       id: 'sent',
-                      value: tokenInput,
+                      value: costInput,
                       label: 'Sent',
                       color: colors[0],
                     },
                     {
                       id: 'received',
-                      value: tokenOutput,
+                      value: costOutput,
                       label: 'Received',
                       color: colors[3],
                     },
@@ -375,14 +646,16 @@ export function Usage() {
             <TokenRow
               color={colors[0]}
               label="Sent to Mira"
-              value={tokenInput}
-              share={sentShare}
+              cost={costInput}
+              tokens={tokenInput}
+              share={inputShare}
             />
             <TokenRow
               color={colors[3]}
               label="Received from Mira"
-              value={tokenOutput}
-              share={receivedShare}
+              cost={costOutput}
+              tokens={tokenOutput}
+              share={outputShare}
             />
           </Stack>
 
@@ -394,7 +667,7 @@ export function Usage() {
                 component="p"
                 sx={{ color: 'text.secondary', fontWeight: 600, mb: 1 }}
               >
-                Billing by model
+                Spend by model
               </Typography>
               <Stack spacing={1}>
                 {models.map((model) => (
@@ -404,7 +677,8 @@ export function Usage() {
                     inputTokens={model.inputTokens}
                     outputTokens={model.outputTokens}
                     replies={model.replies}
-                    totalTokens={totalTokens}
+                    cost={model.cost}
+                    totalCost={totalCost}
                   />
                 ))}
               </Stack>
@@ -416,8 +690,8 @@ export function Usage() {
             component="p"
             sx={{ color: 'text.secondary', mt: 2 }}
           >
-            Counts are reported by the model and saved with each reply on the
-            server.
+            Tokens are reported by the model with each reply; the price is the
+            model's rate per million tokens.
           </Typography>
         </Paper>
       </Box>
@@ -490,6 +764,10 @@ export function Usage() {
                 value={shown ? numberFormat.format(shown.replies) : null}
               />
               <SummaryRow
+                label="Messages per conversation"
+                value={shown ? avgLength.toFixed(1) : null}
+              />
+              <SummaryRow
                 label="Active days"
                 value={shown ? numberFormat.format(shown.activeDays) : null}
               />
@@ -525,9 +803,73 @@ export function Usage() {
         component="p"
         sx={{ color: 'text.secondary', mt: 3 }}
       >
-        Conversation and message counts come from your saved history. Token
-        totals are the usage reported by each model and billed per reply.
+        Conversation and message counts come from your saved history. Spend is
+        calculated from the tokens each model reported for every reply, at that
+        model's price per million tokens.
       </Typography>
+
+      <Dialog
+        open={budgetOpen}
+        onClose={() => {
+          if (!savingBudget) setBudgetOpen(false)
+        }}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>Monthly budget</DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ mb: 2 }}>
+            Mira stops accepting new messages when this month's spend reaches
+            the cap. The budget resets on the first day of each month (UTC).
+          </DialogContentText>
+          <TextField
+            autoFocus
+            fullWidth
+            label="Monthly limit (USD)"
+            value={budgetDraft}
+            onChange={(event) => {
+              setBudgetDraft(event.target.value)
+              setBudgetError(null)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                saveBudget()
+              }
+            }}
+            error={Boolean(budgetError)}
+            helperText={budgetError ?? 'For example 5.00'}
+            disabled={savingBudget}
+            slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+          />
+        </DialogContent>
+        <DialogActions
+          sx={{ px: 3, pb: 2, justifyContent: 'space-between' }}
+        >
+          <Button
+            color="error"
+            onClick={() => void applyBudget(null)}
+            disabled={savingBudget || budget?.limit == null}
+          >
+            Remove budget
+          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              onClick={() => setBudgetOpen(false)}
+              disabled={savingBudget}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={saveBudget}
+              disabled={savingBudget}
+            >
+              {savingBudget ? 'Saving…' : 'Save'}
+            </Button>
+          </Stack>
+        </DialogActions>
+      </Dialog>
     </Container>
   )
 }
@@ -578,11 +920,13 @@ function LegendDot({ color, label }: LegendDotProps) {
 type TokenRowProps = {
   color: string
   label: string
-  value: number
+  /** Spend in USD for these tokens. */
+  cost: number
+  tokens: number
   share: number
 }
 
-function TokenRow({ color, label, value, share }: TokenRowProps) {
+function TokenRow({ color, label, cost, tokens, share }: TokenRowProps) {
   return (
     <Stack
       direction="row"
@@ -600,13 +944,18 @@ function TokenRow({ color, label, value, share }: TokenRowProps) {
             backgroundColor: color,
           }}
         />
-        <Typography variant="body2">{label}</Typography>
+        <Box>
+          <Typography variant="body2">{label}</Typography>
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            {numberFormat.format(tokens)} tokens
+          </Typography>
+        </Box>
       </Stack>
       <Typography
         variant="body2"
         sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
       >
-        {numberFormat.format(value)} · {share}%
+        {formatCost(cost)} · {share}%
       </Typography>
     </Stack>
   )
@@ -617,7 +966,9 @@ type ModelRowProps = {
   inputTokens: number
   outputTokens: number
   replies: number
-  totalTokens: number
+  /** Spend in USD on this model's tokens. */
+  cost: number
+  totalCost: number
 }
 
 /** One model's line in the billing breakdown. */
@@ -626,10 +977,10 @@ function ModelRow({
   inputTokens,
   outputTokens,
   replies,
-  totalTokens,
+  cost,
+  totalCost,
 }: ModelRowProps) {
-  const total = inputTokens + outputTokens
-  const share = totalTokens > 0 ? Math.round((total / totalTokens) * 100) : 0
+  const share = totalCost > 0 ? Math.round((cost / totalCost) * 100) : 0
 
   return (
     <Stack
@@ -650,14 +1001,15 @@ function ModelRow({
           {model}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          {numberFormat.format(replies)} {replies === 1 ? 'reply' : 'replies'}
+          {numberFormat.format(replies)} {replies === 1 ? 'reply' : 'replies'} ·{' '}
+          {numberFormat.format(inputTokens + outputTokens)} tokens
         </Typography>
       </Box>
       <Typography
         variant="body2"
         sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
       >
-        {numberFormat.format(total)} · {share}%
+        {formatCost(cost)} · {share}%
       </Typography>
     </Stack>
   )

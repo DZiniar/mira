@@ -1,4 +1,9 @@
-import { getMyUsage, type UsagePeriod, type UserUsageStats } from './api'
+import {
+  getMyUsage,
+  type UsagePeriod,
+  type UserBudget,
+  type UserUsageStats,
+} from './api'
 
 /**
  * Usage stats fetched for a period, kept at module level so the workspace can
@@ -45,4 +50,14 @@ export function prefetchUsage(period: UsagePeriod): void {
 export function invalidateUsage(): void {
   cache.clear()
   pending.clear()
+}
+
+/**
+ * Replaces the budget in every cached period after the cap is saved, so a
+ * period switch does not bring back the previous limit.
+ */
+export function updateCachedBudget(budget: UserBudget): void {
+  for (const [period, stats] of cache) {
+    cache.set(period, { ...stats, budget })
+  }
 }
