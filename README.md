@@ -55,7 +55,7 @@ agent-service/
   mira_agent/
     app.py            FastAPI: /health and the NDJSON `POST /run` stream
     graph.py          LangGraph: selected agent's prompt, model, answer/tools nodes
-    agents.py         agent profiles: prompt + tool set per marketplace id
+    agents.py         agent profiles; tool registry and prompt assembly for custom agents
     tools.py          web tools: search_web (SearXNG JSON) and fetch_page
     calculator.py     safe arithmetic: calculate() walks the AST, never eval
     database_tools.py read-only SQL tools over the three demo databases
@@ -69,8 +69,9 @@ backend/
   app.ts              Hono app: CORS, auth mount, /api/me, chat routes
   config.ts           env parsing and provider availability
   db.ts               shared SQLite connection for auth and chat
-  chat-store.ts       chat schema, thread list/read, message writes
+  chat-store.ts       chat schema, threads, usage, budgets, message writes
   project-store.ts    project and file schema, project list/create, project with chats and files
+  user-agent-store.ts user-built agent schema, CRUD, limits and JSON field parsing
   file-storage.ts     converts uploads to Markdown; reads/removes only legacy originals
   markdown.ts         converts uploaded .txt/.md/.pdf/.docx files to Markdown
   index.ts            Node server entry
@@ -80,8 +81,9 @@ backend/
   demo-data/          schema and seed generators for recruiting, commerce and support
   middleware/         session lookup, requireSession and requireAdmin guards
   routes/chat.ts      chat API: reply stream and conversation history
+  routes/agents.ts    user-built agents: list, create, read, update, archive
   routes/projects.ts  project API: list, create, detail with chats, file upload/download/delete
-  routes/usage.ts     personal usage totals and chart series for the signed-in user
+  routes/usage.ts     personal usage, monthly budget and the CSV export
 frontend/
   index.html          Vite entry document
   public/             static assets (favicon)
@@ -91,8 +93,9 @@ frontend/
     components/         landing header, footer, chat mock, top progress, auth form
     components/auth/    shared sign-in/sign-up form
     components/chat/    chat provider, thread UI, message actions, share/export, chart renderer
+    components/documents/ agent marketplace card, three-step agent editor, shared documents frame
     components/dashboard/ sidebar, navigation with recent chats, mobile bar, workspace layout
-    lib/                better-auth client, public config, progress hooks, chat transport, chart types, thread history
+    lib/                better-auth client, public config, progress hooks, chat transport, chart types, thread history, agent tool/icon registries, user-agent API
     sections/           landing sections (hero, features, how it works, FAQ, CTA)
     pages/              Landing page composition
     pages/documents/    projects list, project detail, agent marketplace, documents placeholder
@@ -132,6 +135,18 @@ The Document Analyst answers only from the files of the project its conversation
 
 In the service, `document_tools.py` splits each file into ~1000-character parts and exposes three tools: `list_documents` (catalog with part counts), `search_documents` (keyword-scored passages with file name and part number) and `read_document` (one part, read on demand). The prompt requires citations as `[file.md, part N]` and forbids answering outside the returned passages. There is no index to rebuild: each run sees the project's current files. The agent has no web tools and cannot see another project's documents. A conversation without a project, or a project without files, gets a plain "no documents attached" answer instead of an invented one.
 
+## User-built agents
+
+The marketplace at `/dashboard/documents/agents` has a **New agent** button and a **Your agents** section. The three-step editor collects a name, description, icon and up to four starter prompts, then instructions, then one to six tools. Saving calls `POST /api/agents`; the card can be opened in chat, edited, duplicated or archived (soft delete). Built-in agents stay in code (`AgentsPage.tsx` and `agents.py`).
+
+Agents live in the `user_agents` table and belong to the signed-in user: 12 active agents per user, unique names within the active set, prompt 20–8000 characters. Tools are ids from a fixed allowlist (`web_search`, `fetch_page`, `calculate`, `charts`, `sql`, `documents`); the client never sends a function name or schema. On each message the Node API resolves a `ua_…` id against the owner, warns `400 Unknown agent.` for a new thread with an archived/foreign id, and sends the current `agentConfig` with `POST /run` to the Python service. Old threads keep answering after the agent is archived, and prompt edits apply from the next message.
+
+The Python service repeats the validation and assembles the profile: `CUSTOM_BASE` with the agent name, the user's instructions, then guidance blocks only for the selected tools. `documents` is attached only when the conversation belongs to a project with readable files; otherwise the prompt tells the agent there are no documents instead of letting it invent citations. Chat threads expose `agentName` in list/detail/share responses so the header, sidebar and public share page show the stored name without an extra agent request. Without a model key the mock agent names the custom agent and its tools, so the whole flow still works offline.
+
+## Usage and budgets
+
+`/dashboard/usage` computes activity and spend from stored history, and `GET /api/usage/me` returns the totals, chart series and the current calendar month's budget. Saving a cap calls `PUT /api/usage/budget`; the limit lives in `user_budgets` in cents and `null` removes it. The status is `ok` below 80%, `warning` from 80%, and `exceeded` at 100%: from then on the API refuses new chat turns with `402`, while a reply that crossed the cap still finishes. Spend uses each model's price from `backend/model-pricing.ts` and resets at 00:00 UTC on the first day of the month. **Export CSV** downloads `GET /api/usage/me/export`, one row per billed reply with date, conversation, model, token counts and cost.
+
 ## Routes
 
 - `/` — landing
@@ -143,6 +158,7 @@ In the service, `document_tools.py` splits each file into ~1000-character parts 
 - `/dashboard/documents/projects` — projects list and creation
 - `/dashboard/documents/projects/:projectId` — one project with its chats and new-chat actions
 - `/dashboard/documents/projects/:projectId/chat[/:threadId]` — chat inside a project (optional `?agent=`)
+- `/dashboard/documents/agents` — agent marketplace: built-in agents and your own agent builder
 - `/dashboard/usage` — personal usage charts plus token billing, split by model
 - `/dashboard/settings` — profile settings
 - `/dashboard/admin/analytics` — workspace analytics (all signed-in users)
@@ -151,5 +167,7 @@ In the service, `document_tools.py` splits each file into ~1000-character parts 
 ## Status
 
 Landing page is in place. Auth lives on dedicated pages: `/login`, `/signup` and `/demo` support email/password, Google/GitHub (when configured) and demo access; the header shows the signed-in user and demo badge. A top progress bar covers route changes and auth requests. The Hono API exposes `/api/auth/*`, `/api/me` and a guarded chat API. The workspace at `/dashboard` uses a sidebar layout with Chat and Settings, an account menu and a demo badge; conversations are saved per user in SQLite, and the latest three sit under Chat in the sidebar with a Show all toggle.
+
+Agent marketplace now includes user-built agents: the marketplace page lists built-in and personal cards, the three-step editor creates an agent with its own prompt, icon, tools and starter prompts, and `Open agent` starts a chat whose header, starters and stored threads use that agent's name. Built-in agents, old threads, share pages and exports keep working.
 
 Chat replies now come from a real model: `agent-service/` is a FastAPI + LangGraph service that streams `status` / `text` / `usage` events as NDJSON over OpenCode Go (`https://opencode.ai/inference/go/openai/v1`). Agents are separated by functionality: the Research Analyst and Planner get the web tools, where `search_web` queries a self-hosted SearXNG instance (`SEARXNG_URL`, JSON format enabled) and `fetch_page` reads a result, while the `searching` status lists the result domains and `fetching` names the page being read; both stay visible after the answer starts streaming. Both also share `calculate`, a safe arithmetic tool (the usual operators, `sqrt`, `round`, `min`/`max`, `pi`/`e`) that walks the AST instead of calling `eval`, so the model shows computed numbers rather than guessing them. The Database Investigator gets no web tools: `list_databases`, `describe_schema` and `run_sql` work only with the three seeded SQLite files, and the `querying` status names the database being read. The Document Analyst gets the files of the conversation's project: `list_documents`, `search_documents` and `read_document` search the Markdown the Node API sends with the run, with `searching_documents` and `reading` statuses naming the query or file. The Node API proxies that stream inside `POST /api/chat/messages`, so auth, persistence and the browser client are unchanged; the artificial mock pacing is skipped for real answers. Settings → Agent has a **Use mock agent** switch that keeps answering from the canned mock without spending tokens; the choice is stored in the browser and sent with each message, and it is locked on when no service is configured. Set `AGENT_SERVICE_URL` and `OPENCODE_API_KEY` in `.env` to use it (the model is picked with `AGENT_MODEL`; the default `hy4-flash-free` is free and zero-retention), or drop `AGENT_SERVICE_URL` to fall back to the mock in `backend/agent.ts`, which still emits statuses, a canned reply, token estimates and demo charts. Real model usage is stored per reply in SQLite (`chat_message_usage`, with the model name and provider-reported input/output counts) and billed on `/dashboard/usage`, which lists totals sent/received and a per-model breakdown; the header counter updates immediately from the same `usage` event. Asking for a chart, graph, stats or usage in mock mode yields a compact Analytics-style dashboard right in the reply — a KPI row, a bar chart and a topic donut rendered with MUI X Charts from the same sample numbers, entering one block after another; charts are stored with the message and come back on reload, in the shared conversation and (as `[Chart: …]` lines) in the Markdown export.
