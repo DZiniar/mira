@@ -114,9 +114,31 @@ const markdownSx = {
 
 const components: Components = {
   // Replies come from the agent, so links open beside the conversation
-  // instead of replacing it.
-  a: ({ node: _node, ...props }) => (
-    <Link {...props} target="_blank" rel="noopener noreferrer" />
+  // instead of replacing it. Only real web links are clickable: a
+  // `javascript:` or `data:` target is shown as plain text.
+  a: ({ node: _node, href, ...props }) =>
+    typeof href === 'string' && /^https?:\/\//i.test(href) ? (
+      <Link
+        {...props}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        referrerPolicy="no-referrer"
+      />
+    ) : (
+      <span {...props} />
+    ),
+  // Never load an image from a reply. `![](...)` would make the browser fetch
+  // an attacker-chosen URL, turning injected text into a tracking beacon and
+  // an exfiltration channel. The alt text stays, so information is not lost.
+  img: ({ node: _node, alt }) => (
+    <Box
+      component="span"
+      title="Remote images are not loaded in replies"
+      sx={{ fontStyle: 'italic', opacity: 0.7 }}
+    >
+      {alt ? `Image omitted: ${alt}` : 'Image omitted'}
+    </Box>
   ),
 }
 
