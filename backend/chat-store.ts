@@ -61,12 +61,27 @@ export type ChatThreadSummary = {
   messageCount: number
 }
 
+export type ChatMessageRating = -1 | 0 | 1
+
+export const chatReportReasons = [
+  'incorrect',
+  'harmful',
+  'outdated',
+  'other',
+] as const
+
+export type ChatReportReason = (typeof chatReportReasons)[number]
+
 export type ChatThreadMessage = {
   id: string
   role: ChatRole
   content: string
   /** Charts attached to an assistant reply, in reading order. */
   charts: ChatChartPlacement[]
+  /** Thumbs up (1), thumbs down (-1), or no rating yet (`null`). */
+  rating: ChatMessageRating | null
+  /** Whether the user has already sent a report for this reply. */
+  reported: boolean
   createdAt: number
 }
 
@@ -213,6 +228,8 @@ type MessageRow = {
   role: ChatRole
   content: string
   charts: string | null
+  rating: ChatMessageRating | null
+  reported: number
   created_at: number
 }
 
@@ -246,6 +263,8 @@ function toMessage(row: MessageRow): ChatThreadMessage {
     role: row.role,
     content: row.content,
     charts: parseChartPlacements(row.charts),
+    rating: row.rating === 1 || row.rating === -1 ? row.rating : null,
+    reported: Boolean(row.reported),
     createdAt: row.created_at,
   }
 }
@@ -730,10 +749,15 @@ function getThreadDetail(threadId: string): ChatThreadDetail | null {
 
   const messages = db
     .prepare(
-      `SELECT id, role, content, charts, created_at
-         FROM chat_messages
-        WHERE thread_id = ?
-        ORDER BY created_at ASC, rowid ASC`,
+      `SELECT m.id, m.role, m.content, m.charts, m.created_at,
+              (SELECT f.rating FROM chat_message_feedback f
+                WHERE f.message_id = m.id) AS rating,
+              EXISTS(SELECT 1 FROM chat_message_feedback f
+                      WHERE f.message_id = m.id
+                        AND f.reported_at IS NOT NULL) AS reported
+         FROM chat_messages m
+        WHERE m.thread_id = ?
+        ORDER BY m.created_at ASC, m.rowid ASC`,
     )
     .all(threadId) as MessageRow[]
 
@@ -750,6 +774,105 @@ export function getChatThread(
     .get(threadId, userId)
   if (!owned) return null
   return getThreadDetail(threadId)
+}
+
+type OwnedMessageRow = { id: string; thread_id: string }
+
+/** Finds an assistant reply the user owns; `null` when it is not theirs. */
+function findOwnedAssistantMessage(
+  userId: string,
+  messageId: string,
+): OwnedMessageRow | null {
+  const row = db
+    .prepare(
+      `SELECT m.id, m.thread_id
+         FROM chat_messages m
+         JOIN chat_threads t ON t.id = m.thread_id
+        WHERE m.id = ? AND t.user_id = ? AND m.role = 'assistant'`,
+    )
+    .get(messageId, userId) as OwnedMessageRow | undefined
+  return row ?? null
+}
+
+/**
+ * Sets or clears the user's rating of a reply. `0` removes the thumbs vote but
+ * keeps a report if the same reply was reported.
+ * Returns `undefined` when the reply does not exist or is not the user's.
+ */
+export function rateChatMessage(
+  userId: string,
+  messageId: string,
+  rating: ChatMessageRating,
+): ChatMessageRating | null | undefined {
+  const message = findOwnedAssistantMessage(userId, messageId)
+  if (!message) return undefined
+
+  const now = Date.now()
+
+  if (rating === 0) {
+    db.prepare(
+      `UPDATE chat_message_feedback
+          SET rating = NULL, updated_at = ?
+        WHERE message_id = ?`,
+    ).run(now, messageId)
+    // A row with neither a vote nor a report carries no information.
+    db.prepare(
+      `DELETE FROM chat_message_feedback
+        WHERE message_id = ? AND rating IS NULL AND reported_at IS NULL`,
+    ).run(messageId)
+    return null
+  }
+
+  db.prepare(
+    `INSERT INTO chat_message_feedback
+       (message_id, thread_id, user_id, rating, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (message_id) DO UPDATE SET
+       rating = excluded.rating,
+       updated_at = excluded.updated_at`,
+  ).run(messageId, message.thread_id, userId, rating, now, now)
+
+  return rating
+}
+
+/**
+ * Stores a user report for a reply. Reporting the same reply again replaces the
+ * previous reason and comment, so the row always reflects the latest report.
+ * Returns false when the reply does not exist or is not the user's.
+ */
+export function reportChatMessage(
+  userId: string,
+  messageId: string,
+  reason: ChatReportReason,
+  comment: string | null,
+): boolean {
+  const message = findOwnedAssistantMessage(userId, messageId)
+  if (!message) return false
+
+  const now = Date.now()
+
+  db.prepare(
+    `INSERT INTO chat_message_feedback
+       (message_id, thread_id, user_id, report_reason, report_comment,
+        reported_at, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (message_id) DO UPDATE SET
+       report_reason = excluded.report_reason,
+       report_comment = excluded.report_comment,
+       reported_at = excluded.reported_at,
+       updated_at = excluded.updated_at`,
+  ).run(
+    messageId,
+    message.thread_id,
+    userId,
+    reason,
+    comment,
+    now,
+    now,
+    now,
+  )
+
+  return true
 }
 
 /**
@@ -853,6 +976,8 @@ export function addChatMessage(
     role,
     content,
     charts,
+    rating: null,
+    reported: false,
     createdAt: Date.now(),
   }
 

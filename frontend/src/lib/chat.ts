@@ -9,6 +9,7 @@ export type ChatEvent =
   | { type: 'status'; status: AgentRunStatus; detail?: string }
   | { type: 'text'; delta: string }
   | { type: 'chart'; chart: ChatChart }
+  | { type: 'saved'; messageId: string }
   | {
       type: 'usage'
       model: string
@@ -52,6 +53,9 @@ function parseEvent(line: string): ChatEvent | null {
   }
   if (event.type === 'chart' && isChatChart(event.chart)) {
     return { type: 'chart', chart: event.chart }
+  }
+  if (event.type === 'saved' && typeof event.messageId === 'string') {
+    return { type: 'saved', messageId: event.messageId }
   }
   if (
     event.type === 'usage' &&
