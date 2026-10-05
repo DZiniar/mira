@@ -6,6 +6,8 @@ export type ChatThreadSummary = {
   title: string
   /** Marketplace agent saved with the conversation; `null` for the default. */
   agentId: string | null
+  /** Name of a user-built agent; `null` for built-in agents. */
+  agentName: string | null
   /** Project the conversation belongs to; `null` for a standalone chat. */
   projectId: string | null
   preview: string

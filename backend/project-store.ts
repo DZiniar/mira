@@ -190,11 +190,11 @@ export function getProjectKnowledge(
       `SELECT id, name, length(markdown) AS char_count,
               substr(markdown, 1, ?) AS markdown
          FROM project_files
-        WHERE project_id = ? AND markdown <> ''
+        WHERE project_id = ? AND user_id = ? AND markdown <> ''
         ORDER BY created_at ASC, rowid ASC
         LIMIT ?`,
     )
-    .all(charLimit, projectId, fileLimit + 1) as Array<{
+    .all(charLimit, projectId, userId, fileLimit + 1) as Array<{
     id: string
     name: string
     char_count: number

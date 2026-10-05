@@ -44,6 +44,7 @@ import {
   type ChatThreadSummary,
 } from '../../lib/chat-threads'
 import { agentName } from '../../lib/agents'
+import { useUserAgents } from '../../lib/user-agents'
 import {
   PROJECT_FILE_ACCEPT,
   deleteProjectFile,
@@ -77,6 +78,7 @@ const panelSx = {
 export function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>()
   const revision = useChatThreadsRevision()
+  const { agents: customAgents } = useUserAgents()
   const [project, setProject] = useState<ProjectDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -154,10 +156,20 @@ export function ProjectPage() {
               {agentName(agentId)}
             </MenuItem>
           ))}
+          {customAgents.map((agent) => (
+            <MenuItem
+              key={agent.id}
+              component={RouterLink}
+              to={`${newChatHref}?agent=${agent.id}`}
+              onClick={() => setAgentMenuAnchor(null)}
+            >
+              {agent.name}
+            </MenuItem>
+          ))}
         </Menu>
       </Stack>
     ),
-    [agentMenuAnchor, newChatHref],
+    [agentMenuAnchor, customAgents, newChatHref],
   )
 
   if (error) {
@@ -319,7 +331,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
               </Box>
               <ListItemText
                 primary={thread.title}
-                secondary={agentName(thread.agentId) ?? 'Mira default agent'}
+                secondary={thread.agentName ?? agentName(thread.agentId) ?? 'Mira default agent'}
                 slotProps={{
                   primary: {
                     noWrap: true,

@@ -15,6 +15,7 @@ import {
 import { fetchSharedChatThread } from '../lib/chat-share'
 import { chartPartIndex, toMessageParts } from '../lib/chat-charts'
 import type { ChatThreadDetail } from '../lib/chat-threads'
+import { agentName } from '../lib/agents'
 import { Logo } from '../components/Logo'
 import { MessageChart } from '../components/chat/MessageChart'
 import { MarkdownText } from '../components/chat/MarkdownText'
@@ -50,6 +51,10 @@ export function SharedChat() {
   const [thread, setThread] = useState<ChatThreadDetail | null>(null)
   const [failed, setFailed] = useState(false)
   const missingToken = !token
+  // A shared custom conversation keeps the name the agent had when it replied.
+  const assistantName = thread
+    ? (thread.agentName ?? agentName(thread.agentId) ?? 'Mira')
+    : 'Mira'
 
   useEffect(() => {
     if (!token) return
@@ -211,9 +216,21 @@ export function SharedChat() {
                           fontWeight: 600,
                         }}
                       >
-                        M
+                        {assistantName.trim().charAt(0).toUpperCase() || 'M'}
                       </Box>
                       <Box sx={assistantBubble}>
+                        <Typography
+                          variant="caption"
+                          component="p"
+                          sx={{
+                            display: 'block',
+                            color: 'text.secondary',
+                            fontWeight: 600,
+                            mb: 0.5,
+                          }}
+                        >
+                          {assistantName}
+                        </Typography>
                         {toMessageParts(message.content, message.charts).map(
                           (part, index) =>
                             part.type === 'text' ? (
@@ -251,7 +268,8 @@ export function SharedChat() {
                 sx={{ alignItems: { xs: 'flex-start', sm: 'center' } }}
               >
                 <Typography variant="body2" sx={{ flex: 1 }}>
-                  This is a read-only copy. Start your own conversation with Mira.
+                  This is a read-only copy. Start your own conversation with{' '}
+                  {assistantName}.
                 </Typography>
                 <Button
                   component={RouterLink}

@@ -21,7 +21,7 @@ import {
   type ThreadMessage,
 } from '@assistant-ui/react'
 import { useAuth } from '../../auth/useAuth'
-import { starterPromptsFor } from '../../lib/agent-starters'
+import { starterPromptsFor, type StarterPrompt } from '../../lib/agent-starters'
 import { chartPartIndex, type ChatChart } from '../../lib/chat-charts'
 import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
@@ -347,7 +347,15 @@ function AssistantMessage({ agentName }: { agentName: string }) {
   )
 }
 
-function EmptyThread({ agentId }: { agentId?: string | null | undefined }) {
+function EmptyThread({
+  agentId,
+  starters,
+}: {
+  agentId?: string | null | undefined
+  /** Custom starters; built-in and general chats fall back to the catalogue. */
+  starters?: readonly StarterPrompt[] | undefined
+}) {
+  const shown = starters ?? starterPromptsFor(agentId)
   return (
     <ThreadPrimitive.Empty>
       <Stack
@@ -385,7 +393,7 @@ function EmptyThread({ agentId }: { agentId?: string | null | undefined }) {
             mt: 1,
           }}
         >
-          {starterPromptsFor(agentId).map(({ icon: Icon, label, prompt }) => (
+          {shown.map(({ icon: Icon, label, prompt }) => (
             <ThreadPrimitive.Suggestion
               key={label}
               prompt={prompt}
@@ -872,6 +880,7 @@ export function ChatThread({
   loading = false,
   agentName = 'Mira',
   agentId,
+  starters,
 }: {
   onNewConversation?: (() => void) | undefined
   loading?: boolean | undefined
@@ -879,6 +888,8 @@ export function ChatThread({
   agentName?: string | undefined
   /** Marketplace id of the selected agent; picks the empty-thread starters. */
   agentId?: string | null | undefined
+  /** User-built agent starters; omitted for built-in agents. */
+  starters?: readonly StarterPrompt[] | undefined
 }) {
   return (
     <Box sx={{ flex: 1, minHeight: 0 }}>
@@ -902,7 +913,7 @@ export function ChatThread({
               <ThreadSkeleton />
             ) : (
               <>
-                <EmptyThread agentId={agentId} />
+                <EmptyThread agentId={agentId} starters={starters} />
                 <Stack spacing={1}>
                   <ThreadPrimitive.Messages>
                     {({ message }) =>

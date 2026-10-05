@@ -9,6 +9,9 @@ before the call and the text after it — the same place the mock puts charts.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
+from contextvars import ContextVar
 from typing import Annotated, Any, Literal
 
 from langchain_core.tools import tool
@@ -22,6 +25,97 @@ MAX_LABELS = 24
 MAX_SERIES = 4
 MAX_SLICES = 8
 MAX_KPI_ITEMS = 4
+
+# A chart is the most convincing part of a reply, so it is also the part an
+# injected prompt would most like to forge. Every number a chart shows must
+# already appear in tool output (or in the user's message, or in a `calculate`
+# result); values that come from nowhere are rejected.
+EVIDENCE_TOLERANCE = 0.011
+_GROUPED_NUMBER = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")
+_NUMBER = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:[.,]\d+)?")
+
+
+def numbers_in(text: str) -> set[float]:
+    """Every number in a text, accepting grouped and decimal commas."""
+    values: set[float] = set()
+    for match in _NUMBER.finditer(text):
+        raw = match.group(0)
+        if _GROUPED_NUMBER.fullmatch(raw):
+            raw = raw.replace(",", "")
+        else:
+            raw = raw.replace(",", ".")
+        try:
+            values.add(float(raw))
+        except ValueError:
+            continue
+    return values
+
+
+class ChartEvidence:
+    """Numbers the model has actually seen during this run."""
+
+    def __init__(self, seed: Iterable[float] = ()) -> None:
+        self._values: set[float] = set(seed)
+
+    def add_text(self, text: str) -> None:
+        self._values.update(numbers_in(text))
+
+    def contains(self, value: float) -> bool:
+        # Shares are often shown as 0.42, 42 or "42%" for the same fact.
+        for candidate in (value, value / 100, value * 100):
+            for known in self._values:
+                tolerance = max(EVIDENCE_TOLERANCE, abs(known) * 0.005)
+                if abs(candidate - known) <= tolerance:
+                    return True
+        return False
+
+
+# Set once per run and read by `render_chart`; a ContextVar keeps concurrent
+# requests from sharing evidence.
+_EVIDENCE: ContextVar[ChartEvidence | None] = ContextVar(
+    "chart_evidence", default=None
+)
+
+
+def use_chart_evidence(evidence: ChartEvidence | None) -> None:
+    _EVIDENCE.set(evidence)
+
+
+def _chart_values(chart: dict[str, Any]) -> list[float]:
+    kind = chart.get("kind")
+    if kind == "pie":
+        return [float(slice_["value"]) for slice_ in chart.get("slices", [])]
+    if kind in ("bar", "line"):
+        return [
+            float(value)
+            for series in chart.get("series", [])
+            for value in series.get("values", [])
+        ]
+    if kind == "kpi":
+        numbers: list[float] = []
+        for item in chart.get("items", []):
+            numbers.extend(numbers_in(str(item.get("value", ""))))
+        return numbers
+    return []
+
+
+def chart_problem(chart: dict[str, Any]) -> str:
+    """Reason a chart cannot be shown, or an empty string when it may."""
+    evidence = _EVIDENCE.get()
+    if evidence is None:
+        return ""
+    missing = [
+        value for value in _chart_values(chart) if not evidence.contains(value)
+    ]
+    if not missing:
+        return ""
+    preview = ", ".join(f"{value:g}" for value in missing[:4])
+    return (
+        f"the numbers {preview} were not returned by any tool. Use exact "
+        "values from tool output, or compute a derived value with `calculate` "
+        "first."
+    )
+
 
 
 class ChartSeries(BaseModel):
@@ -255,6 +349,9 @@ def render_chart(
             f"Chart was not rendered: {error}. Fix the arguments and call "
             "render_chart again."
         )
+    problem = chart_problem(chart)
+    if problem:
+        return f"Chart was not rendered: {problem}"
     return (
         "Chart rendered in the reply. Do not repeat its numbers as a table; "
         "continue with a short takeaway."

@@ -43,6 +43,12 @@ export type AgentTurn = {
   content: string
 }
 
+export type AgentConfig = {
+  name: string
+  systemPrompt: string
+  tools: import('./user-agent-store').AgentToolId[]
+}
+
 export type AgentRunInput = {
   /** The prompt the agent answers. */
   message: string
@@ -50,6 +56,8 @@ export type AgentRunInput = {
   history: AgentTurn[]
   /** Marketplace agent picked for the conversation; `null` uses the default. */
   agentId: string | null
+  /** Config of a user-built agent; the Python service assembles the profile. */
+  agentConfig?: AgentConfig | null
   /** Saved conversation id; the agent service uses it as its session id. */
   threadId?: string
   /** Answers from the mock and skips the model when set to `mock`. */

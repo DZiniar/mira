@@ -157,3 +157,21 @@ export function starterPromptsFor(
       return generalStarters
   }
 }
+
+/** Starter prompts written by the user who built the agent. */
+export function startersForCustomAgent(
+  strings: readonly string[],
+): StarterPrompt[] {
+  const prompts = strings.map((text) => text.trim()).filter(Boolean)
+  const icons = [
+    TodayRounded,
+    MailOutlineRounded,
+    CompareArrowsRounded,
+    InsightsOutlined,
+  ] as const
+  return prompts.map((text, index) => ({
+    icon: icons[index % icons.length],
+    label: text,
+    prompt: text,
+  }))
+}

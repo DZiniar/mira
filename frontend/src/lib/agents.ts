@@ -16,5 +16,7 @@ export type AgentId = keyof typeof agentNames
 /** Human-readable label for a stored agent id, or `null` when none is set. */
 export function agentName(agentId: string | null | undefined): string | null {
   if (!agentId) return null
+  // User-built ids are random; their names come from the API, never from here.
+  if (agentId.startsWith('ua_')) return null
   return agentNames[agentId as AgentId] ?? agentId
 }

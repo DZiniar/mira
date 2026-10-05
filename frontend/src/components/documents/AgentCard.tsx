@@ -22,6 +22,10 @@ export type AgentSummary = {
   description: string
   icon: ReactNode
   tools: AgentTool[]
+  /** Marks a card in Your agents; built-in cards keep their plain overline. */
+  custom?: boolean
+  /** Card menu (edit, duplicate, archive) rendered at the top right. */
+  actions?: ReactNode
 }
 
 const cardSx = {
@@ -86,7 +90,7 @@ export function AgentCard({ agent }: AgentCardProps) {
               lineHeight: 1.4,
             }}
           >
-            {agent.tools.length} tools
+            {agent.tools.length} tools{agent.custom ? ' · Custom' : ''}
           </Typography>
           <Typography
             variant="h3"
@@ -101,6 +105,10 @@ export function AgentCard({ agent }: AgentCardProps) {
             {agent.name}
           </Typography>
         </Box>
+
+        {agent.actions && (
+          <Box sx={{ flexShrink: 0, mt: -0.5, mr: -0.5 }}>{agent.actions}</Box>
+        )}
       </Stack>
 
       <Typography

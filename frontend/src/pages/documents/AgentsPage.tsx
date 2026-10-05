@@ -1,8 +1,31 @@
-import { Box } from '@mui/material'
+import { useState, type ReactNode } from 'react'
 import {
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  Divider,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Snackbar,
+  Stack,
+  Typography,
+} from '@mui/material'
+import {
+  AddRounded,
+  ArchiveOutlined,
   ArticleOutlined,
   CalculateOutlined,
+  ContentCopyRounded,
   DescriptionOutlined,
+  EditOutlined,
   FindInPageOutlined,
   FormatQuoteOutlined,
   InsightsOutlined,
@@ -10,6 +33,7 @@ import {
   LanguageOutlined,
   LockOutlined,
   MenuBookOutlined,
+  MoreVertRounded,
   StorageOutlined,
   TableChartOutlined,
   TableRowsOutlined,
@@ -20,7 +44,18 @@ import {
   AgentCard,
   type AgentSummary,
 } from '../../components/documents/AgentCard'
+import { AgentEditorDialog } from '../../components/documents/AgentEditorDialog'
+import { agentIcon } from '../../lib/agent-icons'
+import { agentTool } from '../../lib/agent-tools'
 import { agentNames } from '../../lib/agents'
+import {
+  archiveUserAgent,
+  createUserAgent,
+  notifyUserAgentsChanged,
+  useUserAgents,
+  type UserAgent,
+} from '../../lib/user-agents'
+import { radii } from '../../theme'
 
 const agents: AgentSummary[] = [
   {
@@ -65,35 +100,280 @@ const agents: AgentSummary[] = [
   },
 ]
 
+function customSummary(
+  agent: UserAgent,
+  actions: (agent: UserAgent) => ReactNode,
+): AgentSummary {
+  const Icon = agentIcon(agent.icon)
+  return {
+    id: agent.id,
+    name: agent.name,
+    description: agent.description,
+    icon: <Icon />,
+    custom: true,
+    actions: actions(agent),
+    tools: agent.tools.map((toolId) => {
+      const tool = agentTool(toolId)
+      const ToolIcon = tool.icon
+      return { name: tool.label, icon: <ToolIcon /> }
+    }),
+  }
+}
+
+const gridSx = {
+  display: 'grid',
+  gridTemplateColumns: {
+    xs: '1fr',
+    md: 'repeat(2, minmax(0, 1fr))',
+    lg: 'repeat(3, minmax(0, 1fr))',
+  },
+  gap: 3,
+  m: 0,
+  p: 0,
+  listStyle: 'none',
+} as const
+
+function SectionHeading({ children }: { children: ReactNode }) {
+  return (
+    <Typography
+      variant="h4"
+      component="h2"
+      sx={{ fontSize: '1.125rem', mt: 4, mb: 2 }}
+    >
+      {children}
+    </Typography>
+  )
+}
+
 export function AgentsPage() {
+  const { agents: customAgents, loading, error } = useUserAgents()
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [editing, setEditing] = useState<UserAgent | null>(null)
+  const [archiveTarget, setArchiveTarget] = useState<UserAgent | null>(null)
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+  const [menuAgent, setMenuAgent] = useState<UserAgent | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const openCreate = () => {
+    setEditing(null)
+    setEditorOpen(true)
+  }
+
+  const openEdit = (agent: UserAgent) => {
+    setEditing(agent)
+    setEditorOpen(true)
+    setMenuAnchor(null)
+  }
+
+  const duplicate = async (agent: UserAgent) => {
+    setMenuAnchor(null)
+    const suffix = ' copy'
+    const base = agent.name.slice(0, 40 - suffix.length).trimEnd()
+    try {
+      await createUserAgent({
+        name: `${base}${suffix}`,
+        description: agent.description,
+        icon: agent.icon,
+        systemPrompt: agent.systemPrompt,
+        tools: agent.tools,
+        starters: agent.starters,
+      })
+      notifyUserAgentsChanged()
+      setNotice(`Duplicated ${agent.name}.`)
+    } catch (caught) {
+      setNotice(
+        caught instanceof Error ? caught.message : 'Could not duplicate the agent.',
+      )
+    }
+  }
+
+  const archive = async () => {
+    if (!archiveTarget) return
+    try {
+      await archiveUserAgent(archiveTarget.id)
+      notifyUserAgentsChanged()
+      setNotice(`Archived ${archiveTarget.name}.`)
+    } catch (caught) {
+      setNotice(
+        caught instanceof Error ? caught.message : 'Could not archive the agent.',
+      )
+    } finally {
+      setArchiveTarget(null)
+    }
+  }
+
+  const actionsFor = (agent: UserAgent) => (
+    <IconButton
+      aria-label={`Actions for ${agent.name}`}
+      size="small"
+      onClick={(event) => {
+        setMenuAgent(agent)
+        setMenuAnchor(event.currentTarget)
+      }}
+    >
+      <MoreVertRounded fontSize="small" />
+    </IconButton>
+  )
+
   return (
     <DocumentsShell
       overline="Marketplace"
       title="Agent marketplace"
-      description="Ready-made agents for research, documents and database work. Pick one to see what it can do."
+      description="Ready-made agents for research, documents and database work. Build your own with a prompt, tools and starter prompts."
       maxWidth="lg"
+      actions={
+        <Button
+          variant="contained"
+          startIcon={<AddRounded />}
+          onClick={openCreate}
+        >
+          New agent
+        </Button>
+      }
     >
-      <Box
-        component="ul"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            md: 'repeat(2, minmax(0, 1fr))',
-            lg: 'repeat(3, minmax(0, 1fr))',
-          },
-          gap: 3,
-          m: 0,
-          p: 0,
-          listStyle: 'none',
-        }}
-      >
+      <SectionHeading>Built-in agents</SectionHeading>
+      <Box component="ul" sx={gridSx}>
         {agents.map((agent) => (
           <li key={agent.id}>
             <AgentCard agent={agent} />
           </li>
         ))}
       </Box>
+
+      <SectionHeading>Your agents</SectionHeading>
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      {!loading && customAgents.length === 0 ? (
+        <Box
+          sx={{
+            border: '1px dashed',
+            borderColor: 'divider',
+            borderRadius: `${radii.surface}px`,
+            p: { xs: 3, md: 4 },
+            textAlign: 'center',
+            backgroundColor: 'background.paper',
+          }}
+        >
+          <Typography variant="h4" component="h3" sx={{ fontSize: '1.0625rem' }}>
+            Build an agent for your own work
+          </Typography>
+          <Stack
+            component="ul"
+            spacing={0.5}
+            sx={{
+              mt: 1.5,
+              mb: 2.5,
+              mx: 'auto',
+              maxWidth: 380,
+              pl: 0,
+              listStyle: 'none',
+              color: 'text.secondary',
+              typography: 'body2',
+            }}
+          >
+            <li>Your own instructions and tone.</li>
+            <li>Only the tools you choose.</li>
+            <li>Starter prompts that fit the job.</li>
+          </Stack>
+          <Button variant="outlined" startIcon={<AddRounded />} onClick={openCreate}>
+            Create agent
+          </Button>
+        </Box>
+      ) : (
+        <Box component="ul" sx={gridSx}>
+          {customAgents.map((agent) => (
+            <li key={agent.id}>
+              <AgentCard agent={customSummary(agent, actionsFor)} />
+            </li>
+          ))}
+        </Box>
+      )}
+
+      {editorOpen && (
+        <AgentEditorDialog
+          open
+          initial={editing}
+          onClose={() => setEditorOpen(false)}
+          onSaved={(agent) => {
+            notifyUserAgentsChanged()
+            setEditorOpen(false)
+            setNotice(
+              editing ? `Saved ${agent.name}.` : `${agent.name} is ready to use.`,
+            )
+          }}
+        />
+      )}
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={() => setMenuAnchor(null)}
+      >
+        <MenuItem
+          onClick={() => {
+            if (menuAgent) openEdit(menuAgent)
+          }}
+        >
+          <ListItemIcon>
+            <EditOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Edit</ListItemText>
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            if (menuAgent) void duplicate(menuAgent)
+          }}
+        >
+          <ListItemIcon>
+            <ContentCopyRounded fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Duplicate</ListItemText>
+        </MenuItem>
+        <Divider />
+        <MenuItem
+          onClick={() => {
+            setArchiveTarget(menuAgent)
+            setMenuAnchor(null)
+          }}
+        >
+          <ListItemIcon>
+            <ArchiveOutlined fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Archive</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <Dialog
+        open={archiveTarget !== null}
+        onClose={() => setArchiveTarget(null)}
+        aria-labelledby="archive-agent-title"
+      >
+        <DialogTitle id="archive-agent-title">
+          Archive {archiveTarget?.name}?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Old conversations keep working; the agent leaves the marketplace.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setArchiveTarget(null)}>Cancel</Button>
+          <Button color="error" onClick={() => void archive()}>
+            Archive
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Snackbar
+        open={notice !== null}
+        autoHideDuration={4000}
+        onClose={() => setNotice(null)}
+        message={notice}
+      />
     </DocumentsShell>
   )
 }

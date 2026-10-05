@@ -264,14 +264,43 @@ function chartAnswer(topic: string): MockAnswer {
   return { intro, charts, outro: MOCK_NOTICE }
 }
 
+/** Labels for the mock reply, so a custom agent names what it would use. */
+const mockToolLabels: Record<string, string> = {
+  web_search: 'web search',
+  fetch_page: 'page fetch',
+  calculate: 'calculator',
+  charts: 'charts',
+  sql: 'SQL query',
+  documents: 'project documents',
+}
+
+function customMockAnswer(input: AgentRunInput): MockAnswer | null {
+  const config = input.agentConfig
+  if (!config) return null
+  const tools = config.tools
+    .map((toolId) => mockToolLabels[toolId] ?? toolId)
+    .join(', ')
+  return {
+    intro: [
+      `**${config.name}** is a custom agent. You asked: "${shorten(input.message, 160)}"`,
+      `Its tool set: ${tools}. In a live run it would plan the task, call those tools when they help, and answer from their results.`,
+    ].join('\n\n'),
+    charts: [],
+    outro: MOCK_NOTICE,
+  }
+}
+
 /**
  * Canned answers that react to the prompt just enough to exercise the chat:
  * greetings, capability questions, chart requests and a generic structured
  * answer. The real agent replaces this function with a model call.
  */
-function mockAnswer({ message, history }: AgentRunInput): MockAnswer {
-  const topic = oneLine(message)
-  const earlier = history.filter((turn) => turn.role === 'user').length
+function mockAnswer(input: AgentRunInput): MockAnswer {
+  const custom = customMockAnswer(input)
+  if (custom) return custom
+
+  const topic = oneLine(input.message)
+  const earlier = input.history.filter((turn) => turn.role === 'user').length
   const contextLine =
     earlier > 0
       ? `The thread history reaches the agent: ${earlier} earlier ${

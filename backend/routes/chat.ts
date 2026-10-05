@@ -31,6 +31,7 @@ import {
 } from '../chat-store'
 import { config } from '../config'
 import { getProjectKnowledge, ownsProject } from '../project-store'
+import { getActiveUserAgent, getUserAgentForRun } from '../user-agent-store'
 
 /** One line of the newline-delimited JSON stream returned by `POST /messages`. */
 type ChatEvent =
@@ -289,15 +290,34 @@ export const chatRoutes = new Hono<AppEnv>()
 
       // Only the Document Analyst reads project files. Loading them here keeps
       // ownership checks and the Markdown conversion on the Node side; the
-      // other agents never see project documents at all.
+      // other agents never see project documents at all. Ownership is checked
+      // again on every run, so a thread cannot keep reading a project after
+      // access to it is gone.
+      // A user-built agent gets its config on every run: edits apply from the
+      // next message, and an archived agent still answers its old threads.
+      const userAgent = thread.agentId?.startsWith('ua_')
+        ? getUserAgentForRun(session.user.id, thread.agentId)
+        : null
+      const agentConfig = userAgent
+        ? {
+            name: userAgent.name,
+            systemPrompt: userAgent.systemPrompt,
+            tools: userAgent.tools,
+          }
+        : null
+      const wantsDocuments =
+        thread.agentId === 'documents' ||
+        Boolean(userAgent?.tools.includes('documents'))
+
       const knowledge =
-        !mock && thread.agentId === 'documents'
-          ? thread.projectId
-            ? getProjectKnowledge(session.user.id, thread.projectId, {
-                maxChars: config.knowledgeMaxChars,
-                maxFiles: config.knowledgeMaxFiles,
-              })
-            : null
+        !mock &&
+        wantsDocuments &&
+        thread.projectId &&
+        ownsProject(session.user.id, thread.projectId)
+          ? getProjectKnowledge(session.user.id, thread.projectId, {
+              maxChars: config.knowledgeMaxChars,
+              maxFiles: config.knowledgeMaxFiles,
+            })
           : null
 
       c.header('Content-Type', 'application/x-ndjson; charset=utf-8')
@@ -365,6 +385,7 @@ export const chatRoutes = new Hono<AppEnv>()
             message,
             history,
             agentId: thread.agentId,
+            agentConfig,
             threadId: thread.id,
             agentMode: mock ? 'mock' : 'live',
             knowledge,
