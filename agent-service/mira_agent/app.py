@@ -74,23 +74,30 @@ class RunRequest(BaseModel):
 
 
 class TitleRequest(BaseModel):
-    """First user message of a new conversation, for naming it."""
+    """First exchange of a new conversation, for naming it."""
 
     message: str = Field(min_length=1, max_length=4000)
+    # The answer gives the model enough context to name the topic instead of
+    # echoing the prompt. Absent when the reply was cancelled or empty.
+    reply: str | None = Field(default=None, max_length=8000)
     agentId: str | None = None
 
 
 TITLE_SYSTEM_PROMPT = (
-    "You name chat conversations. Read the user's first message and reply with "
-    "a title only: 2 to 6 words, at most 60 characters, no quotes around it, no "
-    "trailing punctuation. Keep the language of the message. Do not answer the "
-    "message and do not explain the title."
+    "You name chat conversations from their first exchange. Write a title that "
+    "describes the topic, not a copy of the user's message. Rules: 2 to 6 words, "
+    "at most 60 characters, no quotes, no trailing punctuation, no prefixes "
+    "like 'Chat about' or 'Conversation about'. Keep the language of the user "
+    "message. Never repeat the user's wording verbatim when a shorter topic "
+    "phrase fits. Reply with the title only: do not answer the message and do "
+    "not explain the title."
 )
 
 
 def clean_title(text: str) -> str:
     """A one-line title no longer than the one the API makes from a prompt."""
     line = " ".join(text.split()).strip().strip("\"'`“”‘’").strip()
+    line = line.rstrip(" .,:;!?")
     if len(line) <= 60:
         return line
     return f"{line[:57].rstrip()}…"
@@ -372,12 +379,17 @@ async def title(body: TitleRequest) -> dict[str, Any]:
 
     model = build_model(settings, "mira-title")
     try:
+        content = f"User message:\n{body.message}"
+        if body.reply and body.reply.strip():
+            content += f"\n\nAssistant reply:\n{body.reply.strip()[:4000]}"
+        content += "\n\nWrite the title now."
+
         # No `max_tokens`: a reasoning model spends tokens on its reasoning
         # first, and a small cap can leave the actual title empty.
         response = await model.ainvoke(
             [
                 SystemMessage(content=TITLE_SYSTEM_PROMPT),
-                HumanMessage(content=body.message),
+                HumanMessage(content=content),
             ]
         )
     except Exception:
