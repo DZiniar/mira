@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { db } from './db'
+import { tokenCost } from './model-pricing'
 
 export type ChatRole = 'user' | 'assistant'
 
@@ -139,6 +140,34 @@ export function initChatSchema(): void {
 
     CREATE INDEX IF NOT EXISTS chat_message_usage_thread
       ON chat_message_usage (thread_id, created_at);
+
+    -- One optional monthly spending cap per user, in cents so the limit is
+    -- exact in storage. No row means no budget and no limit.
+    CREATE TABLE IF NOT EXISTS user_budgets (
+      user_id TEXT PRIMARY KEY,
+      monthly_limit_cents INTEGER NOT NULL CHECK (monthly_limit_cents > 0),
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    -- One row per reply that was rated or reported. Rating and report share a
+    -- row so a thumbs down and a written report stay attached to each other.
+    CREATE TABLE IF NOT EXISTS chat_message_feedback (
+      message_id TEXT PRIMARY KEY
+        REFERENCES chat_messages (id) ON DELETE CASCADE,
+      thread_id TEXT NOT NULL
+        REFERENCES chat_threads (id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL,
+      rating INTEGER CHECK (rating IN (-1, 1)),
+      report_reason TEXT,
+      report_comment TEXT,
+      reported_at INTEGER,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS chat_message_feedback_thread
+      ON chat_message_feedback (thread_id, updated_at DESC);
   `)
 
   // Databases created before replies could carry charts get the column added
@@ -246,6 +275,31 @@ export type UsageModelStats = {
   inputTokens: number
   outputTokens: number
   replies: number
+  /** Cost in USD of the input and output tokens, at the model's price. */
+  costInput: number
+  costOutput: number
+  cost: number
+}
+
+export type BudgetStatus = 'unset' | 'ok' | 'warning' | 'exceeded'
+
+/**
+ * The user's monthly spending cap and where this calendar month stands
+ * against it. `spent` always covers the current month, independent of the
+ * `UsagePeriod` selected on the page.
+ */
+export type UserBudget = {
+  /** Cap in USD, or null when the user has not set one. */
+  limit: number | null
+  spent: number
+  remaining: number | null
+  /** Spend as a share of the limit, rounded to a whole percent. */
+  percent: number
+  status: BudgetStatus
+  /** Start of the current UTC month, in milliseconds. */
+  periodStart: number
+  /** Start of the next UTC month, in milliseconds. */
+  periodEnd: number
 }
 
 export type UserUsageStats = {
@@ -269,8 +323,16 @@ export type UserUsageStats = {
   /** Relative change against the previous period, in percent. */
   tokenInputDelta: number
   tokenOutputDelta: number
+  /** Spend in USD, split by input and output tokens. */
+  costInput: number
+  costOutput: number
+  cost: number
+  /** Relative change in spend against the previous period, in percent. */
+  costDelta: number
   /** Per-model split, largest spend first. */
   models: UsageModelStats[]
+  /** Current calendar month against the user's cap. */
+  budget: UserBudget
 }
 
 const DAY = 24 * 60 * 60 * 1000
@@ -300,6 +362,139 @@ function percentDelta(current: number, previous: number): number {
   return Math.round(((current - previous) / previous) * 100)
 }
 
+/** A budget is flagged once this share of the cap is spent. */
+const BUDGET_WARNING_PERCENT = 80
+
+/** First day of the current UTC month. Billing months do not depend on the browser. */
+function startOfUtcMonth(time: number): number {
+  const date = new Date(time)
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)
+}
+
+function startOfNextUtcMonth(time: number): number {
+  const date = new Date(time)
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)
+}
+
+function usagePeriodStart(period: UsagePeriod, now: number): number {
+  return startOfDay(now) - (usagePeriodDays[period] - 1) * DAY
+}
+
+type BudgetRow = {
+  monthly_limit_cents: number
+}
+
+/**
+ * The user's cap and the current month's spend. Spend is always the calendar
+ * month, so a 7-day Usage view still shows the number the cap applies to.
+ */
+export function getUserBudget(userId: string, now = Date.now()): UserBudget {
+  const periodStart = startOfUtcMonth(now)
+  const periodEnd = startOfNextUtcMonth(now)
+  const rows = db
+    .prepare(
+      `SELECT u.model, u.input_tokens, u.output_tokens, u.created_at
+         FROM chat_message_usage u
+         JOIN chat_threads t ON t.id = u.thread_id
+        WHERE t.user_id = ? AND u.created_at >= ? AND u.created_at < ?`,
+    )
+    .all(userId, periodStart, periodEnd) as UsageTokenRow[]
+  const spent = rows.reduce(
+    (sum, row) =>
+      sum + tokenCost(row.model, row.input_tokens, row.output_tokens),
+    0,
+  )
+
+  const row = db
+    .prepare('SELECT monthly_limit_cents FROM user_budgets WHERE user_id = ?')
+    .get(userId) as BudgetRow | undefined
+  const limit = row ? row.monthly_limit_cents / 100 : null
+  const percent = limit && limit > 0 ? Math.round((spent / limit) * 100) : 0
+  const status: BudgetStatus =
+    limit === null
+      ? 'unset'
+      : spent >= limit
+        ? 'exceeded'
+        : percent >= BUDGET_WARNING_PERCENT
+          ? 'warning'
+          : 'ok'
+
+  return {
+    limit,
+    spent,
+    remaining:
+      limit === null ? null : Math.max(0, Math.round((limit - spent) * 100) / 100),
+    percent,
+    status,
+    periodStart,
+    periodEnd,
+  }
+}
+
+/** Sets or clears the monthly cap and returns the fresh status. */
+export function setUserBudget(
+  userId: string,
+  limit: number | null,
+  now = Date.now(),
+): UserBudget {
+  if (limit === null) {
+    db.prepare('DELETE FROM user_budgets WHERE user_id = ?').run(userId)
+  } else {
+    const cents = Math.round(limit * 100)
+    db.prepare(
+      `INSERT INTO user_budgets
+         (user_id, monthly_limit_cents, created_at, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT (user_id) DO UPDATE SET
+         monthly_limit_cents = excluded.monthly_limit_cents,
+         updated_at = excluded.updated_at`,
+    ).run(userId, cents, now, now)
+  }
+  return getUserBudget(userId, now)
+}
+
+export type UsageExportRow = {
+  createdAt: number
+  threadTitle: string
+  model: string
+  inputTokens: number
+  outputTokens: number
+  /** Cost in USD at the model's price. */
+  cost: number
+}
+
+/** One row per billed reply in the period, oldest first, for the CSV export. */
+export function listUsageExport(
+  userId: string,
+  period: UsagePeriod,
+  now = Date.now(),
+): UsageExportRow[] {
+  const rows = db
+    .prepare(
+      `SELECT u.created_at, t.title, u.model, u.input_tokens, u.output_tokens
+         FROM chat_message_usage u
+         JOIN chat_threads t ON t.id = u.thread_id
+        WHERE t.user_id = ? AND u.created_at >= ?
+        ORDER BY u.created_at ASC`,
+    )
+    .all(userId, usagePeriodStart(period, now)) as {
+    created_at: number
+    title: string
+    model: string
+    input_tokens: number
+    output_tokens: number
+  }[]
+
+  return rows.map((row) => ({
+    createdAt: row.created_at,
+    threadTitle: row.title,
+    model: row.model,
+    inputTokens: row.input_tokens,
+    outputTokens: row.output_tokens,
+    cost: tokenCost(row.model, row.input_tokens, row.output_tokens),
+  }))
+}
+
 type UsageMessageRow = {
   role: ChatRole
   created_at: number
@@ -325,7 +520,7 @@ export function getUserUsageStats(
   const days = usagePeriodDays[period]
   const bucket: UsageBucket = days === 7 ? 'day' : 'week'
 
-  const periodStart = startOfDay(now) - (days - 1) * DAY
+  const periodStart = usagePeriodStart(period, now)
   const previousStart = periodStart - days * DAY
   const firstBucketStart =
     bucket === 'day' ? periodStart : startOfWeek(periodStart)
@@ -388,6 +583,7 @@ export function getUserUsageStats(
   let tokenReplies = 0
   let previousTokenInput = 0
   let previousTokenOutput = 0
+  let previousCost = 0
   const models = new Map<string, UsageModelStats>()
 
   for (const thread of threads) {
@@ -416,9 +612,13 @@ export function getUserUsageStats(
   }
 
   for (const row of usageRows) {
+    const inputCost = tokenCost(row.model, row.input_tokens, 0)
+    const outputCost = tokenCost(row.model, 0, row.output_tokens)
+
     if (row.created_at < periodStart) {
       previousTokenInput += row.input_tokens
       previousTokenOutput += row.output_tokens
+      previousCost += inputCost + outputCost
       continue
     }
 
@@ -431,12 +631,23 @@ export function getUserUsageStats(
       inputTokens: 0,
       outputTokens: 0,
       replies: 0,
+      costInput: 0,
+      costOutput: 0,
+      cost: 0,
     }
     entry.inputTokens += row.input_tokens
     entry.outputTokens += row.output_tokens
+    entry.costInput += inputCost
+    entry.costOutput += outputCost
+    entry.cost += inputCost + outputCost
     entry.replies += 1
     models.set(row.model, entry)
   }
+
+  const modelStats = [...models.values()]
+  const cost = modelStats.reduce((sum, entry) => sum + entry.cost, 0)
+  const costInput = modelStats.reduce((sum, entry) => sum + entry.costInput, 0)
+  const costOutput = modelStats.reduce((sum, entry) => sum + entry.costOutput, 0)
 
   const previousAvgLength =
     previousConversations > 0 ? previousMessages / previousConversations : 0
@@ -463,10 +674,12 @@ export function getUserUsageStats(
     tokenReplies,
     tokenInputDelta: percentDelta(tokenInput, previousTokenInput),
     tokenOutputDelta: percentDelta(tokenOutput, previousTokenOutput),
-    models: [...models.values()].sort(
-      (a, b) =>
-        b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens),
-    ),
+    costInput,
+    costOutput,
+    cost,
+    costDelta: percentDelta(cost, previousCost),
+    models: modelStats.sort((a, b) => b.cost - a.cost),
+    budget: getUserBudget(userId, now),
   }
 }
 

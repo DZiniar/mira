@@ -178,6 +178,32 @@ export const chatRoutes = new Hono<AppEnv>()
       // Without a configured service there is no live agent to fall back to.
       const mock = agentMode === 'mock' || !agentServiceEnabled
 
+      // A hard monthly cap: replies already cost money, so a new turn is
+      // refused once the spend reached the limit. The check is per request,
+      // so a reply that crosses the cap still finishes and is billed.
+      const budget = getUserBudget(session.user.id)
+      if (budget.status === 'exceeded') {
+        const spent = budget.spent.toFixed(2)
+        const limit = budget.limit?.toFixed(2) ?? '0.00'
+        return c.json(
+          {
+            error: `Monthly budget reached ($${spent} of $${limit}). Raise or remove it on the Usage page to keep chatting.`,
+            budget,
+          },
+          402,
+        )
+      }
+
+      // A new conversation may only start with an active agent of this user.
+      // Archived agents keep answering threads that already use them.
+      if (
+        !requestedThreadId &&
+        agentId?.startsWith('ua_') &&
+        !getActiveUserAgent(session.user.id, agentId)
+      ) {
+        return c.json({ error: 'Unknown agent.' }, 400)
+      }
+
       let thread: ChatThreadSummary
       let history: AgentTurn[] = []
       if (requestedThreadId) {

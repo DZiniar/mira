@@ -119,7 +119,15 @@ export async function* streamChatReply(
   })
 
   if (!response.ok || !response.body) {
-    throw new Error(`Chat request failed: ${response.status}`)
+    // Prefer the API's message: a budget stop (402) explains how to resume.
+    const payload = (await response.json().catch(() => null)) as {
+      error?: unknown
+    } | null
+    throw new Error(
+      typeof payload?.error === 'string' && payload.error.trim()
+        ? payload.error
+        : `Chat request failed: ${response.status}`,
+    )
   }
 
   const reader = response.body
