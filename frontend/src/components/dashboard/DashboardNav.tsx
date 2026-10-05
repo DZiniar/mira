@@ -35,16 +35,16 @@ function buildGroups() {
       label: 'Library',
       items: [
         {
-          label: 'Marketplace',
-          to: '/dashboard/documents/agents',
-          icon: <SmartToyOutlined fontSize="small" />,
-          end: true,
-        },
-        {
           label: 'Projects',
           to: '/dashboard/documents/projects',
           icon: <FolderOutlined fontSize="small" />,
           end: false,
+        },
+        {
+          label: 'Marketplace',
+          to: '/dashboard/documents/agents',
+          icon: <SmartToyOutlined fontSize="small" />,
+          end: true,
         },
       ],
     },

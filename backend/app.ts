@@ -10,6 +10,7 @@ import {
   sessionMiddleware,
   type AppEnv,
 } from './middleware/session'
+import { agentRoutes } from './routes/agents'
 import { chatRoutes } from './routes/chat'
 import { projectRoutes } from './routes/projects'
 import { usageRoutes } from './routes/usage'
@@ -70,6 +71,9 @@ app.route('/api/usage', usageRoutes)
 
 app.use('/api/projects/*', sessionMiddleware, requireSession)
 app.route('/api/projects', projectRoutes)
+
+app.use('/api/agents/*', sessionMiddleware, requireSession)
+app.route('/api/agents', agentRoutes)
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404))
 

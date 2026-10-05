@@ -199,13 +199,14 @@ export async function* runRemoteAgent(
   try {
     const response = await fetch(`${config.agentServiceUrl}/run`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: agentHeaders(),
       body: JSON.stringify({
         message: input.message,
         history: input.history,
         agentId: input.agentId,
         threadId: input.threadId ?? null,
         knowledge: input.knowledge ?? null,
+        agentConfig: input.agentConfig ?? null,
       }),
       signal: controller.signal,
     })

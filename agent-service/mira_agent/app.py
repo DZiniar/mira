@@ -23,10 +23,22 @@ from langchain_core.messages import (
     HumanMessage,
     SystemMessage,
 )
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-from .agents import agent_profile
-from .charts import CHART_TOOL_NAME, chart_from_args
+from .agents import (
+    AGENT_TOOL_IDS,
+    agent_profile,
+    custom_system_prompt,
+    custom_tools,
+)
+from .charts import (
+    CHART_TOOL_NAME,
+    ChartEvidence,
+    chart_from_args,
+    chart_problem,
+    numbers_in,
+    use_chart_evidence,
+)
 from .config import settings
 from .database_tools import DATABASE_TOOL_NAMES
 from .document_tools import (
@@ -65,6 +77,26 @@ class KnowledgePayload(BaseModel):
     truncated: bool = False
 
 
+class AgentConfig(BaseModel):
+    """A user-built agent, sent by the Node API with every run.
+
+    The Node side owns storage and ownership; this mirrors only the fields the
+    service needs, with the same limits, so a direct call cannot exceed them.
+    """
+
+    name: str = Field(min_length=2, max_length=40)
+    systemPrompt: str = Field(min_length=20, max_length=8000)
+    tools: list[str] = Field(min_length=1, max_length=6)
+
+    @field_validator("tools")
+    @classmethod
+    def known_tools(cls, tools: list[str]) -> list[str]:
+        unknown = sorted(set(tools) - set(AGENT_TOOL_IDS))
+        if unknown:
+            raise ValueError(f"Unknown tool ids: {', '.join(unknown)}")
+        return tools
+
+
 class RunRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     history: list[Turn] = Field(default_factory=list)
@@ -73,6 +105,8 @@ class RunRequest(BaseModel):
     # Only the Document Analyst receives project documents; other agents get
     # `null` so their prompts cannot reach them.
     knowledge: KnowledgePayload | None = None
+    # Present for agents built in the marketplace; built-in agents omit it.
+    agentConfig: AgentConfig | None = None
 
 
 class TitleRequest(BaseModel):
@@ -249,13 +283,37 @@ def document_status(name: str, args: dict[str, Any]) -> tuple[str, str]:
 
 async def run_agent(body: RunRequest, request: Request) -> AsyncIterator[bytes]:
     model = build_model(settings, body.threadId or "mira-new-thread")
-    profile = agent_profile(body.agentId)
-    tools = list(profile.tools)
-    if profile.id == "documents":
-        # The file tools close over this conversation's project, so they are
-        # not part of the static profile.
-        tools = build_document_tools(knowledge_base(body.knowledge))
-    graph = build_graph(model, tools, profile.system_prompt)
+    knowledge = knowledge_base(body.knowledge)
+
+    if body.agentConfig is not None:
+        config = body.agentConfig
+        documents_available = (
+            "documents" in config.tools and not knowledge.is_empty()
+        )
+        tools = custom_tools(config.tools)
+        if documents_available:
+            tools.extend(build_document_tools(knowledge))
+        prompt = custom_system_prompt(
+            config.name,
+            config.systemPrompt,
+            config.tools,
+            documents_available,
+        )
+    else:
+        profile = agent_profile(body.agentId)
+        tools = list(profile.tools)
+        if profile.id == "documents":
+            # The file tools close over this conversation's project, so they
+            # are not part of the static profile.
+            tools = build_document_tools(knowledge)
+        prompt = profile.system_prompt
+
+    graph = build_graph(model, tools, prompt)
+
+    # Chart numbers must be traceable to something the model saw: the user's
+    # own message or a tool result. Tool output is added as it arrives.
+    evidence = ChartEvidence(numbers_in(body.message))
+    use_chart_evidence(evidence)
 
     messages = [
         HumanMessage(content=turn.content)
@@ -328,13 +386,17 @@ async def run_agent(body: RunRequest, request: Request) -> AsyncIterator[bytes]:
                 elif name == CHART_TOOL_NAME:
                     # Emit the chart when the call starts, so it sits between
                     # the text that introduced it and the takeaway after it.
+                    # A chart with numbers no tool returned is dropped: the
+                    # tool itself also refuses it, so the model can correct.
                     chart = chart_from_args(args)
-                    if chart is not None:
+                    if chart is not None and not chart_problem(chart):
                         yield encode({"type": "chart", "chart": chart})
                 continue
 
             if kind == "on_tool_end":
                 name = str(event.get("name") or "")
+                if name != CHART_TOOL_NAME:
+                    evidence.add_text(tool_output_text(event))
                 if name == "search_web":
                     hosts = result_hosts(tool_output_text(event))
                     if hosts:

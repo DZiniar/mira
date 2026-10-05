@@ -53,6 +53,8 @@ export type ChatThreadSummary = {
   title: string
   /** Marketplace agent picked for the conversation; `null` for the default. */
   agentId: string | null
+  /** Name of a user-built agent, joined from `user_agents`; `null` for built-ins. */
+  agentName: string | null
   /** Project the conversation belongs to; `null` for a standalone chat. */
   projectId: string | null
   preview: string
@@ -216,6 +218,7 @@ type ThreadRow = {
   id: string
   title: string
   agent_id: string | null
+  agent_name: string | null
   project_id: string | null
   preview: string | null
   created_at: number
@@ -249,6 +252,7 @@ function toSummary(row: ThreadRow): ChatThreadSummary {
     id: row.id,
     title: row.title,
     agentId: row.agent_id ?? null,
+    agentName: row.agent_name ?? null,
     projectId: row.project_id ?? null,
     preview: (row.preview ?? '').slice(0, PREVIEW_LENGTH),
     createdAt: row.created_at,
@@ -711,6 +715,8 @@ export function listChatThreads(
   const rows = db
     .prepare(
       `SELECT t.id, t.title, t.agent_id, t.project_id,
+              (SELECT a.name FROM user_agents a
+                WHERE a.id = t.agent_id) AS agent_name,
               t.created_at, t.updated_at,
               (SELECT m.content FROM chat_messages m
                 WHERE m.thread_id = t.id
@@ -733,6 +739,8 @@ function getThreadDetail(threadId: string): ChatThreadDetail | null {
   const row = db
     .prepare(
       `SELECT t.id, t.title, t.agent_id, t.project_id,
+              (SELECT a.name FROM user_agents a
+                WHERE a.id = t.agent_id) AS agent_name,
               t.created_at, t.updated_at,
               (SELECT COUNT(*) FROM chat_messages m
                 WHERE m.thread_id = t.id) AS message_count,
@@ -941,6 +949,7 @@ export function createChatThread(
     id,
     title,
     agentId,
+    agentName: null,
     projectId,
     preview: '',
     createdAt: now,

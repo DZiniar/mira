@@ -19,6 +19,8 @@ import { ChatThreadActions } from '../components/chat/ChatThreadActions'
 import { TokenUsage } from '../components/chat/TokenUsage'
 import { Logo } from '../components/Logo'
 import { agentName } from '../lib/agents'
+import { startersForCustomAgent } from '../lib/agent-starters'
+import { useUserAgents } from '../lib/user-agents'
 import { toMessageParts } from '../lib/chat-charts'
 import { setSelectedAgentId } from '../lib/chat-agent'
 import { setSelectedProjectId } from '../lib/chat-project'
@@ -96,12 +98,26 @@ export function Dashboard() {
   const [newConversationKey, setNewConversationKey] = useState(0)
   const currentThreadId = useCurrentChatThreadId()
   const { threads } = useChatThreads()
+  const { agents: userAgents, loading: agentsLoading } = useUserAgents()
+  // A `?agent=ua_…` id is only accepted once the list confirms it belongs to
+  // this user; a foreign or stale id is ignored and the chat opens as general.
+  const requestedCustomAgent =
+    requestedAgentId?.startsWith('ua_') === true &&
+    userAgents.some((agent) => agent.id === requestedAgentId)
+  const requestedCustomPending =
+    requestedAgentId?.startsWith('ua_') === true && agentsLoading
+  const effectiveRequestedAgentId =
+    requestedAgentId?.startsWith('ua_') && !requestedCustomAgent
+      ? null
+      : requestedAgentId
 
   // A new conversation sends the picked agent with its first message; saved
-  // threads already carry the agent they were started with.
+  // threads already carry the agent they were started with. Wait for the agent
+  // list before trusting a custom id, so a foreign id never reaches the API.
   useEffect(() => {
-    setSelectedAgentId(requestedAgentId)
-  }, [requestedAgentId])
+    if (requestedCustomPending) return
+    setSelectedAgentId(effectiveRequestedAgentId)
+  }, [effectiveRequestedAgentId, requestedCustomPending])
 
   // A conversation started from a project is saved inside that project; the
   // adapter reads the id outside React, so it is mirrored into a store.
@@ -184,8 +200,23 @@ export function Dashboard() {
   )
   const title = thread?.title ?? activeSummary?.title ?? ''
   // A saved thread knows its own agent; a new one shows the marketplace pick.
-  const selectedAgentId = thread ? thread.agentId : requestedAgentId
-  const agentLabel = agentName(selectedAgentId)
+  const selectedAgentId = thread
+    ? thread.agentId
+    : effectiveRequestedAgentId
+  const customAgent = selectedAgentId?.startsWith('ua_')
+    ? userAgents.find((agent) => agent.id === selectedAgentId)
+    : undefined
+  // A saved thread carries the stored name, so it still shows after archive.
+  // Built-in ids fall back to the static catalogue, and the uuid never shows.
+  const agentLabel =
+    thread?.agentName ??
+    customAgent?.name ??
+    agentName(selectedAgentId) ??
+    'Mira'
+  const starters =
+    customAgent && customAgent.starters.length > 0
+      ? startersForCustomAgent(customAgent.starters)
+      : undefined
   // Keep the mounted runtime (and the composer inside it) while the next
   // conversation loads; only swap it once the new thread is ready.
   const providerKey =
@@ -293,8 +324,9 @@ export function Dashboard() {
             <ChatThread
               onNewConversation={startNewConversation}
               loading={loadingThread}
-              agentName={agentLabel ?? 'Mira'}
+              agentName={agentLabel}
               agentId={selectedAgentId}
+              starters={starters}
             />
           </ChatProvider>
         )}
