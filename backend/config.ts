@@ -6,7 +6,12 @@ const appOrigins = (process.env.APP_ORIGINS ?? 'http://localhost:5173')
   .map((origin) => origin.trim())
   .filter(Boolean)
 
-const demoAccess = process.env.DEMO_ACCESS !== 'false'
+const demoAccess =
+  process.env.DEMO_ACCESS != null
+    ? process.env.DEMO_ACCESS.toLowerCase() === 'true'
+    : // The public demo account is convenient locally and dangerous anywhere
+      // else: it hands every visitor the same identity and budget.
+      process.env.NODE_ENV !== 'production'
 const demoEmail = process.env.DEMO_EMAIL ?? 'demo@mira.dev'
 
 function positiveNumber(value: string | undefined, fallback: number): number {
