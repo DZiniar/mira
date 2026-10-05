@@ -381,10 +381,11 @@ export function runAgent(input: AgentRunInput): AsyncGenerator<AgentEvent> {
 export async function generateChatTitle(
   message: string,
   agentId: string | null = null,
+  reply?: string,
 ): Promise<string | null> {
   if (!agentServiceEnabled) return null
   try {
-    return await requestRemoteChatTitle(message, agentId)
+    return await requestRemoteChatTitle(message, agentId, reply)
   } catch (error) {
     console.error('Agent title generation failed:', error)
     return null

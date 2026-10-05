@@ -144,11 +144,16 @@ function parseEvent(line: string): AgentEvent | null {
 export async function requestRemoteChatTitle(
   message: string,
   agentId: string | null,
+  reply?: string,
 ): Promise<string | null> {
   const response = await fetch(`${config.agentServiceUrl}/title`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, agentId }),
+    body: JSON.stringify({
+      message,
+      agentId,
+      ...(reply?.trim() ? { reply } : {}),
+    }),
   })
 
   if (!response.ok) {

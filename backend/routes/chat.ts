@@ -206,17 +206,6 @@ export const chatRoutes = new Hono<AppEnv>()
         addChatMessage(thread.id, 'user', message)
       }
 
-      // The title is written while the reply streams. The update lands in the
-      // DB as soon as the model answers, so an aborted reply keeps its title
-      // too; waiting before `completed` makes the list refresh see it.
-      const generatedTitle =
-        !requestedThreadId && titleMode === 'agent' && !mock
-          ? generateChatTitle(message, agentId ?? null).then((title) => {
-              if (title) setChatThreadTitle(thread.id, title)
-              return title
-            })
-          : null
-
       // Only the Document Analyst reads project files. Loading them here keeps
       // ownership checks and the Markdown conversion on the Node side; the
       // other agents never see project documents at all.
@@ -329,7 +318,19 @@ export const chatRoutes = new Hono<AppEnv>()
           // Save before `completed`: the list refresh triggered by that event
           // must already see the finished reply.
           saveAnswer()
-          if (generatedTitle) await generatedTitle
+
+          // Name the conversation from the first exchange, after the reply
+          // exists: the model sees what the chat was about, not only the
+          // prompt, so it writes a topic instead of echoing the message.
+          if (!requestedThreadId && titleMode === 'agent' && !mock) {
+            const title = await generateChatTitle(
+              message,
+              agentId ?? null,
+              answer,
+            )
+            if (title) setChatThreadTitle(thread.id, title)
+          }
+
           await emit({ type: 'status', status: 'completed' })
         } catch (error) {
           // Headers are already sent, so a failed run cannot turn into an
