@@ -34,6 +34,11 @@ export const config = {
   agentServiceUrl:
     process.env.AGENT_SERVICE_URL?.trim().replace(/\/$/, '') || null,
   /**
+   * Shared secret sent as `x-agent-token` to the Python service. Required
+   * whenever that service is not reachable only over loopback.
+   */
+  agentServiceToken: process.env.AGENT_SERVICE_TOKEN?.trim() || null,
+  /**
    * Caps on project documents sent to the Document Analyst: the total Markdown
    * characters and the number of files per run. Files beyond the budget are
    * left out and the agent is told the project was truncated.

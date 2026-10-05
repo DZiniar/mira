@@ -7,14 +7,30 @@ stays a normal tool-calling loop and the model decides when to use them.
 
 from __future__ import annotations
 
+import asyncio
+import ipaddress
 import re
+import socket
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
+from urllib.parse import SplitResult, urljoin, urlsplit, urlunsplit
 
 import httpx
 from langchain_core.tools import tool
 
 from .config import settings
+
+# A page fetched for the model is untrusted input, so the request itself is
+# constrained: only normal web ports, only public addresses, bounded redirects
+# and a bounded body. Without this, `fetch_page` would be an SSRF primitive
+# that reaches loopback, private networks and cloud metadata endpoints.
+MAX_REDIRECTS = 3
+MAX_BODY_BYTES = 2_000_000
+REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+
+
+class _Blocked(ValueError):
+    """The URL is outside what `fetch_page` is allowed to request."""
+
 
 # The instance's limiter rejects non-browser clients (curl defaults get 429),
 # so every request carries the headers a real browser sends.
@@ -205,31 +221,186 @@ async def search_web(query: str) -> str:
     return f"Search results for {query!r}:\n\n" + "\n".join(lines)
 
 
+def _is_public_address(address: str) -> bool:
+    """True only for routable public addresses.
+
+    `is_global` already excludes loopback, private, link-local, reserved and
+    multicast ranges; the explicit checks keep the intent readable and guard
+    against future changes in the stdlib classification.
+    """
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    return ip.is_global and not (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_reserved
+        or ip.is_multicast
+        or ip.is_unspecified
+    )
+
+
+async def _resolve_public_host(host: str, port: int) -> str | None:
+    """First address of a host, or `None` if any answer is not public.
+
+    Resolving here and connecting to the returned address keeps the checked
+    address and the requested address the same, so a DNS answer that changes
+    between the check and the request cannot slip past the filter.
+    """
+
+    def resolve() -> list[str]:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        return [info[4][0] for info in infos]
+
+    try:
+        addresses = await asyncio.to_thread(resolve)
+    except (OSError, UnicodeError):
+        return None
+
+    if not addresses:
+        return None
+    if not all(_is_public_address(address) for address in addresses):
+        return None
+    return addresses[0]
+
+
+def _default_port(scheme: str) -> int:
+    return 443 if scheme == "https" else 80
+
+
+def _host_header(parts: SplitResult) -> str:
+    host = parts.hostname or ""
+    if ":" in host:
+        host = f"[{host}]"
+    if parts.port in (None, _default_port(parts.scheme)):
+        return host
+    return f"{host}:{parts.port}"
+
+
+def _pinned_url(parts: SplitResult, address: str) -> str:
+    """The same request, addressed by the already checked IP."""
+    host = f"[{address}]" if ":" in address else address
+    if parts.port not in (None, _default_port(parts.scheme)):
+        host = f"{host}:{parts.port}"
+    return urlunsplit((parts.scheme, host, parts.path or "/", parts.query, ""))
+
+
+async def _public_target(url: str) -> tuple[SplitResult, str]:
+    """Validate one hop and return its parts with the resolved public IP."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise _Blocked("an absolute http(s) URL is required")
+    if parts.username or parts.password:
+        raise _Blocked("URLs with embedded credentials are not allowed")
+    try:
+        port = parts.port
+    except ValueError as error:
+        raise _Blocked("the port is not valid") from error
+    if port not in (None, 80, 443):
+        raise _Blocked("only ports 80 and 443 are allowed")
+
+    address = await _resolve_public_host(
+        parts.hostname, port or _default_port(parts.scheme)
+    )
+    if address is None:
+        raise _Blocked("the host does not resolve to a public address")
+    return parts, address
+
+
+def _decode_body(body: bytes, content_type: str) -> str:
+    charset = ""
+    for parameter in content_type.split(";")[1:]:
+        key, _, value = parameter.strip().partition("=")
+        if key.lower() == "charset":
+            charset = value.strip().strip("\"'")
+    try:
+        return body.decode(charset or "utf-8", errors="replace")
+    except LookupError:
+        return body.decode("utf-8", errors="replace")
+
+
+async def _read_capped(response: httpx.Response) -> tuple[bytes, bool]:
+    """Reads at most `MAX_BODY_BYTES`; the rest is dropped unread."""
+    chunks: list[bytes] = []
+    size = 0
+    truncated = False
+
+    async for chunk in response.aiter_bytes():
+        remaining = MAX_BODY_BYTES - size
+        if remaining <= 0:
+            truncated = True
+            break
+        if len(chunk) > remaining:
+            chunks.append(chunk[:remaining])
+            size += remaining
+            truncated = True
+            break
+        chunks.append(chunk)
+        size += len(chunk)
+
+    return b"".join(chunks), truncated
+
+
+async def _fetch_bytes(url: str) -> tuple[str, str, bytes, bool]:
+    """One public page, following redirects only onto other public URLs.
+
+    Returns `(final_url, content_type, body, truncated)`.
+    """
+    current = url
+    async with httpx.AsyncClient(
+        timeout=settings.http_timeout,
+        headers=FETCH_HEADERS,
+        follow_redirects=False,
+    ) as client:
+        for _ in range(MAX_REDIRECTS + 1):
+            parts, address = await _public_target(current)
+            extensions = (
+                {"sni_hostname": parts.hostname}
+                if parts.scheme == "https"
+                else None
+            )
+            async with client.stream(
+                "GET",
+                _pinned_url(parts, address),
+                headers={"Host": _host_header(parts)},
+                extensions=extensions,
+            ) as response:
+                if response.status_code in REDIRECT_STATUSES:
+                    location = response.headers.get("location")
+                    if not location:
+                        raise _Blocked("the redirect has no Location header")
+                    current = urljoin(current, location)
+                    continue
+                if response.status_code >= 400:
+                    raise _Blocked(f"the server returned HTTP {response.status_code}")
+                body, truncated = await _read_capped(response)
+                return (
+                    current,
+                    response.headers.get("content-type", ""),
+                    body,
+                    truncated,
+                )
+
+    raise _Blocked("too many redirects")
+
+
 @tool
 async def fetch_page(url: str) -> str:
     """Open one search result and return its readable text.
 
     Use it on the most relevant URLs from `search_web` before citing them.
+    Only public http(s) pages on ports 80 and 443 can be opened.
     """
-    parsed = urlsplit(url)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        return "fetch_page needs an absolute http(s) URL."
-
     try:
-        async with httpx.AsyncClient(
-            timeout=settings.http_timeout,
-            headers=FETCH_HEADERS,
-            follow_redirects=True,
-        ) as client:
-            response = await client.get(url)
+        final_url, content_type, body, truncated_body = await _fetch_bytes(url)
+    except _Blocked as error:
+        return f"Fetching {url} is not allowed: {error}."
     except httpx.HTTPError as error:
         return _unreachable(url, str(error))
 
-    if response.status_code >= 400:
-        return f"Fetching {url} failed: HTTP {response.status_code}."
-
-    content_type = response.headers.get("content-type", "")
-    raw = response.text
+    raw = _decode_body(body, content_type)
 
     if "html" in content_type or raw.lstrip().startswith("<"):
         extractor = _TextExtractor()
@@ -239,24 +410,24 @@ async def fetch_page(url: str) -> str:
             # Malformed markup should not fail the whole run.
             pass
         title = extractor.heading()
-        body = _clean(extractor.text())
+        text = _clean(extractor.text())
     else:
         title = ""
-        body = _clean(raw)
+        text = _clean(raw)
 
-    if not body:
-        return f"Fetched {url}, but no readable text was found."
+    if not text:
+        return f"Fetched {final_url}, but no readable text was found."
 
     limit = max(500, settings.fetch_max_chars)
-    truncated = len(body) > limit
-    body = body[:limit]
+    truncated = len(text) > limit or truncated_body
+    text = text[:limit]
     if truncated:
-        body += "\n\n[truncated]"
+        text += "\n\n[truncated]"
 
-    header = f"Page: {url}\nSite: {_host(url)}"
+    header = f"Page: {final_url}\nSite: {_host(final_url)}"
     if title:
         header += f"\nTitle: {title}"
-    return f"{header}\n\n{body}"
+    return f"{header}\n\n{text}"
 
 
 WEB_TOOLS = [search_web, fetch_page]

@@ -6,6 +6,8 @@ Keeping the shapes identical means the transport and the client stay untouched.
 """
 
 import asyncio
+import hmac
+import ipaddress
 import json
 import logging
 import re
@@ -125,6 +127,38 @@ def knowledge_base(payload: KnowledgePayload | None) -> KnowledgeBase:
 def encode(event: dict[str, Any]) -> bytes:
     """One NDJSON line, UTF-8 so non-ASCII answers survive unchanged."""
     return (json.dumps(event, ensure_ascii=False) + "\n").encode()
+
+
+def _is_loopback(host: str) -> bool:
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return host in {"localhost", "testclient"}
+
+
+def require_agent_auth(request: Request) -> None:
+    """Only the Node API may start runs or name conversations.
+
+    With `AGENT_SERVICE_TOKEN` set, every call must carry it in
+    `x-agent-token`. Without it the service accepts loopback callers only,
+    which keeps `npm run dev` working while a port exposed on a network cannot
+    be used to spend the model key.
+    """
+    if settings.service_token:
+        provided = request.headers.get("x-agent-token", "")
+        if not hmac.compare_digest(provided, settings.service_token):
+            raise HTTPException(status_code=401, detail="Unauthorized agent request.")
+        return
+
+    client = request.client.host if request.client else ""
+    if not _is_loopback(client):
+        raise HTTPException(
+            status_code=401,
+            detail=(
+                "Set AGENT_SERVICE_TOKEN to call the agent service from a "
+                "non-loopback client."
+            ),
+        )
 
 
 def chunk_text(chunk: Any) -> str:
@@ -365,12 +399,14 @@ async def health() -> dict[str, Any]:
 
 
 @app.post("/title")
-async def title(body: TitleRequest) -> dict[str, Any]:
+async def title(body: TitleRequest, request: Request) -> dict[str, Any]:
     """Short name for a new conversation, written by the same model as replies.
 
     Called in parallel with `POST /run` when the user enables agent titles. A
     failure is reported to the Node API, which keeps the title from the prompt.
     """
+    require_agent_auth(request)
+
     if not settings.api_key:
         raise HTTPException(
             status_code=503,
@@ -404,6 +440,8 @@ async def title(body: TitleRequest) -> dict[str, Any]:
 
 @app.post("/run")
 async def run(body: RunRequest, request: Request) -> StreamingResponse:
+    require_agent_auth(request)
+
     if not settings.api_key:
         raise HTTPException(
             status_code=503,

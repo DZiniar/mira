@@ -28,6 +28,7 @@ class Settings:
     model: str
     org_id: str | None
     request_timeout: float
+    service_token: str | None
     searxng_url: str
     searxng_auth: str | None
     http_timeout: float
@@ -69,6 +70,10 @@ settings = Settings(
     model=os.getenv("AGENT_MODEL", "hy4-flash-free"),
     org_id=os.getenv("OPENCODE_ORG_ID") or None,
     request_timeout=_float_env("AGENT_REQUEST_TIMEOUT", 120.0),
+    # Shared secret between the Node API and this service. Without it the
+    # service accepts loopback callers only; set it whenever the two run on
+    # different hosts.
+    service_token=os.getenv("AGENT_SERVICE_TOKEN") or None,
     # Self-hosted SearXNG with the json format enabled in settings.yml.
     searxng_url=os.getenv("SEARXNG_URL", "").rstrip("/"),
     # Optional HTTP basic auth for a private instance: `user:password`.
