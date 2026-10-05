@@ -39,6 +39,15 @@ function toInitialMessages(thread: ChatThreadDetail): ThreadMessageLike[] {
     role: message.role,
     createdAt: new Date(message.createdAt),
     content: toMessageParts(message.content, message.charts),
+    // Carry the stored id and feedback into the message so the actions under
+    // the bubble can update the right row.
+    metadata: {
+      custom: {
+        messageId: message.id,
+        rating: message.rating,
+        reported: message.reported,
+      },
+    },
     ...(message.role === 'assistant'
       ? { status: { type: 'complete' as const, reason: 'stop' as const } }
       : {}),

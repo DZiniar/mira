@@ -56,10 +56,16 @@ export const miraChatModel: ChatModelAdapter = {
     // Parts keep the order events arrive in: text around charts stays where it
     // streamed, and the charts sit between the paragraphs they belong to.
     const parts: ChatMessagePart[] = []
+    // The stored id arrives once the backend has saved the reply. The actions
+    // under the bubble need it to rate or report this exact message.
+    let savedMessageId: string | null = null
     const snapshot = () => ({
       content: parts.map((part) =>
         part.type === 'text' ? { ...part } : part,
       ),
+      ...(savedMessageId
+        ? { metadata: { custom: { messageId: savedMessageId } } }
+        : {}),
     })
 
     try {
@@ -88,6 +94,12 @@ export const miraChatModel: ChatModelAdapter = {
           // The server saved this usage with the reply, so the Usage page's
           // cached billing totals are now stale.
           invalidateUsage()
+          continue
+        }
+
+        if (event.type === 'saved') {
+          savedMessageId = event.messageId
+          yield snapshot()
           continue
         }
 

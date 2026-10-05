@@ -12,14 +12,19 @@ import {
 } from '../agent'
 import {
   addChatMessage,
+  chatReportReasons,
   createChatShare,
   createChatThread,
   getChatThread,
+  getUserBudget,
   listChatThreads,
+  rateChatMessage,
+  reportChatMessage,
   setChatThreadTitle,
   titleFromMessage,
   type ChatChart,
   type ChatChartPlacement,
+  type ChatMessageRating,
   type ChatMessageUsage,
   type ChatThreadDetail,
   type ChatThreadSummary,
@@ -33,6 +38,7 @@ type ChatEvent =
   | { type: 'status'; status: AgentStatus; detail?: string }
   | { type: 'text'; delta: string }
   | { type: 'chart'; chart: ChatChart }
+  | { type: 'saved'; messageId: string }
   | {
       type: 'usage'
       model: string
@@ -135,6 +141,55 @@ export const chatRoutes = new Hono<AppEnv>()
     }
     return c.json({ token })
   })
+  .put(
+    '/messages/:messageId/rating',
+    zValidator(
+      'json',
+      z.object({
+        /** 1 is a thumbs up, -1 a thumbs down, 0 clears the vote. */
+        rating: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+      }),
+    ),
+    (c) => {
+      const session = c.get('session')!
+      const { rating } = c.req.valid('json')
+      const next = rateChatMessage(
+        session.user.id,
+        c.req.param('messageId'),
+        rating as ChatMessageRating,
+      )
+
+      if (next === undefined) {
+        return c.json({ error: 'Message not found.' }, 404)
+      }
+      return c.json({ rating: next })
+    },
+  )
+  .post(
+    '/messages/:messageId/report',
+    zValidator(
+      'json',
+      z.object({
+        reason: z.enum(chatReportReasons),
+        comment: z.string().trim().max(2000).optional(),
+      }),
+    ),
+    (c) => {
+      const session = c.get('session')!
+      const { reason, comment } = c.req.valid('json')
+      const saved = reportChatMessage(
+        session.user.id,
+        c.req.param('messageId'),
+        reason,
+        comment && comment.length > 0 ? comment : null,
+      )
+
+      if (!saved) {
+        return c.json({ error: 'Message not found.' }, 404)
+      }
+      return c.json({ reported: true })
+    },
+  )
   .post(
     '/messages',
     zValidator(
@@ -274,12 +329,20 @@ export const chatRoutes = new Hono<AppEnv>()
         // reports it just before the answer completes.
         let usage: ChatMessageUsage | null = null
         let saved = false
-        const saveAnswer = () => {
-          if (saved || (answer.trim() === '' && charts.length === 0)) return
-          addChatMessage(thread.id, 'assistant', answer, [...charts], usage, {
-            replaceReply: Boolean(regenerate && requestedThreadId),
-          })
+        const saveAnswer = (): string | null => {
+          if (saved || (answer.trim() === '' && charts.length === 0)) {
+            return null
+          }
+          const message = addChatMessage(
+            thread.id,
+            'assistant',
+            answer,
+            [...charts],
+            usage,
+            { replaceReply: Boolean(regenerate && requestedThreadId) },
+          )
           saved = true
+          return message.id
         }
 
         try {
@@ -342,8 +405,10 @@ export const chatRoutes = new Hono<AppEnv>()
           }
 
           // Save before `completed`: the list refresh triggered by that event
-          // must already see the finished reply.
-          saveAnswer()
+          // must already see the finished reply. The client needs the stored
+          // id to rate or report the reply it has just watched arrive.
+          const messageId = saveAnswer()
+          if (messageId) await emit({ type: 'saved', messageId })
 
           // Name the conversation from the first exchange, after the reply
           // exists: the model sees what the chat was about, not only the

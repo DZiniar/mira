@@ -14,12 +14,18 @@ export type ChatThreadSummary = {
   messageCount: number
 }
 
+export type ChatMessageRating = -1 | 0 | 1
+
 export type ChatThreadMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
   /** Charts attached to an assistant reply, with their place in the text. */
   charts: ChatChartPlacement[]
+  /** Thumbs up (1), thumbs down (-1), or not rated yet (`null`). */
+  rating: ChatMessageRating | null
+  /** Whether the user has already sent a report for this reply. */
+  reported: boolean
   createdAt: number
 }
 
