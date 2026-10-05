@@ -372,7 +372,9 @@ async def title(body: TitleRequest) -> dict[str, Any]:
 
     model = build_model(settings, "mira-title")
     try:
-        response = await model.bind(max_tokens=64).ainvoke(
+        # No `max_tokens`: a reasoning model spends tokens on its reasoning
+        # first, and a small cap can leave the actual title empty.
+        response = await model.ainvoke(
             [
                 SystemMessage(content=TITLE_SYSTEM_PROMPT),
                 HumanMessage(content=body.message),
