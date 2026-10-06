@@ -25,7 +25,6 @@ import {
   CalculateOutlined,
   ContentCopyRounded,
   DescriptionOutlined,
-  EditOutlined,
   FindInPageOutlined,
   FormatQuoteOutlined,
   InsightsOutlined,
@@ -34,6 +33,7 @@ import {
   LockOutlined,
   MenuBookOutlined,
   MoreVertRounded,
+  SettingsOutlined,
   StorageOutlined,
   TableChartOutlined,
   TableRowsOutlined,
@@ -44,7 +44,8 @@ import {
   AgentCard,
   type AgentSummary,
 } from '../../components/documents/AgentCard'
-import { AgentEditorDialog } from '../../components/documents/AgentEditorDialog'
+import { AgentCreateDialog } from '../../components/documents/AgentCreateDialog'
+import { AgentSettingsDialog } from '../../components/documents/AgentSettingsDialog'
 import { agentIcon } from '../../lib/agent-icons'
 import { agentTool } from '../../lib/agent-tools'
 import { agentNames } from '../../lib/agents'
@@ -147,21 +148,19 @@ function SectionHeading({ children }: { children: ReactNode }) {
 
 export function AgentsPage() {
   const { agents: customAgents, loading, error } = useUserAgents()
-  const [editorOpen, setEditorOpen] = useState(false)
-  const [editing, setEditing] = useState<UserAgent | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [settingsAgent, setSettingsAgent] = useState<UserAgent | null>(null)
   const [archiveTarget, setArchiveTarget] = useState<UserAgent | null>(null)
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
   const [menuAgent, setMenuAgent] = useState<UserAgent | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   const openCreate = () => {
-    setEditing(null)
-    setEditorOpen(true)
+    setCreateOpen(true)
   }
 
-  const openEdit = (agent: UserAgent) => {
-    setEditing(agent)
-    setEditorOpen(true)
+  const openSettings = (agent: UserAgent) => {
+    setSettingsAgent(agent)
     setMenuAnchor(null)
   }
 
@@ -219,7 +218,7 @@ export function AgentsPage() {
     <DocumentsShell
       overline="Marketplace"
       title="Agent marketplace"
-      description="Ready-made agents for research, documents and database work. Build your own with a prompt, tools and starter prompts."
+      description="Ready-made agents for research, documents and database work. Create your own from a name, then tune its instructions and tools in settings."
       maxWidth="lg"
       actions={
         <Button
@@ -293,17 +292,27 @@ export function AgentsPage() {
         </Box>
       )}
 
-      {editorOpen && (
-        <AgentEditorDialog
+      {createOpen && (
+        <AgentCreateDialog
           open
-          initial={editing}
-          onClose={() => setEditorOpen(false)}
+          onClose={() => setCreateOpen(false)}
+          onCreated={(agent) => {
+            notifyUserAgentsChanged()
+            setCreateOpen(false)
+            setNotice(`${agent.name} created. Open it or adjust its settings.`)
+          }}
+        />
+      )}
+
+      {settingsAgent && (
+        <AgentSettingsDialog
+          open
+          agent={settingsAgent}
+          onClose={() => setSettingsAgent(null)}
           onSaved={(agent) => {
             notifyUserAgentsChanged()
-            setEditorOpen(false)
-            setNotice(
-              editing ? `Saved ${agent.name}.` : `${agent.name} is ready to use.`,
-            )
+            setSettingsAgent(null)
+            setNotice(`Saved ${agent.name}.`)
           }}
         />
       )}
@@ -315,13 +324,13 @@ export function AgentsPage() {
       >
         <MenuItem
           onClick={() => {
-            if (menuAgent) openEdit(menuAgent)
+            if (menuAgent) openSettings(menuAgent)
           }}
         >
           <ListItemIcon>
-            <EditOutlined fontSize="small" />
+            <SettingsOutlined fontSize="small" />
           </ListItemIcon>
-          <ListItemText>Edit</ListItemText>
+          <ListItemText>Settings</ListItemText>
         </MenuItem>
         <MenuItem
           onClick={() => {

@@ -12,11 +12,13 @@
 ## 1. Что получает пользователь
 
 1. `/dashboard/documents/agents` → кнопка **New agent**.
-2. Диалог из трёх шагов: Identity → Instructions → Tools.
+2. Быстрое создание спрашивает только имя, описание и иконку; агент стартует
+   как общий ассистент с дефолтным промптом и `web_search`.
 3. Сохранение → карточка появляется в разделе **Your agents**.
 4. **Open agent** → `/dashboard?agent=<id>` (и `/dashboard/documents/projects/:id/chat?agent=<id>`).
 5. В пустом чате — свои стартовые подсказки, в шапке и пузырях — своё имя.
-6. Карточка поддерживает Edit, Duplicate, Archive.
+6. Меню карточки: Settings, Duplicate, Archive. Настройки — вкладки General /
+   Instructions / Tools.
 
 Встроенные агенты (Research Analyst, Document Analyst, Database Investigator)
 остаются как есть: их каталог в `AgentsPage.tsx`, профили в `agents.py`.
@@ -263,7 +265,10 @@ allowlist: тулы выбираются только по `agentConfig.tools`.
 | `frontend/src/lib/agent-icons.ts` | **новый**: id иконки → MUI-компонент |
 | `frontend/src/lib/user-agents.ts` | **новый**: fetch/create/update/archive + `useUserAgents()` |
 | `frontend/src/components/documents/AgentCard.tsx` | слот действий, бейдж Custom, иконка по id; встроенные не меняются |
-| `frontend/src/components/documents/AgentEditorDialog.tsx` | **новый**: Stepper, форма, валидация, превью карточки |
+| `frontend/src/lib/agent-templates.ts` | **новый**: дефолтный промпт и шаблоны Researcher / Document reader / SQL |
+| `frontend/src/components/documents/AgentCreateDialog.tsx` | **новый**: имя, описание, иконка; дефолтные промпт и тул |
+| `frontend/src/components/documents/AgentSettingsDialog.tsx` | **новый**: вкладки General / Instructions / Tools, валидация, превью |
+| `frontend/src/components/documents/AgentIconPicker.tsx` | **новый**: общая сетка иконок |
 | `frontend/src/pages/documents/AgentsPage.tsx` | кнопка New agent, разделы Built-in / Your agents, меню карточки |
 | `frontend/src/pages/Dashboard.tsx` | резолв кастомного агента, `starters`, имя |
 | `frontend/src/components/chat/ChatThread.tsx` | проп `starters` вместо вызова `starterPromptsFor` внутри |
@@ -303,29 +308,39 @@ Your agents
 - Пустое состояние: заголовок, 3 пункта (свой промпт, свои тулы, свои подсказки),
   кнопка Create agent.
 
-### Редактор (Dialog, fullScreen на `xs`)
+### Создание (Dialog, fullScreen на `xs`)
 
-Шаг 1 — Identity:
-- name (2–40), description (0–200), иконка (12 вариантов, ToggleButtonGroup),
-  до 4 стартовых подсказок (добавить/удалить, лимит 120).
+- name (2–40), description (0–200), иконка (12 вариантов, ToggleButtonGroup);
+- больше ничего не спрашиваем: агент получает `defaultAgentPrompt` и
+  `web_search`, инструкции и тулы настраиваются позже;
+- подсказка в диалоге: «Instructions, tools and starter prompts can be set up
+  later in the agent settings»;
+- Enter в поле имени отправляет форму, ошибка API остаётся в диалоге.
 
-Шаг 2 — Instructions:
+### Настройки (Dialog, fullScreen на `xs`, вкладки)
+
+General:
+- name, description, иконка;
+- до 4 стартовых подсказок (добавить/удалить, лимит 120).
+
+Instructions:
 - textarea 20–8000, счётчик символов;
-- 3 шаблона-кнопки: Researcher / Document reader / SQL analyst — подставляют
-  готовый текст и набор тулов (можно менять);
+- 3 шаблона: Researcher / Document reader / SQL analyst — подставляют готовый
+  текст, набор тулов и иконку (можно менять);
 - подсказка: «Пиши задачу и правила. Тон, формат ответа, чего не делать.»
 
-Шаг 3 — Tools:
+Tools:
 - карточки-чекбоксы с описанием и иконкой;
 - `documents` с бейджем «Requires a project»;
-- `sql` с подписью «Read-only demo databases»;
-- живое превью карточки справа (на мобильном — сверху, компактно).
+- `sql` с подписью «Read-only demo databases».
 
-Низ диалога: Back / Next / Save. Save активен только при валидности. Ошибка API —
-`Alert` в диалоге, форма не закрывается. Успех — snackbar + список обновлён.
+Справа — живое превью карточки (на мобильном скрыто за той же колонкой).
+Низ диалога: Cancel / Save changes. Save активен только при валидности всех
+вкладок. Ошибка API — `Alert` в диалоге, форма не закрывается. Успех — snackbar
+и обновлённый список.
 
 Доступность: фокус в первом поле при открытии, `aria-labelledby` на заголовке,
-клавиатурная навигация по Stepper, ошибки связаны через `aria-describedby`,
+вкладки с `role="tabpanel"` и `aria-controls`, ошибки связаны с полями,
 иконки-кнопки с `aria-label`.
 
 ### Чат
