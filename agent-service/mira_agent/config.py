@@ -67,7 +67,7 @@ settings = Settings(
     ).rstrip("/"),
     # A personal API key or a service account key from the OpenCode Console.
     api_key=os.getenv("OPENCODE_API_KEY") or None,
-    model=os.getenv("AGENT_MODEL", "hy4-flash-free"),
+    model=os.getenv("AGENT_MODEL", "hy4-flash"),
     org_id=os.getenv("OPENCODE_ORG_ID") or None,
     request_timeout=_float_env("AGENT_REQUEST_TIMEOUT", 120.0),
     # Shared secret between the Node API and this service. Without it the

@@ -11,7 +11,9 @@ export type ModelPrice = {
 }
 
 const modelPrices: Record<string, ModelPrice> = {
-  // Free model: replies cost nothing and do not spend the Go allowance.
+  // Current Go model id. The old free id stays listed so replies stored while
+  // it was available are still billed at the rate they were served at.
+  'hy4-flash': { input: 0.07, output: 0.281 },
   'hy4-flash-free': { input: 0, output: 0 },
   'glm-5.3-flash': { input: 0.15, output: 0.5 },
   'deepseek-v4.1-flash': { input: 0.15, output: 0.6 },
