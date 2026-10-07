@@ -52,7 +52,7 @@ export function ChatPreview() {
           borderColor: 'divider',
           backgroundColor: 'background.paper',
           boxShadow: (theme: Theme) => floatShadow(theme.palette.mode),
-          fontSize: '0.8125rem',
+          typography: 'caption',
           fontWeight: 500,
         }}
       >
@@ -173,7 +173,7 @@ export function ChatPreview() {
                   borderRadius: `${radii.subtle}px`,
                   border: '1px solid',
                   borderColor: 'divider',
-                  fontSize: '0.8125rem',
+                  typography: 'caption',
                   color: 'text.secondary',
                   whiteSpace: 'nowrap',
                 }}

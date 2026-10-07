@@ -43,6 +43,8 @@ import {
   type UserUsageStats,
 } from '../lib/api'
 import { useColorMode } from '../lib/color-mode-context'
+import { formatCost, formatNumber } from '../lib/format'
+import { prefersReducedMotion } from '../lib/motion'
 import {
   getCachedUsage,
   loadUsage,
@@ -55,26 +57,6 @@ import {
   radii,
   textAlpha,
 } from '../theme'
-
-const numberFormat = new Intl.NumberFormat('en-US')
-
-const moneyFormat = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
-/**
- * Totals below a cent read as "<$0.01"; only the per-model breakdown keeps
- * four decimal places, where the difference between models matters.
- */
-function formatCost(value: number, precise = false): string {
-  if (value > 0 && value < 0.01) {
-    return precise ? `$${value.toFixed(4)}` : '<$0.01'
-  }
-  return moneyFormat.format(value)
-}
 
 const bucketDateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short',
@@ -395,7 +377,7 @@ export function Usage() {
               sx={{ alignItems: 'center', flexWrap: 'wrap' }}
             >
               <AccountBalanceWalletOutlined fontSize="small" />
-              <Typography variant="h3" component="h2" sx={{ fontSize: '1.125rem' }}>
+              <Typography variant="h4" component="h2">
                 Monthly budget
               </Typography>
               {budget && (
@@ -531,21 +513,21 @@ export function Usage() {
         <StatCard
           icon={<ForumOutlined fontSize="small" />}
           label="Conversations"
-          value={shown ? numberFormat.format(shown.conversations) : null}
+          value={shown ? formatNumber(shown.conversations) : null}
           delta={shown?.conversationsDelta ?? null}
           deltaUnit="%"
         />
         <StatCard
           icon={<ChatBubbleOutlined fontSize="small" />}
           label="Messages"
-          value={shown ? numberFormat.format(shown.messages) : null}
+          value={shown ? formatNumber(shown.messages) : null}
           delta={shown?.messagesDelta ?? null}
           deltaUnit="%"
         />
         <StatCard
           icon={<ReplyOutlined fontSize="small" />}
           label="Active days"
-          value={shown ? numberFormat.format(shown.activeDays) : null}
+          value={shown ? formatNumber(shown.activeDays) : null}
           delta={shown?.activeDaysDelta ?? null}
           deltaUnit={
             Math.abs(shown?.activeDaysDelta ?? 0) === 1 ? ' day' : ' days'
@@ -567,7 +549,7 @@ export function Usage() {
         >
           <ChartHeading
             title={`Messages per ${bucketLabel}`}
-            subtitle={`${numberFormat.format(totalMessages)} messages in the last ${periodCaption?.toLowerCase()}`}
+            subtitle={`${formatNumber(totalMessages)} messages in the last ${periodCaption?.toLowerCase()}`}
           />
           <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
             <LegendDot color={colors[0]} label="Sent by you" />
@@ -579,6 +561,7 @@ export function Usage() {
             sx={{ mt: 1, ...chartSx }}
           >
             <BarChart
+              skipAnimation={prefersReducedMotion()}
               height={300}
               borderRadius={radii.subtle}
               xAxis={[{ scaleType: 'band', data: labels }]}
@@ -608,7 +591,7 @@ export function Usage() {
             sx={{ color: 'text.secondary', mt: 1.5 }}
           >
             {peakPoint
-              ? `Busiest ${bucketLabel}: ${bucketDateFormat.format(peakPoint.start)} · ${numberFormat.format(peakPoint.sent + peakPoint.received)} messages`
+              ? `Busiest ${bucketLabel}: ${bucketDateFormat.format(peakPoint.start)} · ${formatNumber(peakPoint.sent + peakPoint.received)} messages`
               : 'No messages in this period yet.'}
           </Typography>
         </Paper>
@@ -624,6 +607,7 @@ export function Usage() {
             sx={{ mt: 1, ...chartSx }}
           >
             <PieChart
+              skipAnimation={prefersReducedMotion()}
               height={200}
               series={[
                 {
@@ -716,7 +700,7 @@ export function Usage() {
         >
           <ChartHeading
             title={`Conversations per ${bucketLabel}`}
-            subtitle={`${numberFormat.format(totalConversations)} started in the selected period`}
+            subtitle={`${formatNumber(totalConversations)} started in the selected period`}
           />
           <Box
             role="img"
@@ -724,6 +708,7 @@ export function Usage() {
             sx={{ mt: 2, ...chartSx }}
           >
             <LineChart
+              skipAnimation={prefersReducedMotion()}
               height={260}
               xAxis={[{ scaleType: 'point', data: labels }]}
               yAxis={[{ width: 40 }]}
@@ -747,7 +732,7 @@ export function Usage() {
         <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
           <Stack spacing={3}>
             <Box>
-              <Typography variant="h3" component="h2" sx={{ fontSize: '1.125rem' }}>
+              <Typography variant="h4" component="h2">
                 Activity
               </Typography>
               {shown ? (
@@ -768,7 +753,7 @@ export function Usage() {
             <Stack spacing={1.5}>
               <SummaryRow
                 label="Replies from Mira"
-                value={shown ? numberFormat.format(shown.replies) : null}
+                value={shown ? formatNumber(shown.replies) : null}
               />
               <SummaryRow
                 label="Messages per conversation"
@@ -776,7 +761,7 @@ export function Usage() {
               />
               <SummaryRow
                 label="Active days"
-                value={shown ? numberFormat.format(shown.activeDays) : null}
+                value={shown ? formatNumber(shown.activeDays) : null}
               />
               <SummaryRow
                 label="Last activity"
@@ -889,7 +874,7 @@ type ChartHeadingProps = {
 function ChartHeading({ title, subtitle }: ChartHeadingProps) {
   return (
     <Box>
-      <Typography variant="h3" component="h2" sx={{ fontSize: '1.125rem' }}>
+      <Typography variant="h4" component="h2">
         {title}
       </Typography>
       <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
@@ -954,7 +939,7 @@ function TokenRow({ color, label, cost, tokens, share }: TokenRowProps) {
         <Box>
           <Typography variant="body2">{label}</Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {numberFormat.format(tokens)} tokens
+            {formatNumber(tokens)} tokens
           </Typography>
         </Box>
       </Stack>
@@ -1008,8 +993,8 @@ function ModelRow({
           {model}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          {numberFormat.format(replies)} {replies === 1 ? 'reply' : 'replies'} ·{' '}
-          {numberFormat.format(inputTokens + outputTokens)} tokens
+          {formatNumber(replies)} {replies === 1 ? 'reply' : 'replies'} ·{' '}
+          {formatNumber(inputTokens + outputTokens)} tokens
         </Typography>
       </Box>
       <Typography
@@ -1113,19 +1098,10 @@ function StatCard({
             <Skeleton
               variant="text"
               width={64}
-              sx={{ fontSize: '1.75rem', lineHeight: 1.1 }}
+              sx={{ typography: 'metric' }}
             />
           ) : (
-            <Typography
-              component="p"
-              sx={{
-                fontSize: '1.75rem',
-                fontWeight: 600,
-                lineHeight: 1.1,
-                letterSpacing: '-0.02em',
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
+            <Typography variant="metric" component="p">
               {value}
             </Typography>
           )}

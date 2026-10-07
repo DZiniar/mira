@@ -27,7 +27,7 @@ import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
 import { useColorMode } from '../../lib/color-mode-context'
-import { prefersReducedMotion } from '../../lib/motion'
+import { durations, prefersReducedMotion } from '../../lib/motion'
 import { runThemeTransition } from '../../lib/theme-transition'
 import {
   chatCommandsHelp,
@@ -156,7 +156,6 @@ function UserEditComposer() {
                 resize: 'none',
                 background: 'transparent',
                 font: 'inherit',
-                fontSize: '0.9375rem',
                 lineHeight: 1.6,
                 color: 'inherit',
               }}
@@ -700,7 +699,7 @@ function Composer({
           borderColor: 'divider',
           borderRadius: `${radii.control}px`,
           backgroundColor: 'background.paper',
-          transition: 'border-color 200ms ease',
+          transition: `border-color ${durations.hover}ms ease`,
           '&:focus-within': {
             borderColor: (theme) => textAlpha(theme.palette.mode, 0.3),
           },
@@ -713,7 +712,6 @@ function Composer({
           resize: 'none',
           background: 'transparent',
           font: 'inherit',
-          fontSize: '0.9375rem',
           lineHeight: 1.6,
           color: 'text.primary',
           '&::placeholder': { color: 'text.secondary', opacity: 1 },
@@ -730,7 +728,7 @@ function Composer({
           backgroundColor: 'primary.main',
           color: 'primary.contrastText',
           cursor: 'pointer',
-          transition: 'background-color 200ms ease, color 200ms ease',
+          transition: `background-color ${durations.hover}ms ease, color ${durations.hover}ms ease`,
           // 40 px is the visual size; the hit area stays a 44 px touch target.
           '&::after': {
             content: '""',
@@ -796,7 +794,7 @@ function Composer({
       </Typography>
       <Snackbar
         open={notice !== null}
-        autoHideDuration={3200}
+        autoHideDuration={durations.notice}
         onClose={() => setNotice(null)}
         message={notice}
       />

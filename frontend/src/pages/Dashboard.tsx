@@ -74,7 +74,7 @@ function TitleReveal({ title }: { title: string }) {
       sx={{
         flex: 1,
         minWidth: 0,
-        fontSize: '0.9375rem',
+        typography: 'body2',
         color: 'text.secondary',
       }}
     >

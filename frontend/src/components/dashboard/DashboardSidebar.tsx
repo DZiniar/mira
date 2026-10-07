@@ -172,7 +172,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
               flexShrink: 0,
               bgcolor: 'primary.main',
               color: 'primary.contrastText',
-              fontSize: '0.8125rem',
+              typography: 'caption',
               fontWeight: 600,
             }}
           >
@@ -180,9 +180,9 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
           </Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography
-              variant="body2"
+              variant="caption"
               noWrap
-              sx={{ fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1.35 }}
+              sx={{ fontWeight: 600, lineHeight: 1.35 }}
             >
               {session?.user.name}
             </Typography>

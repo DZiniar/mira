@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Box, type SxProps, type Theme } from '@mui/material'
-import { prefersReducedMotion } from '../lib/motion'
+import { durations, prefersReducedMotion } from '../lib/motion'
 
 type TypingDotProps = {
   /** Milliseconds of phase offset, so a row of dots ripples. */
@@ -34,7 +34,7 @@ export function TypingDot({ delay = 0, sx }: TypingDotProps) {
         { opacity: 0.25, transform: 'translateY(0)' },
       ],
       {
-        duration: 1400,
+        duration: durations.typing,
         // A negative delay starts the loop partway through its first cycle,
         // so the phase offset survives every iteration. A positive delay is
         // applied once and the dots would then pulse together.

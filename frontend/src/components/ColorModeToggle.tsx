@@ -3,6 +3,7 @@ import { Box, IconButton, Tooltip } from '@mui/material'
 import { useColorMode } from '../lib/color-mode-context'
 import { runThemeTransition } from '../lib/theme-transition'
 import {
+  durations,
   prefersReducedMotion,
   SETTLE_EASE,
   settleAnimation,
@@ -19,9 +20,9 @@ const MOON_PATH =
 /** How far a glyph turns and shrinks while it leaves the slot. */
 const EXIT_ANGLE = 70
 const EXIT_SCALE = 0.5
-const SWAP_DURATION = 480
-const FADE_DURATION = 240
-const INCOMING_DELAY = 90
+const SWAP_DURATION = durations.themeGlyph
+const FADE_DURATION = durations.themeFade
+const INCOMING_DELAY = durations.themeLead
 
 /**
  * One-tap switch between light and dark. It always resolves to an explicit
@@ -237,7 +238,7 @@ function spinRays(rays: SVGGElement | null, angle: number): Animation | null {
       { transform: getComputedStyle(rays).transform },
       { transform: `rotate(${angle}deg)` },
     ],
-    { duration: 620, easing: SETTLE_EASE, fill: 'backwards' },
+    { duration: durations.themeRays, easing: SETTLE_EASE, fill: 'backwards' },
   )
   settleAnimation(animation)
   return animation

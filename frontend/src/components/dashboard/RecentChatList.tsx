@@ -16,6 +16,7 @@ import {
   type ChatThreadSummary,
 } from '../../lib/chat-threads'
 import {
+  durations,
   ENTER_EASE,
   EXIT_EASE,
   prefersReducedMotion,
@@ -24,7 +25,7 @@ import {
 
 /** How many conversations fit in the sidebar before it has to grow. */
 const COLLAPSED_COUNT = 3
-const COLLAPSE_DURATION = 280
+const COLLAPSE_DURATION = durations.collapse
 /** Title widths of the placeholder rows, so the block reads as real rows. */
 const SKELETON_TITLE_WIDTHS = ['62%', '46%', '71%']
 
@@ -149,9 +150,9 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
             pl: 4.5,
             pr: 1,
             ml: 0,
-            fontSize: '0.8125rem',
+            typography: 'caption',
             color: 'text.secondary',
-            transition: 'color 160ms ease',
+            transition: `color ${durations.hover}ms ease`,
             '&:hover': { color: 'text.primary' },
           }}
         >
@@ -270,7 +271,7 @@ function RecentChatItem({
         alignItems: 'center',
         borderRadius: `${radii.control}px`,
         color: 'text.secondary',
-        transition: 'background-color 160ms ease, color 160ms ease',
+        transition: `background-color ${durations.hover}ms ease, color ${durations.hover}ms ease`,
         '&:hover': {
           color: 'text.primary',
           backgroundColor: 'action.hover',
@@ -292,7 +293,7 @@ function RecentChatItem({
         sx={{
           flex: 1,
           minWidth: 0,
-          fontSize: '0.8125rem',
+          typography: 'caption',
           fontWeight: active ? 600 : 500,
           color: 'inherit',
         }}

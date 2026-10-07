@@ -136,11 +136,7 @@ export function DocumentsEmptyState({
         >
           {icon}
         </Box>
-        <Typography
-          variant="h3"
-          component="h2"
-          sx={{ fontSize: '1.125rem' }}
-        >
+        <Typography variant="h4" component="h2">
           {title}
         </Typography>
         <Typography

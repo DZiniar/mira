@@ -34,7 +34,7 @@ const markdownSx = {
     lineHeight: 1.35,
     letterSpacing: '-0.01em',
   },
-  '& h5, & h6': { fontSize: '0.9375rem' },
+  '& h5, & h6': { typography: 'body2' },
   // Keep a heading that follows body text from hugging it.
   '& h1 + *, & h2 + *, & h3 + *, & h4 + *, & h5 + *, & h6 + *': {
     mt: 0.75,
@@ -81,7 +81,7 @@ const markdownSx = {
     backgroundColor: 'transparent',
     borderRadius: 0,
     p: 0,
-    fontSize: '0.8125rem',
+    typography: 'caption',
     lineHeight: 1.6,
   },
   '& table': {

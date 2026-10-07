@@ -3,7 +3,12 @@ import { ArrowDownwardRounded, ArrowUpwardRounded } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { useColorMode } from '../../lib/color-mode-context'
-import { useEnterMotion } from '../../lib/motion'
+import { formatNumber } from '../../lib/format'
+import {
+  durations,
+  prefersReducedMotion,
+  useEnterMotion,
+} from '../../lib/motion'
 import { chartColors, radii, textAlpha } from '../../theme'
 import type {
   ChatChart,
@@ -13,9 +18,7 @@ import type {
 
 /** Cells inside a KPI row cascade a little faster than whole blocks. */
 const CELL_STAGGER_MS = 60
-const ENTER_DURATION_MS = 320
-
-const numberFormat = new Intl.NumberFormat('en-US')
+const ENTER_DURATION_MS = durations.enter
 
 const chartSx = {
   '& text': { fontFamily: 'inherit' },
@@ -57,7 +60,7 @@ function ChartHeading({
     <Box>
       <Typography
         component="p"
-        sx={{ fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1.35 }}
+        sx={{ typography: 'caption', fontWeight: 600, lineHeight: 1.35 }}
       >
         {title}
       </Typography>
@@ -274,6 +277,7 @@ export function MessageChart({
             }}
           >
             <PieChart
+              skipAnimation={prefersReducedMotion()}
               height={132}
               series={[
                 {
@@ -312,12 +316,13 @@ export function MessageChart({
       <Box role="img" aria-label={chartLabel} sx={{ mt: 0.5, ...chartSx }}>
         {isLine ? (
           <LineChart
+            skipAnimation={prefersReducedMotion()}
             height={136}
             xAxis={[{ scaleType: 'point', data: labels }]}
             yAxis={[
               {
                 width: 32,
-                valueFormatter: (value: number) => numberFormat.format(value),
+                valueFormatter: (value: number) => formatNumber(value),
               },
             ]}
             series={series.map((item) => ({
@@ -332,6 +337,7 @@ export function MessageChart({
           />
         ) : (
           <BarChart
+            skipAnimation={prefersReducedMotion()}
             height={144}
             borderRadius={radii.subtle}
             xAxis={[{ scaleType: 'band', data: labels }]}

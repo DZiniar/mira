@@ -93,28 +93,28 @@
 
 ## P1. Один источник значений и общие компоненты
 
-### [ ] P1-1. Типографика в теме
+### [x] P1-1. Типографика в теме
 - Файлы: `theme.ts`, все `*.tsx` с `variant="h3"` + `fontSize` (~10 мест), KPI-числа.
 - Добавить варианты `h4` (1.125rem/600), `h5` (1.0625rem/600), `metric` (1.75rem/600, tabular-nums).
 - Убрать литералы `'0.9375rem'`, `'0.8125rem'`, `'1.75rem'`; заменить на варианты.
 - Числа для сравнения — `fontVariantNumeric: 'tabular-nums'`.
 - Проверить: нет `variant="h3"` с переопределением `fontSize`; заголовки карточек и диалогов совпадают.
 
-### [ ] P1-2. Дефолты темы и `index.css`
+### [x] P1-2. Дефолты темы и `index.css`
 - Файлы: `theme.ts`, `index.css`.
 - `MuiIconButton` (44 px), `MuiToggleButtonGroup`, `MuiListItemButton`, `MuiLinearProgress`, `MuiSkeleton`, `MuiSnackbar`, `MuiDialogActions: { px: 3, pb: 2 }`, `MuiButton.sizeLarge` (52 px), `focusVisible`.
 - `index.css`: убрать синий `#0969da` fallback; `:focus-visible` не меняет радиус элемента; CSS-guard для круговой смены темы.
 - `theme.ts` (~321–334): убрать двойное объявление `--mira-accent`; проверить `minHeight: 44` у кнопки.
 - Проверить: локальные `size="small"`/ручные высоты больше не нужны там, где есть дефолт.
 
-### [ ] P1-3. Длительности движения
+### [x] P1-3. Длительности движения
 - Файлы: `lib/motion.ts`, `DashboardNav`, `RecentChatList`, `Faq`, `AgentStatus`, `TypingDot`, `Snackbar`, `index.css`.
 - Один объект `durations`: нажатие 120, hover/кроссфейд 200, появление 320, смена темы 520.
 - Мигрировать 160/200/280/850/1400/3200/4000 на роли; где значение осмысленно другое — назвать роль, а не литерал.
 - reduced motion: skeleton, MUI X (`skipAnimation`), счётчик токенов, круговая смена темы, `scale(0.96)`.
 - Проверить: `grep` по `duration:`/`ms` не находит литералов вне `motion.ts` и `theme.ts`.
 
-### [ ] P1-4. Форматы чисел
+### [x] P1-4. Форматы чисел
 - Файлы: новый `lib/format.ts`, `pages/Usage.tsx`, `pages/Analytics.tsx`, `components/chat/MessageChart.tsx`.
 - Один `formatNumber`, один `formatCost`; удалить три локальных `numberFormat`.
 - `formatCost` покрывает «<$0.01» и 4 знака для разбивки по моделям (совместно с P0-8).

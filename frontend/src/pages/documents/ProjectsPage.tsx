@@ -12,6 +12,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import { durations } from '../../lib/motion'
 import { AddRounded, FolderOutlined } from '@mui/icons-material'
 import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
@@ -33,7 +34,7 @@ const cardSx = {
   backgroundColor: 'background.paper',
   boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
   transition:
-    'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
+    `border-color ${durations.hover}ms ease, box-shadow ${durations.hover}ms ease, transform ${durations.hover}ms ease`,
   '&:hover, &:focus-within': {
     borderColor: (theme: Theme) => textAlpha(theme.palette.mode, 0.2),
     boxShadow: (theme: Theme) => popShadow(theme.palette.mode),
@@ -145,12 +146,9 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
               : `${project.chatCount} chats`}
           </Typography>
           <Typography
-            variant="h3"
+            variant="h5"
             component="h2"
             sx={{
-              fontSize: '1.0625rem',
-              lineHeight: 1.3,
-              letterSpacing: '-0.01em',
               textWrap: 'balance',
             }}
           >

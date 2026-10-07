@@ -9,7 +9,7 @@ import {
 import { AddRounded } from '@mui/icons-material'
 import { useEffect, useRef, useState } from 'react'
 import { SectionHeading } from '../components/SectionHeading'
-import { ENTER_EASE, prefersReducedMotion } from '../lib/motion'
+import { durations, ENTER_EASE, prefersReducedMotion } from '../lib/motion'
 
 const faqs = [
   {
@@ -68,7 +68,7 @@ function FaqItem({ question, answer, index }: FaqItemProps) {
         { transform: `rotate(${from}deg)` },
         { transform: `rotate(${to}deg)` },
       ],
-      { duration: 280, easing: ENTER_EASE, fill: 'forwards' },
+      { duration: durations.collapse, easing: ENTER_EASE, fill: 'forwards' },
     )
 
     return () => {
@@ -83,14 +83,7 @@ function FaqItem({ question, answer, index }: FaqItemProps) {
         aria-controls={`faq-panel-${index}`}
         id={`faq-header-${index}`}
       >
-        <Typography
-          component="h3"
-          sx={{
-            fontSize: '1.0625rem',
-            fontWeight: 500,
-            letterSpacing: '-0.01em',
-          }}
-        >
+        <Typography variant="h5" component="h3" sx={{ fontWeight: 500 }}>
           {question}
         </Typography>
       </AccordionSummary>

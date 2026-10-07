@@ -10,6 +10,46 @@ export const ENTER_EASE = 'cubic-bezier(0.33, 0, 0.2, 1)'
 export const SETTLE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)'
 export const EXIT_EASE = 'cubic-bezier(0.45, 0, 0.55, 1)'
 
+/**
+ * The only durations the app uses, in milliseconds. A component picks a role
+ * instead of a number, so a hover in the sidebar and a hover on a card feel
+ * the same. Roles that are deliberately different say what they are for.
+ */
+export const durations = {
+  /** A press: the shortest motion the eye reads as feedback. */
+  press: 120,
+  /** Hover, focus and cross-fade between two states. */
+  hover: 200,
+  /** An element entering the page. */
+  enter: 320,
+  /** The circular reveal behind a theme change. */
+  theme: 520,
+  /** A streamed Markdown chunk fading in. */
+  stream: 180,
+  /** A collapsible region opening or closing. */
+  collapse: 280,
+  /** A status label breathing while the agent works. */
+  statusPulse: 850,
+  /** One cycle of the typing dots. */
+  typing: 1400,
+  /** The sun/moon glyph swap inside the theme toggle. */
+  themeGlyph: 480,
+  /** A glyph fading out before its replacement arrives. */
+  themeFade: 240,
+  /** Lead time before the incoming glyph starts. */
+  themeLead: 90,
+  /** Sun rays settling after a hover. */
+  themeRays: 620,
+  /** A token total easing towards its next value. */
+  counter: 600,
+  /** "Copied" acknowledgement before it reverts. */
+  copied: 1600,
+  /** A short notice, such as a failed copy. */
+  notice: 3200,
+  /** A notice that needs reading time, such as a saved agent. */
+  noticeLong: 4000,
+} as const
+
 export function prefersReducedMotion() {
   return (
     typeof window !== 'undefined' &&

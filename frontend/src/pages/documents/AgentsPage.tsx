@@ -50,6 +50,7 @@ import { AgentSettingsDialog } from '../../components/documents/AgentSettingsDia
 import { agentIcon } from '../../lib/agent-icons'
 import { agentTool } from '../../lib/agent-tools'
 import { agentNames } from '../../lib/agents'
+import { durations } from '../../lib/motion'
 import {
   archiveUserAgent,
   createUserAgent,
@@ -140,7 +141,7 @@ function SectionHeading({ children }: { children: ReactNode }) {
     <Typography
       variant="h4"
       component="h2"
-      sx={{ fontSize: '1.125rem', mt: 3, mb: 1.5 }}
+      sx={{ mt: 3, mb: 1.5 }}
     >
       {children}
     </Typography>
@@ -275,7 +276,7 @@ export function AgentsPage() {
             backgroundColor: 'background.paper',
           }}
         >
-          <Typography variant="h4" component="h3" sx={{ fontSize: '1.0625rem' }}>
+          <Typography variant="h5" component="h3">
             Build an agent for your own work
           </Typography>
           <Stack
@@ -397,7 +398,7 @@ export function AgentsPage() {
 
       <Snackbar
         open={notice !== null}
-        autoHideDuration={4000}
+        autoHideDuration={durations.noticeLong}
         onClose={() => setNotice(null)}
         message={notice}
       />

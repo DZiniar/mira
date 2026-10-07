@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { durations } from '../../lib/motion'
 import { createPortal } from 'react-dom'
 import {
   Button,
@@ -75,7 +76,7 @@ function CopyAction() {
   return (
     <Tooltip title={copied ? 'Copied' : 'Copy message'} placement="bottom">
       <ActionBarPrimitive.Copy
-        copiedDuration={1600}
+        copiedDuration={durations.copied}
         aria-label="Copy message"
         render={<IconButton sx={actionButton} />}
       >
@@ -328,7 +329,7 @@ function FeedbackActions() {
       {createPortal(
         <Snackbar
           open={notice !== null}
-          autoHideDuration={3200}
+          autoHideDuration={durations.notice}
           onClose={() => setNotice(null)}
           message={notice}
         />,
@@ -414,7 +415,7 @@ function ActionsRow({
         marginInlineEnd: edge === 'end' ? '-8px' : 0,
         opacity: 0,
         pointerEvents: 'none',
-        transition: 'opacity 160ms ease',
+        transition: `opacity ${durations.hover}ms ease`,
         // Touch screens have no hover: keep the actions reachable.
         '@media (hover: none)': { opacity: 1, pointerEvents: 'auto' },
       }}

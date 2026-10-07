@@ -27,6 +27,7 @@ import {
   ShareOutlined,
 } from '@mui/icons-material'
 import { createChatShareLink, downloadChatExport } from '../../lib/chat-share'
+import { durations } from '../../lib/motion'
 import { radii } from '../../theme'
 import { useTheme } from '@mui/material/styles'
 
@@ -258,7 +259,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
       </Dialog>
       <Snackbar
         open={notice !== null}
-        autoHideDuration={3200}
+        autoHideDuration={durations.notice}
         onClose={() => setNotice(null)}
         message={notice}
       />

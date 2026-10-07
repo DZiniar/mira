@@ -1,4 +1,23 @@
+import type { CSSProperties } from 'react'
 import { createTheme } from '@mui/material/styles'
+import { durations } from './lib/motion'
+
+declare module '@mui/material/styles' {
+  interface TypographyVariants {
+    /** Headline number: large, semibold and on tabular figures. */
+    metric: CSSProperties
+  }
+
+  interface TypographyVariantsOptions {
+    metric?: CSSProperties
+  }
+}
+
+declare module '@mui/material/Typography' {
+  interface TypographyPropsVariantOverrides {
+    metric: true
+  }
+}
 
 /**
  * Primer-style roles, not hues. Every token is named for the job it does, so a
@@ -290,6 +309,29 @@ export function createAppTheme(mode: ColorMode) {
         lineHeight: 1.25,
         letterSpacing: '-0.02em',
       },
+      // Card and dialog titles. Sections use h4, item headers use h5, so a
+      // component never picks its own size for a heading.
+      h4: {
+        fontSize: '1.125rem',
+        fontWeight: 600,
+        lineHeight: 1.3,
+        letterSpacing: '-0.015em',
+      },
+      h5: {
+        fontSize: '1.0625rem',
+        fontWeight: 600,
+        lineHeight: 1.35,
+        letterSpacing: '-0.01em',
+      },
+      // The one size for a headline number, always on tabular figures so a
+      // changing value keeps its column.
+      metric: {
+        fontSize: '1.75rem',
+        fontWeight: 600,
+        lineHeight: 1.1,
+        letterSpacing: '-0.02em',
+        fontVariantNumeric: 'tabular-nums',
+      },
       body1: {
         fontSize: '1.0625rem',
         lineHeight: 1.65,
@@ -306,6 +348,10 @@ export function createAppTheme(mode: ColorMode) {
         letterSpacing: '0.14em',
         textTransform: 'uppercase',
       },
+      caption: {
+        fontSize: '0.8125rem',
+        lineHeight: 1.5,
+      },
       button: {
         fontSize: '0.9375rem',
         fontWeight: 500,
@@ -321,16 +367,17 @@ export function createAppTheme(mode: ColorMode) {
           ':root': {
             '--mira-accent': accent,
             '--mira-on-accent': tokens.onEmphasis,
+            // Plain CSS animations (theme reveal, streamed chunks) read their
+            // timing from the same scale as the TypeScript motion.
+            '--mira-duration-theme': `${durations.theme}ms`,
+            '--mira-duration-stream': `${durations.stream}ms`,
+            '--mira-duration-hover': `${durations.hover}ms`,
           },
           // The canvas is painted on `html` too, so overscroll and the area
           // behind the app never flash white in dark mode.
           html: {
             backgroundColor: canvas,
             colorScheme: mode,
-            // Global selection and focus ring live in index.css, so the
-            // literals stay here and follow the palette.
-            '--mira-accent': accent,
-            '--mira-on-accent': tokens.onEmphasis,
           },
           body: {
             backgroundColor: canvas,
@@ -367,11 +414,15 @@ export function createAppTheme(mode: ColorMode) {
           root: {
             borderRadius: radii.control,
             minHeight: 44,
-            padding: '12px 20px',
-            transition:
-              'background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 120ms ease',
+            padding: '10px 20px',
+            transition: `background-color ${durations.hover}ms ease, color ${durations.hover}ms ease, border-color ${durations.hover}ms ease, transform ${durations.press}ms ease`,
             '&:active': {
               transform: 'scale(0.96)',
+            },
+            // A scaled press is motion; users who ask for less get colour
+            // feedback only.
+            '@media (prefers-reduced-motion: reduce)': {
+              '&:active': { transform: 'none' },
             },
             '&.MuiButton-containedPrimary': {
               boxShadow: 'none',
@@ -391,10 +442,107 @@ export function createAppTheme(mode: ColorMode) {
             },
           },
           text: {
-            padding: '12px',
+            padding: '10px 12px',
             '&:hover': {
               backgroundColor: textAlpha(mode, 0.05),
             },
+          },
+          // The landing hero uses the same component as every other page; the
+          // larger variant only changes height, not the whole type scale.
+          sizeLarge: {
+            minHeight: 52,
+            padding: '14px 24px',
+          },
+        },
+      },
+      MuiButtonBase: {
+        styleOverrides: {
+          // One ring for every control; index.css paints plain focusable
+          // elements (links, textareas) with the same colour.
+          root: {
+            '&.Mui-focusVisible': {
+              outline: `2px solid ${accent}`,
+              outlineOffset: 3,
+            },
+          },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: {
+          root: {
+            minWidth: 44,
+            minHeight: 44,
+          },
+        },
+      },
+      MuiListItemButton: {
+        styleOverrides: {
+          root: {
+            minHeight: 44,
+            borderRadius: radii.control,
+            transition: `background-color ${durations.hover}ms ease, color ${durations.hover}ms ease`,
+          },
+        },
+      },
+      MuiToggleButtonGroup: {
+        styleOverrides: {
+          root: {
+            borderRadius: radii.control,
+            gap: 2,
+          },
+          grouped: {
+            border: `1px solid ${hairline}`,
+            borderRadius: `${radii.control}px !important`,
+            margin: 0,
+          },
+        },
+      },
+      MuiToggleButton: {
+        styleOverrides: {
+          root: {
+            minHeight: 36,
+            padding: '6px 12px',
+            border: `1px solid ${hairline}`,
+            textTransform: 'none',
+            fontWeight: 500,
+            color: textMuted,
+            '&.Mui-selected': {
+              backgroundColor: tokens.accentSoft,
+              color: text,
+              '&:hover': { backgroundColor: tokens.accentSoft },
+            },
+          },
+        },
+      },
+      MuiLinearProgress: {
+        styleOverrides: {
+          root: {
+            height: 4,
+            borderRadius: radii.subtle,
+          },
+          bar: {
+            borderRadius: radii.subtle,
+          },
+        },
+      },
+      MuiSkeleton: {
+        styleOverrides: {
+          root: {
+            borderRadius: radii.subtle,
+            backgroundColor: textAlpha(mode, mode === 'dark' ? 0.1 : 0.07),
+          },
+        },
+      },
+      MuiSnackbar: {
+        defaultProps: {
+          autoHideDuration: durations.noticeLong,
+        },
+      },
+      MuiDialogActions: {
+        styleOverrides: {
+          root: {
+            paddingInline: 24,
+            paddingBottom: 16,
           },
         },
       },
@@ -429,7 +577,7 @@ export function createAppTheme(mode: ColorMode) {
           },
           expandIconWrapper: {
             color: textMuted,
-            transition: 'transform 200ms ease, color 200ms ease',
+            transition: `transform ${durations.hover}ms ease, color ${durations.hover}ms ease`,
           },
         },
       },

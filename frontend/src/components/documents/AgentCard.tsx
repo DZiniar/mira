@@ -3,6 +3,7 @@ import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
 import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
+import { durations } from '../../lib/motion'
 import {
   accentAlpha,
   cardShadow,
@@ -39,7 +40,7 @@ const cardSx = {
   backgroundColor: 'background.paper',
   boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
   transition:
-    'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
+    `border-color ${durations.hover}ms ease, box-shadow ${durations.hover}ms ease, transform ${durations.hover}ms ease`,
   // The lift follows the pointer, and focus-within keeps the same edge for
   // keyboard users when the CTA takes focus.
   '&:hover, &:focus-within': {
@@ -94,14 +95,9 @@ export function AgentCard({ agent }: AgentCardProps) {
             {agent.custom ? ' · Custom' : ''}
           </Typography>
           <Typography
-            variant="h3"
+            variant="h5"
             component="h2"
-            sx={{
-              fontSize: '1.0625rem',
-              lineHeight: 1.3,
-              letterSpacing: '-0.01em',
-              textWrap: 'balance',
-            }}
+            sx={{ textWrap: 'balance' }}
           >
             {agent.name}
           </Typography>
@@ -178,7 +174,7 @@ export function AgentCard({ agent }: AgentCardProps) {
           aria-label={`Open ${agent.name}`}
           sx={{
             '& .MuiButton-endIcon': {
-              transition: 'transform 200ms ease',
+              transition: `transform ${durations.hover}ms ease`,
             },
             '&:hover .MuiButton-endIcon': {
               transform: 'translateX(2px)',

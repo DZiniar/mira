@@ -1,4 +1,5 @@
 import { Box, Container, Stack, Typography } from '@mui/material'
+import { durations } from '../lib/motion'
 import { Logo } from './Logo'
 
 const links = [
@@ -50,11 +51,11 @@ export function LandingFooter() {
                 sx={{
                   color: 'text.secondary',
                   textDecoration: 'none',
-                  fontSize: '0.9375rem',
+                  typography: 'body2',
                   display: 'inline-flex',
                   alignItems: 'center',
                   minHeight: 44,
-                  transition: 'color 160ms ease',
+                  transition: `color ${durations.hover}ms ease`,
                   '&:hover': { color: 'text.primary' },
                 }}
               >

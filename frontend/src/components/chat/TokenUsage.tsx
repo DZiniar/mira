@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Stack, Typography } from '@mui/material'
+import { formatNumber } from '../../lib/format'
+import { durations } from '../../lib/motion'
 import { useTokenUsage } from '../../lib/token-usage'
 
-const tokenFormat = new Intl.NumberFormat('en-US')
-
 /** Count-up duration: long enough to notice, short enough to not lag behind. */
-const countDuration = 600
+const countDuration = durations.counter
 
 /**
  * Eases the displayed total towards the stored one. Users with reduced motion
@@ -60,12 +60,12 @@ export function TokenUsage() {
       b.inputTokens + b.outputTokens - (a.inputTokens + a.outputTokens),
   )
   const details = [
-    `${tokenFormat.format(usage.inputTokens)} sent, ${tokenFormat.format(
+    `${formatNumber(usage.inputTokens)} sent, ${formatNumber(
       usage.outputTokens,
     )} received in ${usage.replies} ${replyWord}.`,
     ...models.map(
       ([model, spend]) =>
-        `${model}: ${tokenFormat.format(spend.inputTokens + spend.outputTokens)} tokens in ${spend.replies} ${
+        `${model}: ${formatNumber(spend.inputTokens + spend.outputTokens)} tokens in ${spend.replies} ${
           spend.replies === 1 ? 'reply' : 'replies'
         }`,
     ),
@@ -92,7 +92,7 @@ export function TokenUsage() {
           fontVariantNumeric: 'tabular-nums',
         }}
       >
-        {tokenFormat.format(animatedTotal)}
+        {formatNumber(animatedTotal)}
       </Typography>
     </Stack>
   )
