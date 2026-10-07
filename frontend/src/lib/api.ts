@@ -61,8 +61,9 @@ export type UserUsageStats = {
   messages: number
   replies: number
   activeDays: number
-  conversationsDelta: number
-  messagesDelta: number
+  /** Null when the previous period was empty and the current one is not. */
+  conversationsDelta: number | null
+  messagesDelta: number | null
   avgLengthDelta: number
   activeDaysDelta: number
   lastActivity: number | null
@@ -70,13 +71,13 @@ export type UserUsageStats = {
   tokenInput: number
   tokenOutput: number
   tokenReplies: number
-  tokenInputDelta: number
-  tokenOutputDelta: number
+  tokenInputDelta: number | null
+  tokenOutputDelta: number | null
   /** Spend in USD, split by input and output tokens. */
   costInput: number
   costOutput: number
   cost: number
-  costDelta: number
+  costDelta: number | null
   models: UsageModelStats[]
   /** Current calendar month against the cap; spend ignores the period filter. */
   budget: UserBudget

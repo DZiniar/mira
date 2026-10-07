@@ -2,7 +2,11 @@ import { useLayoutEffect, useRef } from 'react'
 import { Box, IconButton, Tooltip } from '@mui/material'
 import { useColorMode } from '../lib/color-mode-context'
 import { runThemeTransition } from '../lib/theme-transition'
-import { prefersReducedMotion, SETTLE_EASE } from '../lib/motion'
+import {
+  prefersReducedMotion,
+  SETTLE_EASE,
+  settleAnimation,
+} from '../lib/motion'
 
 type ColorModeToggleProps = {
   size?: 'small' | 'medium'
@@ -39,20 +43,37 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
   const moonRef = useRef<HTMLSpanElement>(null)
   const raysRef = useRef<SVGGElement>(null)
   const firstRun = useRef(true)
+  const glyphAnimations = useRef<Animation[]>([])
+  const raysAnimation = useRef<Animation | null>(null)
 
   useLayoutEffect(() => {
     const sun = sunRef.current
     const moon = moonRef.current
     if (!sun || !moon) return
 
+    // A fast second toggle must replace the running swap, not stack on it.
+    glyphAnimations.current.forEach((animation) => animation.cancel())
+    glyphAnimations.current = []
+
     const still = firstRun.current || prefersReducedMotion()
     firstRun.current = false
 
     // The visible glyph points up and is opaque; the hidden one keeps the
     // angle it will spin back from.
-    updateGlyph(sun, !dark, -EXIT_ANGLE, still, INCOMING_DELAY)
-    updateGlyph(moon, dark, EXIT_ANGLE, still, INCOMING_DELAY)
+    glyphAnimations.current = [
+      ...updateGlyph(sun, !dark, -EXIT_ANGLE, still, INCOMING_DELAY),
+      ...updateGlyph(moon, dark, EXIT_ANGLE, still, INCOMING_DELAY),
+    ]
+
+    return () => {
+      glyphAnimations.current.forEach((animation) => animation.cancel())
+    }
   }, [dark])
+
+  const spin = (angle: number) => {
+    raysAnimation.current?.cancel()
+    raysAnimation.current = spinRays(raysRef.current, angle)
+  }
 
   return (
     <Tooltip title={`Switch to ${next} mode`}>
@@ -65,8 +86,8 @@ export function ColorModeToggle({ size = 'medium' }: ColorModeToggleProps) {
             y: rect.top + rect.height / 2,
           })
         }}
-        onMouseEnter={() => spinRays(raysRef.current, 45)}
-        onMouseLeave={() => spinRays(raysRef.current, 0)}
+        onMouseEnter={() => spin(45)}
+        onMouseLeave={() => spin(0)}
         aria-label={`Switch to ${next} mode`}
         sx={{ flexShrink: 0 }}
       >
@@ -143,19 +164,19 @@ function updateGlyph(
   exitAngle: number,
   still: boolean,
   incomingDelay: number,
-) {
+): Animation[] {
   const angle = visible ? 0 : exitAngle
   const scale = visible ? 1 : EXIT_SCALE
   const opacity = visible ? 1 : 0
 
   if (still) {
     setGlyph(element, angle, scale, opacity)
-    return
+    return []
   }
 
   // The glyph that leaves starts at once; the one that arrives waits for the
   // other to be mostly gone, so the two never read as a double image.
-  animateGlyph(element, angle, scale, opacity, visible ? incomingDelay : 0)
+  return animateGlyph(element, angle, scale, opacity, visible ? incomingDelay : 0)
 }
 
 function setGlyph(
@@ -179,10 +200,10 @@ function animateGlyph(
   scale: number,
   opacity: number,
   delay: number,
-) {
+): Animation[] {
   const style = getComputedStyle(element)
 
-  element.animate(
+  const move = element.animate(
     [
       { transform: style.transform },
       { transform: `rotate(${angle}deg) scale(${scale})` },
@@ -191,26 +212,33 @@ function animateGlyph(
       duration: SWAP_DURATION,
       delay,
       easing: SETTLE_EASE,
-      fill: 'forwards',
+      fill: 'backwards',
     },
   )
 
-  element.animate([{ opacity: style.opacity }, { opacity }], {
+  const fade = element.animate([{ opacity: style.opacity }, { opacity }], {
     duration: FADE_DURATION,
     delay,
     easing: 'ease-out',
-    fill: 'forwards',
+    fill: 'backwards',
   })
+
+  settleAnimation(move)
+  settleAnimation(fade)
+
+  return [move, fade]
 }
 
 /** The sun rays turn a little further out while the button is hovered. */
-function spinRays(rays: SVGGElement | null, angle: number) {
-  if (!rays || prefersReducedMotion()) return
-  rays.animate(
+function spinRays(rays: SVGGElement | null, angle: number): Animation | null {
+  if (!rays || prefersReducedMotion()) return null
+  const animation = rays.animate(
     [
       { transform: getComputedStyle(rays).transform },
       { transform: `rotate(${angle}deg)` },
     ],
-    { duration: 620, easing: SETTLE_EASE, fill: 'forwards' },
+    { duration: 620, easing: SETTLE_EASE, fill: 'backwards' },
   )
+  settleAnimation(animation)
+  return animation
 }

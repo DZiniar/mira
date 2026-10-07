@@ -11,12 +11,6 @@ import type {
   ChatChartSlice,
 } from '../../lib/chat-charts'
 
-/**
- * Charts in one reply mount together when the stream flushes, so blocks enter
- * one after another by position: read the first, then the next one follows.
- * The gap is longer than a single block's entrance on purpose.
- */
-const BLOCK_STAGGER_MS = 260
 /** Cells inside a KPI row cascade a little faster than whole blocks. */
 const CELL_STAGGER_MS = 60
 const ENTER_DURATION_MS = 320
@@ -84,15 +78,18 @@ function ChartHeading({
 function KpiCell({
   item,
   index,
+  animate,
 }: {
   item: ChatChartKpiItem
   index: number
+  animate: boolean
 }) {
   const ref = useEnterMotion<HTMLDivElement>({
     delay: index * CELL_STAGGER_MS,
     x: 0,
     y: 6,
     duration: ENTER_DURATION_MS,
+    enabled: animate,
   })
   const up = (item.delta ?? 0) > 0
   const positiveIsGood = item.positiveIsGood ?? true
@@ -209,19 +206,19 @@ function PieLegend({
  */
 export function MessageChart({
   chart,
-  index = 0,
+  animate = false,
 }: {
   chart: ChatChart
-  /** Position of the block in the reply, used to stagger the entrance. */
-  index?: number
+  /** True only for a block that arrived with the live stream. */
+  animate?: boolean
 }) {
   const { mode } = useColorMode()
   const colors = chartColors[mode]
   const ref = useEnterMotion<HTMLDivElement>({
-    delay: index * BLOCK_STAGGER_MS,
     x: 0,
     y: 8,
     duration: ENTER_DURATION_MS,
+    enabled: animate,
   })
 
   if (chart.kind === 'kpi') {
@@ -241,7 +238,12 @@ export function MessageChart({
           }}
         >
           {chart.items.map((item, cellIndex) => (
-            <KpiCell key={item.label} item={item} index={cellIndex} />
+            <KpiCell
+              key={item.label}
+              item={item}
+              index={cellIndex}
+              animate={animate}
+            />
           ))}
         </Box>
       </Box>

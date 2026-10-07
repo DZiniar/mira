@@ -13,7 +13,7 @@ import {
   Typography,
 } from '@mui/material'
 import { fetchSharedChatThread } from '../lib/chat-share'
-import { chartPartIndex, toMessageParts } from '../lib/chat-charts'
+import { toMessageParts } from '../lib/chat-charts'
 import type { ChatThreadDetail } from '../lib/chat-threads'
 import { agentName } from '../lib/agents'
 import { Logo } from '../components/Logo'
@@ -241,7 +241,6 @@ export function SharedChat() {
                               <MessageChart
                                 key={index}
                                 chart={part.data}
-                                index={chartPartIndex(part.id)}
                               />
                             ),
                         )}

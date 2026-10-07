@@ -35,7 +35,10 @@ export function TypingDot({ delay = 0, sx }: TypingDotProps) {
       ],
       {
         duration: 1400,
-        delay,
+        // A negative delay starts the loop partway through its first cycle,
+        // so the phase offset survives every iteration. A positive delay is
+        // applied once and the dots would then pulse together.
+        delay: -delay,
         iterations: Infinity,
         easing: 'ease-in-out',
       },

@@ -19,7 +19,7 @@ import {
   ENTER_EASE,
   EXIT_EASE,
   prefersReducedMotion,
-  useEnterMotion,
+  settleAnimation,
 } from '../../lib/motion'
 
 /** How many conversations fit in the sidebar before it has to grow. */
@@ -58,8 +58,9 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
         { transform: `rotate(${from}deg)` },
         { transform: `rotate(${to}deg)` },
       ],
-      { duration: COLLAPSE_DURATION, easing: ENTER_EASE, fill: 'forwards' },
+      { duration: COLLAPSE_DURATION, easing: ENTER_EASE, fill: 'backwards' },
     )
+    settleAnimation(animation)
 
     return () => {
       animation.cancel()
@@ -102,11 +103,10 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
         disablePadding
         sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}
       >
-        {firstThreads.map((thread, index) => (
+        {firstThreads.map((thread) => (
           <RecentChatItem
             key={thread.id}
             thread={thread}
-            index={index}
             active={pathname === `/dashboard/chats/${thread.id}`}
             onNavigate={onNavigate}
           />
@@ -121,11 +121,10 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
             disablePadding
             sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}
           >
-            {extraThreads.map((thread, index) => (
+            {extraThreads.map((thread) => (
               <RecentChatItem
                 key={thread.id}
                 thread={thread}
-                index={index + firstThreads.length}
                 active={pathname === `/dashboard/chats/${thread.id}`}
                 onNavigate={onNavigate}
               />
@@ -240,29 +239,23 @@ function RecentChatSkeleton() {
 
 type RecentChatItemProps = {
   thread: ChatThreadSummary
-  index: number
   active: boolean
   onNavigate: () => void
 }
 
 /**
- * One conversation row. It fades and slides in with a small per-row stagger the
- * first time it appears, including the rows revealed by "Show all".
+ * One conversation row. Rows are part of the permanent sidebar, so they never
+ * animate in: a list that fades in on every load would hide its own links.
  */
 function RecentChatItem({
   thread,
-  index,
   active,
   onNavigate,
 }: RecentChatItemProps) {
-  const ref = useEnterMotion<HTMLAnchorElement>({
-    delay: Math.min(index, 5) * 40,
-  })
   const to = `/dashboard/chats/${thread.id}`
 
   return (
     <ListItemButton
-      ref={ref}
       component={RouterLink}
       to={to}
       selected={active}

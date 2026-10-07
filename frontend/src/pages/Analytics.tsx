@@ -186,14 +186,14 @@ export function Analytics() {
           label="Messages per conversation"
           value={data.kpis.avgLength.toFixed(1)}
           delta={data.kpis.avgLengthDelta}
-          deltaUnit=""
+          deltaUnit=" msgs"
         />
         <StatCard
           icon={<TimerOutlined fontSize="small" />}
           label="Avg. response time"
           value={`${data.kpis.responseTime.toFixed(1)}s`}
           delta={data.kpis.responseTimeDelta}
-          deltaUnit="s"
+          deltaUnit=" s"
           positiveIsGood={false}
         />
       </Box>
@@ -453,8 +453,11 @@ function StatCard({
   positiveIsGood = true,
 }: StatCardProps) {
   const up = delta > 0
+  const zero = delta === 0
   const good = positiveIsGood ? up : !up
+  // A zero change is neutral: no arrow and no positive/negative colour.
   const formattedDelta = `${up ? '+' : ''}${delta}${deltaUnit}`
+  const showArrow = !zero
 
   return (
     <Paper elevation={0} sx={{ ...cardSx, p: { xs: 2.5, md: 3 } }}>
@@ -501,21 +504,29 @@ function StatCard({
           <Chip
             size="small"
             icon={
-              up ? (
-                <ArrowUpwardRounded fontSize="small" />
-              ) : (
-                <ArrowDownwardRounded fontSize="small" />
-              )
+              showArrow ? (
+                up ? (
+                  <ArrowUpwardRounded fontSize="small" />
+                ) : (
+                  <ArrowDownwardRounded fontSize="small" />
+                )
+              ) : undefined
             }
             label={formattedDelta}
             sx={{
               height: 24,
               '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
               '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
-              backgroundColor: good
-                ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
-                : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
-              color: good ? 'primary.main' : 'error.main',
+              backgroundColor: zero
+                ? 'action.hover'
+                : good
+                  ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
+                  : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
+              color: zero
+                ? 'text.secondary'
+                : good
+                  ? 'primary.main'
+                  : 'error.main',
             }}
           />
         </Stack>

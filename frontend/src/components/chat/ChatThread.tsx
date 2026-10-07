@@ -22,7 +22,7 @@ import {
 } from '@assistant-ui/react'
 import { useAuth } from '../../auth/useAuth'
 import { starterPromptsFor, type StarterPrompt } from '../../lib/agent-starters'
-import { chartPartIndex, type ChatChart } from '../../lib/chat-charts'
+import type { ChatChart } from '../../lib/chat-charts'
 import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
@@ -69,7 +69,12 @@ const assistantBubble = {
   borderEndEndRadius: `${radii.surface}px`,
   px: 2,
   py: 1.5,
+  // The bubble follows its text instead of spanning a fixed share of the row,
+  // so a short reply has no empty band on the right. `textWrap: stable` keeps
+  // the line breaks from changing on every streamed word.
+  width: 'fit-content',
   maxWidth: '82%',
+  textWrap: 'stable',
 } as const
 
 /** Text of the newest assistant reply, used by the `/copy` command. */
@@ -107,8 +112,16 @@ function MessageText() {
   )
 }
 
-function ChartPart({ id, data }: DataMessagePartProps<ChatChart>) {
-  return <MessageChart chart={data} index={chartPartIndex(id)} />
+function ChartPart({ data }: DataMessagePartProps<ChatChart>) {
+  // Freeze the status at mount: a chart that arrives during the stream enters
+  // with the reply, while a chart loaded from history is already complete and
+  // must appear without animation.
+  const streaming = useAuiState(
+    (state) => state.message.status?.type === 'running',
+  )
+  const [animate] = useState(streaming)
+
+  return <MessageChart chart={data} animate={animate} />
 }
 
 const messageParts = {
@@ -140,7 +153,6 @@ function UserEditComposer() {
               style={{
                 width: '100%',
                 border: 0,
-                outline: 'none',
                 resize: 'none',
                 background: 'transparent',
                 font: 'inherit',
@@ -309,15 +321,7 @@ function AssistantMessage({ agentName }: { agentName: string }) {
           >
             {agentName}
           </Typography>
-          <Box
-            sx={{
-              ...assistantBubble,
-              // Once text streams in, the bubble must not keep growing with the
-              // content: a fit-to-content width re-wraps lines already on
-              // screen after every word. Lock it to the maximum up front.
-              ...(hasContent ? { width: '82%' } : {}),
-            }}
-          >
+          <Box sx={assistantBubble}>
             {hasContent ? (
               <>
                 {showActivity && (
@@ -706,7 +710,6 @@ function Composer({
           minWidth: 0,
           py: 1,
           border: 0,
-          outline: 'none',
           resize: 'none',
           background: 'transparent',
           font: 'inherit',
