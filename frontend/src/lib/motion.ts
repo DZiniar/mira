@@ -17,6 +17,21 @@ export function prefersReducedMotion() {
   )
 }
 
+/**
+ * Ends an animation without leaving it in effect: the final frame is written
+ * as inline styles, then the effect is cancelled. Cancelling alone would drop
+ * the element back to its pre-animation state, and keeping `fill: 'forwards'`
+ * leaves an effect that later writes have to fight.
+ */
+export function settleAnimation(animation: Animation) {
+  animation.finished
+    .then(() => {
+      animation.commitStyles()
+      animation.cancel()
+    })
+    .catch(() => undefined)
+}
+
 type EnterMotionOptions = {
   /** Milliseconds to wait before the element starts moving. */
   delay?: number
@@ -25,24 +40,27 @@ type EnterMotionOptions = {
   /** Vertical offset the element travels from, in pixels. */
   y?: number
   duration?: number
+  /** Set to false for content that was not just added to the page. */
+  enabled?: boolean
 }
 
 /**
  * Slides an element in from a small offset while it fades up. Runs in a layout
- * effect and hides the element on the very first frame, so there is no flash of
- * the finished content before the animation starts.
+ * effect, so the first frame is hidden before paint. Callers that animate only
+ * freshly streamed content pass `enabled: false` for saved content.
  */
 export function useEnterMotion<T extends HTMLElement>({
   delay = 0,
   x = -3,
   y = 0,
   duration = 320,
+  enabled = true,
 }: EnterMotionOptions = {}) {
   const ref = useRef<T>(null)
 
   useLayoutEffect(() => {
     const element = ref.current
-    if (!element) return
+    if (!element || !enabled) return
 
     if (prefersReducedMotion()) {
       element.style.removeProperty('opacity')
@@ -50,19 +68,21 @@ export function useEnterMotion<T extends HTMLElement>({
       return
     }
 
-    element.style.opacity = '0'
+    // `backwards` hides the element during the delay without an inline
+    // `opacity: 0`, and `settleAnimation` writes the final frame on finish.
     const animation = element.animate(
       [
         { opacity: 0, transform: `translate(${x}px, ${y}px)` },
         { opacity: 1, transform: 'none' },
       ],
-      { duration, delay, easing: ENTER_EASE, fill: 'forwards' },
+      { duration, delay, easing: ENTER_EASE, fill: 'backwards' },
     )
+    settleAnimation(animation)
 
     return () => {
       animation.cancel()
     }
-  }, [delay, duration, x, y])
+  }, [delay, duration, enabled, x, y])
 
   return ref
 }

@@ -8,7 +8,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormHelperText,
   IconButton,
   Paper,
   Stack,
@@ -28,11 +27,8 @@ import {
 import type { Theme } from '@mui/material/styles'
 import { agentIcon, type AgentIconId } from '../../lib/agent-icons'
 import { AgentIconPicker } from './AgentIconPicker'
-import {
-  agentTool,
-  agentTools,
-  type AgentToolId,
-} from '../../lib/agent-tools'
+import { agentTool, type AgentToolId } from '../../lib/agent-tools'
+import { AgentToolPicker } from './AgentToolPicker'
 import {
   agentTemplates,
   type AgentTemplate,
@@ -46,13 +42,23 @@ import { accentAlpha, radii } from '../../theme'
 
 const tabs = ['General', 'Instructions', 'Tools'] as const
 
+/** An editable starter with a stable key, so removing a row keeps its values. */
+type StarterDraft = { id: string; text: string }
+
 type Draft = {
   name: string
   description: string
   icon: AgentIconId
   systemPrompt: string
   tools: AgentToolId[]
-  starters: string[]
+  starters: StarterDraft[]
+}
+
+let nextStarterId = 0
+
+function starterDraft(text: string): StarterDraft {
+  nextStarterId += 1
+  return { id: `starter-${nextStarterId}`, text }
 }
 
 function draftFrom(agent: UserAgent): Draft {
@@ -62,17 +68,17 @@ function draftFrom(agent: UserAgent): Draft {
     icon: agent.icon,
     systemPrompt: agent.systemPrompt,
     tools: [...agent.tools],
-    starters: [...agent.starters],
+    starters: agent.starters.map(starterDraft),
   }
 }
 
-function cleanStarters(starters: string[]): string[] {
-  return starters.map((starter) => starter.trim()).filter(Boolean)
+function cleanStarters(starters: StarterDraft[]): string[] {
+  return starters.map((starter) => starter.text.trim()).filter(Boolean)
 }
 
 /**
- * Settings for an existing user-built agent. Creation only asks for a name,
- * so instructions, tools and starter prompts are edited here.
+ * Settings for an existing user-built agent. Creation asks for a name and
+ * tools; instructions, starter prompts and the tool allowlist are edited here.
  */
 export function AgentSettingsDialog({
   open,
@@ -131,20 +137,6 @@ export function AgentSettingsDialog({
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }))
-  }
-
-  const toggleTool = (toolId: AgentToolId) => {
-    setDraft((current) => {
-      const active = current.tools.includes(toolId)
-      if (active) {
-        return {
-          ...current,
-          tools: current.tools.filter((id) => id !== toolId),
-        }
-      }
-      if (current.tools.length >= userAgentLimits.toolsMax) return current
-      return { ...current, tools: [...current.tools, toolId] }
-    })
   }
 
   const applyTemplate = (template: AgentTemplate) => {
@@ -307,12 +299,15 @@ export function AgentSettingsDialog({
                     </Typography>
                     <Stack spacing={1}>
                       {draft.starters.map((starter, index) => (
-                        <Stack key={index} direction="row" spacing={1}>
+                        <Stack key={starter.id} direction="row" spacing={1}>
                           <TextField
-                            value={starter}
+                            value={starter.text}
                             onChange={(event) => {
                               const next = [...draft.starters]
-                              next[index] = event.target.value
+                              next[index] = {
+                                ...starter,
+                                text: event.target.value,
+                              }
                               set('starters', next)
                             }}
                             size="small"
@@ -324,12 +319,14 @@ export function AgentSettingsDialog({
                               },
                             }}
                             error={
-                              starter.trim().length > 0 &&
-                              starter.trim().length < userAgentLimits.starterMin
+                              starter.text.trim().length > 0 &&
+                              starter.text.trim().length <
+                                userAgentLimits.starterMin
                             }
                             helperText={
-                              starter.trim().length > 0 &&
-                              starter.trim().length < userAgentLimits.starterMin
+                              starter.text.trim().length > 0 &&
+                              starter.text.trim().length <
+                                userAgentLimits.starterMin
                                 ? 'Write at least 3 characters.'
                                 : undefined
                             }
@@ -340,7 +337,7 @@ export function AgentSettingsDialog({
                               set(
                                 'starters',
                                 draft.starters.filter(
-                                  (_, itemIndex) => itemIndex !== index,
+                                  (item) => item.id !== starter.id,
                                 ),
                               )
                             }
@@ -358,7 +355,12 @@ export function AgentSettingsDialog({
                       disabled={
                         draft.starters.length >= userAgentLimits.startersMax
                       }
-                      onClick={() => set('starters', [...draft.starters, ''])}
+                      onClick={() =>
+                        set('starters', [
+                          ...draft.starters,
+                          starterDraft(''),
+                        ])
+                      }
                     >
                       Add starter
                     </Button>
@@ -441,91 +443,7 @@ export function AgentSettingsDialog({
 
             <Box {...panelProps(2)} hidden={tab !== 2}>
               {tab === 2 && (
-                <Stack spacing={1.5}>
-                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                    Pick what the agent may use. It gets only these tools; the
-                    instructions cannot add more.
-                  </Typography>
-                  {agentTools.map((tool) => {
-                    const selected = draft.tools.includes(tool.id)
-                    const Icon = tool.icon
-                    return (
-                      <Paper
-                        key={tool.id}
-                        component="button"
-                        type="button"
-                        role="checkbox"
-                        aria-checked={selected}
-                        variant="outlined"
-                        onClick={() => toggleTool(tool.id)}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: 1.5,
-                          width: '100%',
-                          p: 1.75,
-                          textAlign: 'start',
-                          cursor: 'pointer',
-                          font: 'inherit',
-                          color: 'inherit',
-                          borderColor: selected ? 'primary.main' : 'divider',
-                          backgroundColor: selected
-                            ? (theme: Theme) =>
-                                accentAlpha(theme.palette.mode, 0.06)
-                            : 'background.paper',
-                          '&:focus-visible': {
-                            outline: '2px solid',
-                            outlineColor: 'primary.main',
-                            outlineOffset: 2,
-                          },
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            width: 36,
-                            height: 36,
-                            flexShrink: 0,
-                            display: 'grid',
-                            placeItems: 'center',
-                            borderRadius: `${radii.control}px`,
-                            backgroundColor: 'action.hover',
-                            color: selected ? 'primary.main' : 'text.secondary',
-                          }}
-                        >
-                          <Icon fontSize="small" />
-                        </Box>
-                        <Box sx={{ minWidth: 0, flex: 1 }}>
-                          <Stack
-                            direction="row"
-                            spacing={1}
-                            sx={{ alignItems: 'center' }}
-                          >
-                            <Typography variant="subtitle2" component="p">
-                              {tool.label}
-                            </Typography>
-                            {tool.note && (
-                              <Chip
-                                size="small"
-                                label={tool.note}
-                                sx={{ height: 22, fontSize: '0.6875rem' }}
-                              />
-                            )}
-                          </Stack>
-                          <Typography
-                            variant="caption"
-                            component="p"
-                            sx={{ color: 'text.secondary', mt: 0.25 }}
-                          >
-                            {tool.description}
-                          </Typography>
-                        </Box>
-                      </Paper>
-                    )
-                  })}
-                  {toolsProblem && (
-                    <FormHelperText error>{toolsProblem}</FormHelperText>
-                  )}
-                </Stack>
+                <AgentToolPicker value={draft.tools} onChange={(tools) => set('tools', tools)} />
               )}
             </Box>
           </Box>
@@ -576,7 +494,8 @@ export function AgentSettingsDialog({
                   component="p"
                   sx={{ color: 'text.secondary' }}
                 >
-                  {draft.tools.length || 0} tools · Custom
+                  {draft.tools.length || 0}{' '}
+                  {draft.tools.length === 1 ? 'tool' : 'tools'} · Custom
                 </Typography>
                 <Typography variant="subtitle1" component="p" noWrap>
                   {name || 'Agent name'}

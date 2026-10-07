@@ -14,6 +14,7 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  Skeleton,
   Snackbar,
   Stack,
   Typography,
@@ -128,7 +129,7 @@ const gridSx = {
     md: 'repeat(2, minmax(0, 1fr))',
     lg: 'repeat(3, minmax(0, 1fr))',
   },
-  gap: 3,
+  gap: 2,
   m: 0,
   p: 0,
   listStyle: 'none',
@@ -139,7 +140,7 @@ function SectionHeading({ children }: { children: ReactNode }) {
     <Typography
       variant="h4"
       component="h2"
-      sx={{ fontSize: '1.125rem', mt: 4, mb: 2 }}
+      sx={{ fontSize: '1.125rem', mt: 3, mb: 1.5 }}
     >
       {children}
     </Typography>
@@ -205,6 +206,7 @@ export function AgentsPage() {
     <IconButton
       aria-label={`Actions for ${agent.name}`}
       size="small"
+      sx={{ minWidth: 44, minHeight: 44 }}
       onClick={(event) => {
         setMenuAgent(agent)
         setMenuAnchor(event.currentTarget)
@@ -218,7 +220,7 @@ export function AgentsPage() {
     <DocumentsShell
       overline="Marketplace"
       title="Agent marketplace"
-      description="Ready-made agents for research, documents and database work. Create your own from a name, then tune its instructions and tools in settings."
+      description="Ready-made agents for research, documents and database work. Create your own from a name and its tools, then tune its instructions in settings."
       maxWidth="lg"
       actions={
         <Button
@@ -246,7 +248,23 @@ export function AgentsPage() {
         </Alert>
       )}
 
-      {!loading && customAgents.length === 0 ? (
+      {loading ? (
+        // Hold the grid's height while the agents load, so the page does not
+        // jump from an empty section to a full one.
+        <Box
+          aria-busy="true"
+          sx={gridSx}
+        >
+          {[0, 1, 2].map((index) => (
+            <Skeleton
+              key={index}
+              variant="rounded"
+              height={216}
+              sx={{ borderRadius: `${radii.surface}px` }}
+            />
+          ))}
+        </Box>
+      ) : customAgents.length === 0 ? (
         <Box
           sx={{
             border: '1px dashed',

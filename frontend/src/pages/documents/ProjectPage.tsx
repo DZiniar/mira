@@ -5,6 +5,7 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
+  DialogContentText,
   DialogTitle,
   IconButton,
   LinearProgress,
@@ -373,6 +374,7 @@ function ProjectFilesPanel({
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [uploading, setUploading] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<ProjectFile | null>(null)
   const [preview, setPreview] = useState<{
     name: string
     markdown: string
@@ -431,13 +433,15 @@ function ProjectFilesPanel({
     }
   }
 
-  const remove = async (file: ProjectFile) => {
-    if (!window.confirm(`Delete "${file.name}"?`)) return
+  const remove = async () => {
+    if (!deleteTarget) return
+    const file = deleteTarget
 
     setDeletingId(file.id)
     setError(null)
     try {
       await deleteProjectFile(projectId, file.id)
+      setDeleteTarget(null)
       onChanged()
     } catch {
       setError('Could not delete the file.')
@@ -586,6 +590,7 @@ function ProjectFilesPanel({
                   aria-label={`Open ${file.name}`}
                   onClick={() => void openMarkdown(file)}
                   disabled={previewLoadingId === file.id}
+                  sx={{ minWidth: 44, minHeight: 44 }}
                 >
                   <ArticleOutlined fontSize="small" />
                 </IconButton>
@@ -593,14 +598,16 @@ function ProjectFilesPanel({
                   size="small"
                   aria-label={`Download ${file.name}`}
                   onClick={() => void download(file)}
+                  sx={{ minWidth: 44, minHeight: 44 }}
                 >
                   <DownloadRounded fontSize="small" />
                 </IconButton>
                 <IconButton
                   size="small"
                   aria-label={`Delete ${file.name}`}
-                  onClick={() => void remove(file)}
+                  onClick={() => setDeleteTarget(file)}
                   disabled={deletingId === file.id}
+                  sx={{ minWidth: 44, minHeight: 44 }}
                 >
                   <DeleteOutlineRounded fontSize="small" />
                 </IconButton>
@@ -622,6 +629,41 @@ function ProjectFilesPanel({
           void upload(selected)
         }}
       />
+
+      <Dialog
+        open={deleteTarget !== null}
+        onClose={() => {
+          if (deletingId === null) setDeleteTarget(null)
+        }}
+        role="alertdialog"
+        aria-labelledby="delete-file-title"
+        aria-describedby="delete-file-description"
+      >
+        <DialogTitle id="delete-file-title">
+          Delete {deleteTarget?.name}?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="delete-file-description">
+            The file is removed from this project. This cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setDeleteTarget(null)}
+            disabled={deletingId !== null}
+          >
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            onClick={() => void remove()}
+            disabled={deletingId !== null}
+          >
+            {deletingId !== null ? 'Deleting…' : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog
         open={Boolean(preview)}

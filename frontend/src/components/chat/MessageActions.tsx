@@ -404,6 +404,9 @@ function ActionsRow({
       sx={{
         alignItems: 'center',
         flexWrap: 'wrap',
+        // Reserve the row even while it is empty, so the controls appearing
+        // after a reply finishes do not push the messages below it down.
+        minHeight: 36,
         mt: 0.25,
         // Cancel the first icon's own padding so it sits flush with the bubble
         // edge. Logical sides keep that edge correct when the page mirrors.
@@ -436,7 +439,9 @@ export function AssistantMessageActions() {
   const isRunning = useAuiState(
     (state) => state.message.status?.type === 'running',
   )
-  if (isRunning) return null
+  // Keep the empty row while the reply streams: replacing it with controls
+  // later would change the message height and shift the thread.
+  if (isRunning) return <ActionsRow edge="start">{null}</ActionsRow>
 
   return (
     <ActionsRow edge="start">

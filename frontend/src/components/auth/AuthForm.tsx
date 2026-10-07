@@ -111,27 +111,6 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
   return (
     <>
-      {!isSignUp && demo && (
-        <Typography
-          variant="body2"
-          component="p"
-          sx={{ color: 'text.secondary', mb: 3 }}
-        >
-          Or{' '}
-          <Link
-            component="button"
-            type="button"
-            variant="inherit"
-            underline="always"
-            sx={{ fontWeight: 600 }}
-            onClick={fillDemoCredentials}
-          >
-            use demo access
-          </Link>
-          .
-        </Typography>
-      )}
-
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error}
@@ -215,6 +194,27 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           {pending ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
         </Button>
       </Box>
+
+      {!isSignUp && demo && (
+        <Typography
+          variant="body2"
+          component="p"
+          sx={{ mt: 2, color: 'text.secondary', textAlign: 'center' }}
+        >
+          Or{' '}
+          <Link
+            component="button"
+            type="button"
+            variant="inherit"
+            underline="always"
+            sx={{ fontWeight: 600 }}
+            onClick={fillDemoCredentials}
+          >
+            use demo access
+          </Link>
+          .
+        </Typography>
+      )}
 
       <Typography
         variant="body2"

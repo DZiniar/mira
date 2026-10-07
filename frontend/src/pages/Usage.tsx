@@ -65,9 +65,14 @@ const moneyFormat = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 })
 
-/** Spend stays exact below a cent instead of rounding down to $0.00. */
-function formatCost(value: number): string {
-  if (value > 0 && value < 0.01) return `$${value.toFixed(4)}`
+/**
+ * Totals below a cent read as "<$0.01"; only the per-model breakdown keeps
+ * four decimal places, where the difference between models matters.
+ */
+function formatCost(value: number, precise = false): string {
+  if (value > 0 && value < 0.01) {
+    return precise ? `$${value.toFixed(4)}` : '<$0.01'
+  }
   return moneyFormat.format(value)
 }
 
@@ -519,7 +524,7 @@ export function Usage() {
           icon={<PaymentsOutlined fontSize="small" />}
           label="Spend"
           value={shown ? formatCost(totalCost) : null}
-          delta={shown?.costDelta ?? 0}
+          delta={shown?.costDelta ?? null}
           deltaUnit="%"
           positiveIsGood={false}
         />
@@ -527,22 +532,24 @@ export function Usage() {
           icon={<ForumOutlined fontSize="small" />}
           label="Conversations"
           value={shown ? numberFormat.format(shown.conversations) : null}
-          delta={shown?.conversationsDelta ?? 0}
+          delta={shown?.conversationsDelta ?? null}
           deltaUnit="%"
         />
         <StatCard
           icon={<ChatBubbleOutlined fontSize="small" />}
           label="Messages"
           value={shown ? numberFormat.format(shown.messages) : null}
-          delta={shown?.messagesDelta ?? 0}
+          delta={shown?.messagesDelta ?? null}
           deltaUnit="%"
         />
         <StatCard
           icon={<ReplyOutlined fontSize="small" />}
           label="Active days"
           value={shown ? numberFormat.format(shown.activeDays) : null}
-          delta={shown?.activeDaysDelta ?? 0}
-          deltaUnit=""
+          delta={shown?.activeDaysDelta ?? null}
+          deltaUnit={
+            Math.abs(shown?.activeDaysDelta ?? 0) === 1 ? ' day' : ' days'
+          }
         />
       </Box>
 
@@ -1009,7 +1016,7 @@ function ModelRow({
         variant="body2"
         sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
       >
-        {formatCost(cost)} · {share}%
+        {formatCost(cost, true)} · {share}%
       </Typography>
     </Stack>
   )
@@ -1050,7 +1057,8 @@ type StatCardProps = {
   label: string
   /** `null` while the stats are still loading. */
   value: string | null
-  delta: number
+  /** `null` when there is no previous period to compare against. */
+  delta: number | null
   deltaUnit: string
   positiveIsGood?: boolean
 }
@@ -1063,9 +1071,13 @@ function StatCard({
   deltaUnit,
   positiveIsGood = true,
 }: StatCardProps) {
-  const up = delta > 0
+  const up = (delta ?? 0) > 0
+  const zero = delta === 0
   const good = positiveIsGood ? up : !up
-  const formattedDelta = `${up ? '+' : ''}${delta}${deltaUnit}`
+  // A missing previous period is not growth; a zero change has no direction.
+  const formattedDelta =
+    delta === null ? 'New' : `${up ? '+' : ''}${delta}${deltaUnit}`
+  const showArrow = delta !== null && delta !== 0
 
   return (
     <Paper elevation={0} sx={{ ...cardSx, p: { xs: 2.5, md: 3 } }}>
@@ -1128,21 +1140,31 @@ function StatCard({
             <Chip
               size="small"
               icon={
-                up ? (
-                  <ArrowUpwardRounded fontSize="small" />
-                ) : (
-                  <ArrowDownwardRounded fontSize="small" />
-                )
+                showArrow ? (
+                  up ? (
+                    <ArrowUpwardRounded fontSize="small" />
+                  ) : (
+                    <ArrowDownwardRounded fontSize="small" />
+                  )
+                ) : undefined
               }
               label={formattedDelta}
               sx={{
                 height: 24,
                 '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
                 '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
-                backgroundColor: good
-                  ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
-                  : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
-                color: good ? 'primary.main' : 'error.main',
+                backgroundColor:
+                  delta === null || zero
+                    ? 'action.hover'
+                    : good
+                      ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
+                      : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
+                color:
+                  delta === null || zero
+                    ? 'text.secondary'
+                    : good
+                      ? 'primary.main'
+                      : 'error.main',
               }}
             />
           )}
