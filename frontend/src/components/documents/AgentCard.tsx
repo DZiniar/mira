@@ -29,7 +29,7 @@ export type AgentSummary = {
 }
 
 const cardSx = {
-  p: { xs: 2.5, md: 3 },
+  p: 2,
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
@@ -61,20 +61,20 @@ type AgentCardProps = {
 export function AgentCard({ agent }: AgentCardProps) {
   return (
     <Paper elevation={0} component="article" sx={cardSx}>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+      <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
         <Box
           aria-hidden
           sx={{
             flexShrink: 0,
-            width: 44,
-            height: 44,
+            width: 36,
+            height: 36,
             display: 'grid',
             placeItems: 'center',
             borderRadius: `${radii.control}px`,
             backgroundColor: (theme: Theme) =>
               accentAlpha(theme.palette.mode, 0.08),
             color: 'primary.main',
-            '& svg': { fontSize: 22 },
+            '& svg': { fontSize: 19 },
           }}
         >
           {agent.icon}
@@ -90,7 +90,8 @@ export function AgentCard({ agent }: AgentCardProps) {
               lineHeight: 1.4,
             }}
           >
-            {agent.tools.length} tools{agent.custom ? ' · Custom' : ''}
+            {agent.tools.length} {agent.tools.length === 1 ? 'tool' : 'tools'}
+            {agent.custom ? ' · Custom' : ''}
           </Typography>
           <Typography
             variant="h3"
@@ -114,19 +115,29 @@ export function AgentCard({ agent }: AgentCardProps) {
       <Typography
         variant="body2"
         component="p"
-        sx={{ color: 'text.secondary', mt: 1.5, textWrap: 'pretty' }}
+        title={agent.description}
+        sx={{
+          color: 'text.secondary',
+          mt: 1.25,
+          textWrap: 'pretty',
+          // Two lines keep every card the same height; the title shows the rest.
+          display: '-webkit-box',
+          WebkitBoxOrient: 'vertical',
+          WebkitLineClamp: 2,
+          overflow: 'hidden',
+        }}
       >
         {agent.description}
       </Typography>
 
-      <Box sx={{ flex: 1, mt: 2 }}>
+      <Box sx={{ flex: 1, mt: 1.5 }}>
         <Box
           component="ul"
           aria-label={`${agent.name} tools`}
           sx={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 0.75,
+            gap: 0.5,
             m: 0,
             p: 0,
             listStyle: 'none',
@@ -139,10 +150,10 @@ export function AgentCard({ agent }: AgentCardProps) {
                 icon={tool.icon}
                 label={tool.name}
                 sx={{
-                  height: 26,
+                  height: 22,
                   backgroundColor: 'action.hover',
                   color: 'text.secondary',
-                  fontSize: '0.75rem',
+                  fontSize: '0.71875rem',
                   '& .MuiChip-icon': {
                     color: 'text.secondary',
                     fontSize: 14,
@@ -157,25 +168,26 @@ export function AgentCard({ agent }: AgentCardProps) {
         </Box>
       </Box>
 
-      <Button
-        component={RouterLink}
-        to={`/dashboard?agent=${agent.id}`}
-        variant="contained"
-        fullWidth
-        endIcon={<ArrowForwardRounded />}
-        aria-label={`Open ${agent.name}`}
-        sx={{
-          mt: 2.5,
-          '& .MuiButton-endIcon': {
-            transition: 'transform 200ms ease',
-          },
-          '&:hover .MuiButton-endIcon': {
-            transform: 'translateX(2px)',
-          },
-        }}
-      >
-        Open agent
-      </Button>
+      <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
+        <Button
+          component={RouterLink}
+          to={`/dashboard?agent=${agent.id}`}
+          variant="contained"
+          size="small"
+          endIcon={<ArrowForwardRounded />}
+          aria-label={`Open ${agent.name}`}
+          sx={{
+            '& .MuiButton-endIcon': {
+              transition: 'transform 200ms ease',
+            },
+            '&:hover .MuiButton-endIcon': {
+              transform: 'translateX(2px)',
+            },
+          }}
+        >
+          Open agent
+        </Button>
+      </Box>
     </Paper>
   )
 }

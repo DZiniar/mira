@@ -16,7 +16,9 @@ import {
 } from '@mui/material'
 import { CloseRounded, AddRounded } from '@mui/icons-material'
 import type { AgentIconId } from '../../lib/agent-icons'
+import type { AgentToolId } from '../../lib/agent-tools'
 import { AgentIconPicker } from './AgentIconPicker'
+import { AgentToolPicker } from './AgentToolPicker'
 import {
   defaultAgentPrompt,
   defaultAgentTools,
@@ -28,7 +30,7 @@ import {
 } from '../../lib/user-agents'
 
 /**
- * Quick creation: only the information a card needs. Instructions, tools and
+ * Creation asks for the card basics and the tool allowlist. Instructions and
  * starter prompts live in the agent settings, which opens from the card menu.
  */
 export function AgentCreateDialog({
@@ -45,6 +47,7 @@ export function AgentCreateDialog({
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [icon, setIcon] = useState<AgentIconId>('smart_toy')
+  const [tools, setTools] = useState<AgentToolId[]>([...defaultAgentTools])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -58,7 +61,14 @@ export function AgentCreateDialog({
     description.trim().length > userAgentLimits.descriptionMax
       ? `Description must be at most ${userAgentLimits.descriptionMax} characters.`
       : null
-  const canCreate = nameProblem === null && descriptionProblem === null
+  const toolsProblem =
+    tools.length < userAgentLimits.toolsMin
+      ? 'Pick at least one tool.'
+      : tools.length > userAgentLimits.toolsMax
+        ? `Pick at most ${userAgentLimits.toolsMax} tools.`
+        : null
+  const canCreate =
+    nameProblem === null && descriptionProblem === null && toolsProblem === null
 
   const create = async () => {
     if (!canCreate || saving) return
@@ -70,7 +80,7 @@ export function AgentCreateDialog({
         description: description.trim(),
         icon,
         systemPrompt: defaultAgentPrompt,
-        tools: defaultAgentTools,
+        tools,
         starters: [],
       })
       onCreated(agent)
@@ -111,8 +121,8 @@ export function AgentCreateDialog({
 
       <DialogContent dividers>
         <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-          Start with a name. Instructions, tools and starter prompts can be set
-          up later in the agent settings.
+          Give the agent a name and pick the tools it may use. Instructions and
+          starter prompts can be set up later in the agent settings.
         </Typography>
 
         {error && (
@@ -158,6 +168,8 @@ export function AgentCreateDialog({
           />
 
           <AgentIconPicker value={icon} onChange={setIcon} />
+
+          <AgentToolPicker value={tools} onChange={setTools} />
         </Stack>
       </DialogContent>
 

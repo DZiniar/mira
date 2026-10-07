@@ -12,8 +12,9 @@ export type AgentTemplate = {
 }
 
 /**
- * A new agent starts as a general assistant. Instructions and tools are left
- * for the settings dialog, so creating one only asks for the basics.
+ * A new agent starts as a general assistant with web search preselected.
+ * Creation lets the user pick tools right away; instructions stay in the
+ * settings dialog.
  */
 export const defaultAgentPrompt =
   'You are a helpful assistant. Answer clearly and concisely in the language the user writes in, and say when you are not sure.'
