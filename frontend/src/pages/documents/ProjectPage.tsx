@@ -242,7 +242,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
           py: 2,
         }}
       >
-        <Typography variant="h3" component="h2" sx={{ fontSize: '1.0625rem' }}>
+        <Typography variant="h5" component="h2">
           Chats
         </Typography>
         <Typography
@@ -270,11 +270,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
           }}
         >
           <Box>
-            <Typography
-              variant="h3"
-              component="h3"
-              sx={{ fontSize: '1.125rem' }}
-            >
+            <Typography variant="h4" component="h3">
               No chats in this project yet
             </Typography>
             <Typography
@@ -337,7 +333,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
                   primary: {
                     noWrap: true,
                     title: thread.title,
-                    sx: { fontSize: '0.9375rem', fontWeight: 500 },
+                    sx: { typography: 'body2', fontWeight: 500 },
                   },
                   secondary: {
                     noWrap: true,
@@ -465,11 +461,7 @@ function ProjectFilesPanel({
         }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="h3"
-            component="h2"
-            sx={{ fontSize: '1.0625rem' }}
-          >
+          <Typography variant="h5" component="h2">
             Files
           </Typography>
           <Typography
@@ -576,7 +568,7 @@ function ProjectFilesPanel({
                   primary: {
                     noWrap: true,
                     title: file.name,
-                    sx: { fontSize: '0.9375rem', fontWeight: 500 },
+                    sx: { typography: 'body2', fontWeight: 500 },
                   },
                   secondary: {
                     noWrap: true,

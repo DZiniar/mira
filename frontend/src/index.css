@@ -16,14 +16,17 @@ body {
 }
 
 ::selection {
-  background-color: var(--mira-accent, #0969da);
-  color: var(--mira-on-accent, #ffffff);
+  background-color: var(--mira-accent);
+  color: var(--mira-on-accent);
 }
 
+/*
+ * One focus ring for plain elements. It changes colour and offset only: the
+ * element keeps the radius set by its own styles.
+ */
 :focus-visible {
-  outline: 2px solid var(--mira-accent, #0969da);
+  outline: 2px solid var(--mira-accent);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 /*
@@ -59,7 +62,7 @@ body {
 ::view-transition-new(root) {
   z-index: 2;
   /* Linear: the circle grows at one speed, with no easing curve. */
-  animation: mira-theme-reveal 520ms linear forwards;
+  animation: mira-theme-reveal var(--mira-duration-theme) linear forwards;
   clip-path: circle(0px at var(--mira-vt-x, 50%) var(--mira-vt-y, 50%));
 }
 
@@ -89,12 +92,22 @@ body {
 }
 
 .mira-stream-chunk {
-  animation: mira-stream-chunk-in 180ms ease-out both;
+  animation: mira-stream-chunk-in var(--mira-duration-stream) ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /*
+   * The theme reveal is a full-page snapshot animation, not a transition or a
+   * keyframe on a normal element, so the blanket rule below does not reach it.
+   * Swap the snapshots instantly instead of growing a circle.
+   */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 
   *,

@@ -5,6 +5,7 @@ import {
   DescriptionOutlined,
   PsychologyAltOutlined,
 } from '@mui/icons-material'
+import { durations } from '../lib/motion'
 import { SectionHeading } from '../components/SectionHeading'
 import { accentAlpha, popShadow, radii, textAlpha } from '../theme'
 
@@ -75,7 +76,7 @@ export function Features() {
                   borderColor: 'divider',
                   backgroundColor: 'background.paper',
                   transition:
-                    'border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease',
+                    `border-color ${durations.hover}ms ease, box-shadow ${durations.hover}ms ease, transform ${durations.hover}ms ease`,
                   '&:hover': {
                     borderColor: (theme) => textAlpha(theme.palette.mode, 0.2),
                     boxShadow: (theme) => popShadow(theme.palette.mode),

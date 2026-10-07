@@ -6,6 +6,7 @@ import {
   ListItemText,
   ListSubheader,
 } from '@mui/material'
+import { durations } from '../../lib/motion'
 import {
   BarChartOutlined,
   FolderOutlined,
@@ -142,7 +143,7 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
                   py: 0.25,
                   borderRadius: `${radii.control}px`,
                   color: active ? 'text.primary' : 'text.secondary',
-                  transition: 'background-color 160ms ease, color 160ms ease',
+                  transition: `background-color ${durations.hover}ms ease, color ${durations.hover}ms ease`,
                   '&:hover': {
                     color: 'text.primary',
                     backgroundColor: 'action.hover',

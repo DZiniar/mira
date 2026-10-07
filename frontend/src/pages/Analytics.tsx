@@ -22,6 +22,8 @@ import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { alpha } from '@mui/material/styles'
 import { useColorMode } from '../lib/color-mode-context'
+import { formatNumber } from '../lib/format'
+import { prefersReducedMotion } from '../lib/motion'
 import {
   accentAlpha,
   cardShadow,
@@ -34,8 +36,6 @@ import {
   usagePeriods,
   type UsagePeriod,
 } from '../lib/usage-demo'
-
-const numberFormat = new Intl.NumberFormat('en-US')
 
 const cardSx = {
   p: { xs: 3, md: 4 },
@@ -170,14 +170,14 @@ export function Analytics() {
         <StatCard
           icon={<ForumOutlined fontSize="small" />}
           label="Conversations"
-          value={numberFormat.format(data.kpis.conversations)}
+          value={formatNumber(data.kpis.conversations)}
           delta={data.kpis.conversationsDelta}
           deltaUnit="%"
         />
         <StatCard
           icon={<ChatBubbleOutlined fontSize="small" />}
           label="Messages"
-          value={numberFormat.format(data.kpis.messages)}
+          value={formatNumber(data.kpis.messages)}
           delta={data.kpis.messagesDelta}
           deltaUnit="%"
         />
@@ -212,7 +212,7 @@ export function Analytics() {
         >
           <ChartHeading
             title={`Conversations per ${bucketLabel}`}
-            subtitle={`${numberFormat.format(totalConversations)} conversations in the last ${period.replace('d', ' days')}`}
+            subtitle={`${formatNumber(totalConversations)} conversations in the last ${period.replace('d', ' days')}`}
           />
           <Box
             role="img"
@@ -220,6 +220,7 @@ export function Analytics() {
             sx={{ mt: 2, ...chartSx }}
           >
             <BarChart
+              skipAnimation={prefersReducedMotion()}
               height={330}
               borderRadius={radii.subtle}
               xAxis={[
@@ -247,7 +248,7 @@ export function Analytics() {
             sx={{ color: 'text.secondary', mt: 1.5 }}
           >
             Busiest {bucketLabel}: {peakPoint.label} ·{' '}
-            {numberFormat.format(peakPoint.conversations)} conversations
+            {formatNumber(peakPoint.conversations)} conversations
           </Typography>
         </Paper>
 
@@ -262,6 +263,7 @@ export function Analytics() {
             sx={{ mt: 1, ...chartSx }}
           >
             <PieChart
+              skipAnimation={prefersReducedMotion()}
               height={200}
               series={[
                 {
@@ -326,7 +328,7 @@ export function Analytics() {
         >
           <ChartHeading
             title="Messages over time"
-            subtitle={`${numberFormat.format(totalMessages)} messages in the selected period`}
+            subtitle={`${formatNumber(totalMessages)} messages in the selected period`}
           />
           <Box
             role="img"
@@ -334,6 +336,7 @@ export function Analytics() {
             sx={{ mt: 2, ...chartSx }}
           >
             <LineChart
+              skipAnimation={prefersReducedMotion()}
               height={260}
               xAxis={[
                 {
@@ -425,7 +428,7 @@ type ChartHeadingProps = {
 function ChartHeading({ title, subtitle }: ChartHeadingProps) {
   return (
     <Box>
-      <Typography variant="h3" component="h2" sx={{ fontSize: '1.125rem' }}>
+      <Typography variant="h4" component="h2">
         {title}
       </Typography>
       <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
@@ -489,16 +492,7 @@ function StatCard({
         </Stack>
 
         <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-          <Typography
-            component="p"
-            sx={{
-              fontSize: '1.75rem',
-              fontWeight: 600,
-              lineHeight: 1.1,
-              letterSpacing: '-0.02em',
-              fontVariantNumeric: 'tabular-nums',
-            }}
-          >
+          <Typography variant="metric" component="p">
             {value}
           </Typography>
           <Chip

@@ -46,8 +46,6 @@ const cardSx = {
   boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
 } as const
 
-const sectionTitleSx = { fontSize: '1.125rem', mb: 0.5 } as const
-
 export function Settings() {
   const navigate = useNavigate()
   const { session, isDemo, signOut, refetch } = useAuth()
@@ -136,7 +134,7 @@ export function Settings() {
               {initial}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="h3" component="h2" sx={sectionTitleSx}>
+              <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
                 Profile
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -199,7 +197,7 @@ export function Settings() {
         </Paper>
 
         <Paper elevation={0} sx={cardSx}>
-          <Typography variant="h3" component="h2" sx={sectionTitleSx}>
+          <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
             Appearance
           </Typography>
           <Typography
@@ -248,7 +246,7 @@ export function Settings() {
         </Paper>
 
         <Paper elevation={0} sx={cardSx}>
-          <Typography variant="h3" component="h2" sx={sectionTitleSx}>
+          <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
             Agent
           </Typography>
           <Typography
@@ -330,7 +328,7 @@ export function Settings() {
         </Paper>
 
         <Paper elevation={0} sx={cardSx}>
-          <Typography variant="h3" component="h2" sx={sectionTitleSx}>
+          <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
             Session
           </Typography>
           <Typography

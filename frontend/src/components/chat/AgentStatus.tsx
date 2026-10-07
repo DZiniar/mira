@@ -5,7 +5,7 @@ import {
   useAgentStatus,
   useAgentStatusDetail,
 } from '../../lib/chat-status'
-import { prefersReducedMotion } from '../../lib/motion'
+import { durations, prefersReducedMotion } from '../../lib/motion'
 
 /**
  * Live agent status as a dot plus label. Rendered inside the assistant bubble
@@ -66,7 +66,7 @@ function StatusDot({ pulse, done }: { pulse: boolean; done: boolean }) {
     }
 
     const animation = element.animate([{ opacity: 0.3 }, { opacity: 1 }], {
-      duration: 850,
+      duration: durations.statusPulse,
       iterations: Infinity,
       direction: 'alternate',
       easing: 'ease-in-out',
