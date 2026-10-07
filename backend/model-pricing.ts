@@ -15,6 +15,8 @@ const modelPrices: Record<string, ModelPrice> = {
   // it was available are still billed at the rate they were served at.
   'hy4-flash': { input: 0.07, output: 0.281 },
   'hy4-flash-free': { input: 0, output: 0 },
+  // Go's contributor model is free in exchange for training on the requests.
+  'beam-contributor': { input: 0, output: 0 },
   'glm-5.3-flash': { input: 0.15, output: 0.5 },
   'deepseek-v4.1-flash': { input: 0.15, output: 0.6 },
   // The mock reports estimated tokens instead of a real model call. It is
