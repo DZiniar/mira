@@ -27,6 +27,7 @@ import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
 import { useAgentStatus } from '../../lib/chat-status'
 import { useColorMode } from '../../lib/color-mode-context'
+import { visuallyHidden } from '@mui/utils'
 import { durations, prefersReducedMotion } from '../../lib/motion'
 import { runThemeTransition } from '../../lib/theme-transition'
 import {
@@ -860,14 +861,7 @@ function ThreadSkeleton() {
       <Typography
         variant="caption"
         role="status"
-        sx={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-          whiteSpace: 'nowrap',
-        }}
+        sx={visuallyHidden}
       >
         Loading conversation…
       </Typography>

@@ -20,6 +20,7 @@ import {
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { alpha } from '@mui/material/styles'
+import { PageHeader } from '../components/common/PageHeader'
 import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
 import { formatNumber } from '../lib/format'
@@ -81,33 +82,12 @@ export function Analytics() {
       component="main"
       sx={{ flex: 1, py: { xs: 3, md: 4 } }}
     >
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        sx={{
-          alignItems: { xs: 'flex-start', sm: 'flex-end' },
-          justifyContent: 'space-between',
-          mb: { xs: 3, md: 4 },
-        }}
-      >
-        <Box>
-          <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-            Admin
-          </Typography>
-          <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
-            Analytics
-          </Typography>
-          <Typography
-            variant="body2"
-            component="p"
-            sx={{ color: 'text.secondary', maxWidth: 520 }}
-          >
-            How conversations across the workspace grow over time: volume,
-            message length, response time and the topics people bring.
-          </Typography>
-        </Box>
-
-        <ToggleButtonGroup
+      <PageHeader
+        overline="Admin"
+        title="Analytics"
+        description="How conversations across the workspace grow over time: volume, message length, response time and the topics people bring."
+        actions={
+          <ToggleButtonGroup
           exclusive
           size="small"
           value={period}
@@ -142,8 +122,9 @@ export function Analytics() {
               {option.label}
             </ToggleButton>
           ))}
-        </ToggleButtonGroup>
-      </Stack>
+          </ToggleButtonGroup>
+        }
+      />
 
       <Box
         sx={{

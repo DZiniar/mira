@@ -126,7 +126,7 @@
 - Удалить все локальные `cardSx`.
 - Проверить: карточки на соседних страницах визуально идентичны; тень следует теме.
 
-### [ ] P1-6. `PageHeader`, `DialogHeader`, `DialogFooter`, `GlassBar`, `NavRow`, `SrOnly`
+### [x] P1-6. `PageHeader`, `DialogHeader`, `DialogFooter`, `GlassBar`, `NavRow`, `SrOnly`
 - Файлы: `components/common/*`, `DocumentsShell`, `Settings`, `Usage`, `Analytics`, `AuthPageLayout`, пять диалогов, `DashboardNav`, `RecentChatList`, `DashboardSidebar`, `ProjectPage`, `LandingHeader`, `DashboardHeader`, `SharedChat`.
 - `PageHeader`: надзаголовок + `h1` + действия.
 - `DialogHeader`/`DialogFooter` + дефолт `MuiDialogActions`; убрать локальные отступы подвала и разные `size` полей.

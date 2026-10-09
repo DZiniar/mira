@@ -4,13 +4,13 @@ import {
   Box,
   Divider,
   Drawer,
-  ListItemButton,
   Menu,
   MenuItem,
   Stack,
   Typography,
 } from '@mui/material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { NavRow } from '../common/NavRow'
 import { useAuth } from '../../auth/useAuth'
 import { radii } from '../../theme'
 import { ColorModeToggle } from '../ColorModeToggle'
@@ -149,7 +149,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, pr: 0.5 }}>
-        <ListItemButton
+        <NavRow
           onClick={(event) => setMenuAnchor(event.currentTarget)}
           aria-haspopup="menu"
           aria-expanded={Boolean(menuAnchor)}
@@ -157,12 +157,9 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
           sx={{
             flex: 1,
             minWidth: 0,
-            borderRadius: `${radii.control}px`,
-            px: 1,
             py: 0.5,
             gap: 1.25,
             alignItems: 'center',
-            '&:hover': { backgroundColor: 'action.hover' },
           }}
         >
           <Avatar
@@ -195,7 +192,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
               {isDemo ? 'Demo session' : session?.user.email}
             </Typography>
           </Box>
-        </ListItemButton>
+        </NavRow>
 
         <ColorModeToggle size="small" />
       </Box>

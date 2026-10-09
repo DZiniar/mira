@@ -1,8 +1,8 @@
-import { AppBar, Box, Chip, IconButton, Toolbar } from '@mui/material'
+import { Box, Chip, IconButton, Toolbar } from '@mui/material'
 import { MenuRounded } from '@mui/icons-material'
-import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
+import { GlassBar } from '../common/GlassBar'
 import { Logo } from '../Logo'
 import { ColorModeToggle } from '../ColorModeToggle'
 
@@ -18,19 +18,7 @@ export function DashboardHeader({ onOpenNav }: DashboardHeaderProps) {
   const { isDemo } = useAuth()
 
   return (
-    <AppBar
-      position="sticky"
-      elevation={0}
-      sx={{
-        display: { xs: 'block', md: 'none' },
-        backgroundColor: (theme) =>
-          alpha(theme.palette.background.default, 0.82),
-        backdropFilter: 'blur(14px)',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        color: 'text.primary',
-      }}
-    >
+    <GlassBar sx={{ display: { xs: 'block', md: 'none' } }}>
       <Toolbar
         disableGutters
         sx={{ minHeight: 64, gap: 1.5, px: { xs: 2, sm: 3 } }}
@@ -61,6 +49,6 @@ export function DashboardHeader({ onOpenNav }: DashboardHeaderProps) {
         <ColorModeToggle size="small" />
         {isDemo && <Chip label="Demo" size="small" color="secondary" />}
       </Toolbar>
-    </AppBar>
+    </GlassBar>
   )
 }

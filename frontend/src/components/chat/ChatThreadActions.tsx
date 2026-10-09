@@ -4,9 +4,7 @@ import {
   Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
   IconButton,
   ListItemIcon,
   Menu,
@@ -26,6 +24,7 @@ import {
   MoreHorizRounded,
   ShareOutlined,
 } from '@mui/icons-material'
+import { DialogFooter, DialogHeader } from '../common/DialogParts'
 import { createChatShareLink, downloadChatExport } from '../../lib/chat-share'
 import { durations } from '../../lib/motion'
 import { radii } from '../../theme'
@@ -209,7 +208,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle sx={{ pb: 1 }}>Share this conversation</DialogTitle>
+        <DialogHeader title="Share this conversation" />
         <DialogContent>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
             Anyone with the link can read this chat. Messages stay in place;
@@ -224,7 +223,6 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
             value={link ?? (creating ? 'Creating link…' : '')}
             placeholder="Share link"
             fullWidth
-            size="small"
             slotProps={{
               input: {
                 readOnly: true,
@@ -235,7 +233,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
             }}
           />
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
+        <DialogFooter>
           <Button onClick={() => setOpen(false)}>Close</Button>
           {canShare && (
             <Button
@@ -255,7 +253,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
           >
             {copied ? 'Copied' : 'Copy link'}
           </Button>
-        </DialogActions>
+        </DialogFooter>
       </Dialog>
       <Snackbar
         open={notice !== null}

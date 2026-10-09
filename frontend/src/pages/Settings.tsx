@@ -15,6 +15,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material'
+import { PageHeader } from '../components/common/PageHeader'
 import { SurfaceCard } from '../components/common/SurfaceCard'
 import {
   BrightnessAutoRounded,
@@ -87,21 +88,11 @@ export function Settings() {
       component="main"
       sx={{ flex: 1, py: { xs: 3, md: 4 } }}
     >
-      <Box sx={{ mb: { xs: 3, md: 4 } }}>
-        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-          Workspace
-        </Typography>
-        <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
-          Settings
-        </Typography>
-        <Typography
-          variant="body2"
-          component="p"
-          sx={{ color: 'text.secondary', maxWidth: 520 }}
-        >
-          Manage the details of your Mira account and the current session.
-        </Typography>
-      </Box>
+      <PageHeader
+        overline="Workspace"
+        title="Settings"
+        description="Manage the details of your Mira account and the current session."
+      />
 
       <Stack spacing={3}>
         <SurfaceCard>

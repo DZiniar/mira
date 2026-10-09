@@ -5,9 +5,7 @@ import {
   Button,
   Chip,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
   IconButton,
   Paper,
   Stack,
@@ -20,7 +18,6 @@ import {
 } from '@mui/material'
 import {
   AddRounded,
-  CloseRounded,
   DeleteOutlineRounded,
   SaveRounded,
 } from '@mui/icons-material'
@@ -39,6 +36,7 @@ import {
   type UserAgent,
 } from '../../lib/user-agents'
 import { accentAlpha, radii } from '../../theme'
+import { DialogFooter, DialogHeader } from '../common/DialogParts'
 
 const tabs = ['General', 'Instructions', 'Tools'] as const
 
@@ -186,17 +184,12 @@ export function AgentSettingsDialog({
       maxWidth="md"
       aria-labelledby="agent-settings-title"
     >
-      <DialogTitle
+      <DialogHeader
         id="agent-settings-title"
-        sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1 }}
-      >
-        <Box component="span" sx={{ flex: 1 }}>
-          Agent settings
-        </Box>
-        <IconButton aria-label="Close" onClick={onClose} disabled={saving}>
-          <CloseRounded />
-        </IconButton>
-      </DialogTitle>
+        title="Agent settings"
+        onClose={onClose}
+        closeDisabled={saving}
+      />
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 3 } }}>
         <Tabs
@@ -241,7 +234,6 @@ export function AgentSettingsDialog({
                     value={draft.name}
                     onChange={(event) => set('name', event.target.value)}
                     required
-                    size="small"
                     helperText={`${name.length}/${userAgentLimits.nameMax} · shown on the card and in chat`}
                     slotProps={{
                       htmlInput: { maxLength: userAgentLimits.nameMax },
@@ -256,7 +248,6 @@ export function AgentSettingsDialog({
                     label="Description"
                     value={draft.description}
                     onChange={(event) => set('description', event.target.value)}
-                    size="small"
                     multiline
                     minRows={2}
                     maxRows={4}
@@ -310,7 +301,6 @@ export function AgentSettingsDialog({
                               }
                               set('starters', next)
                             }}
-                            size="small"
                             fullWidth
                             placeholder="e.g. Summarise this week's news"
                             slotProps={{
@@ -531,7 +521,7 @@ export function AgentSettingsDialog({
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
+      <DialogFooter>
         <Typography
           variant="caption"
           sx={{ flex: 1, color: 'text.secondary', alignSelf: 'center' }}
@@ -549,7 +539,7 @@ export function AgentSettingsDialog({
         >
           {saving ? 'Saving…' : 'Save changes'}
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </Dialog>
   )
 }

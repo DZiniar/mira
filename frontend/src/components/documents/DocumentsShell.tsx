@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Box, Container, Stack, Typography } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
+import { PageHeader } from '../common/PageHeader'
 import { SurfaceCard } from '../common/SurfaceCard'
 import { accentAlpha, radii } from '../../theme'
 
@@ -51,35 +52,13 @@ export function DocumentsShell({
           : {}),
       }}
     >
-      <Box
-        sx={{
-          mb: { xs: 3, md: 4 },
-          display: 'flex',
-          gap: 2,
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          flexShrink: 0,
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-            {overline}
-          </Typography>
-          <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
-            {title}
-          </Typography>
-          <Typography
-            variant="body2"
-            component="p"
-            sx={{ color: 'text.secondary', maxWidth: 520 }}
-          >
-            {description}
-          </Typography>
-        </Box>
-
-        {actions && <Box sx={{ flexShrink: 0, pt: { xs: 0.5, md: 1 } }}>{actions}</Box>}
-      </Box>
+      <PageHeader
+        overline={overline}
+        title={title}
+        description={description}
+        actions={actions}
+        sx={{ flexShrink: 0 }}
+      />
 
       {fill ? (
         <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>

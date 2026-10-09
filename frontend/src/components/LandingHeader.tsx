@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  AppBar,
   Avatar,
   Box,
   Button,
@@ -15,9 +14,9 @@ import {
 } from '@mui/material'
 import { Logo } from './Logo'
 import { useNavigate } from 'react-router-dom'
-import { alpha } from '@mui/material/styles'
 import { useAuth } from '../auth/useAuth'
 import { radii } from '../theme'
+import { GlassBar } from './common/GlassBar'
 import { ColorModeToggle } from './ColorModeToggle'
 
 const links = [
@@ -35,18 +34,7 @@ export function LandingHeader() {
   const initial = session?.user.name.trim().charAt(0).toUpperCase() || '?'
 
   return (
-    <AppBar
-      position="sticky"
-      elevation={0}
-      sx={{
-        backgroundColor: (theme) =>
-          alpha(theme.palette.background.default, 0.82),
-        backdropFilter: 'blur(14px)',
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        color: 'text.primary',
-      }}
-    >
+    <GlassBar>
       <Container maxWidth="lg">
         <Toolbar
           disableGutters
@@ -189,6 +177,6 @@ export function LandingHeader() {
           </Stack>
         </Toolbar>
       </Container>
-    </AppBar>
+    </GlassBar>
   )
 }
