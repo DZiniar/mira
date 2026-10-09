@@ -8,7 +8,6 @@ import {
   Container,
   Divider,
   FormControlLabel,
-  Paper,
   Stack,
   Switch,
   TextField,
@@ -16,6 +15,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material'
+import { SurfaceCard } from '../components/common/SurfaceCard'
 import {
   BrightnessAutoRounded,
   DarkModeRounded,
@@ -24,7 +24,6 @@ import {
   SaveRounded,
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
-import type { Theme } from '@mui/material/styles'
 import { useAuth } from '../auth/useAuth'
 import { useColorMode, type ColorModePreference } from '../lib/color-mode-context'
 import { setAgentMode, useAgentMode } from '../lib/agent-mode'
@@ -35,16 +34,6 @@ import {
 import { authClient } from '../lib/auth-client'
 import { usePublicConfig } from '../lib/usePublicConfig'
 import { useTopProgress } from '../lib/useTopProgress'
-import { cardShadow, radii } from '../theme'
-
-const cardSx = {
-  p: { xs: 3, md: 4 },
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.surface}px`,
-  backgroundColor: 'background.paper',
-  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
-} as const
 
 export function Settings() {
   const navigate = useNavigate()
@@ -115,7 +104,7 @@ export function Settings() {
       </Box>
 
       <Stack spacing={3}>
-        <Paper elevation={0} sx={cardSx}>
+        <SurfaceCard>
           <Stack
             direction="row"
             spacing={2}
@@ -194,9 +183,9 @@ export function Settings() {
               Save changes
             </Button>
           </Stack>
-        </Paper>
+        </SurfaceCard>
 
-        <Paper elevation={0} sx={cardSx}>
+        <SurfaceCard>
           <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
             Appearance
           </Typography>
@@ -243,9 +232,9 @@ export function Settings() {
               Dark
             </ToggleButton>
           </ToggleButtonGroup>
-        </Paper>
+        </SurfaceCard>
 
-        <Paper elevation={0} sx={cardSx}>
+        <SurfaceCard>
           <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
             Agent
           </Typography>
@@ -325,9 +314,9 @@ export function Settings() {
               }
             />
           </Stack>
-        </Paper>
+        </SurfaceCard>
 
-        <Paper elevation={0} sx={cardSx}>
+        <SurfaceCard>
           <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
             Session
           </Typography>
@@ -381,7 +370,7 @@ export function Settings() {
               Sign out
             </Button>
           </Stack>
-        </Paper>
+        </SurfaceCard>
       </Stack>
     </Container>
   )

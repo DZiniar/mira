@@ -4,7 +4,6 @@ import {
   Chip,
   Container,
   LinearProgress,
-  Paper,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -21,12 +20,12 @@ import {
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { alpha } from '@mui/material/styles'
+import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
 import { formatNumber } from '../lib/format'
 import { prefersReducedMotion } from '../lib/motion'
 import {
   accentAlpha,
-  cardShadow,
   chartColors,
   radii,
   textAlpha,
@@ -36,15 +35,6 @@ import {
   usagePeriods,
   type UsagePeriod,
 } from '../lib/usage-demo'
-
-const cardSx = {
-  p: { xs: 3, md: 4 },
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.surface}px`,
-  backgroundColor: 'background.paper',
-  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
-} as const
 
 const chartSx = {
   '& text': { fontFamily: 'inherit' },
@@ -206,9 +196,8 @@ export function Analytics() {
           mb: 3,
         }}
       >
-        <Paper
-          elevation={0}
-          sx={{ ...cardSx, gridColumn: { lg: 'span 8' }, minWidth: 0 }}
+        <SurfaceCard
+          sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
         >
           <ChartHeading
             title={`Conversations per ${bucketLabel}`}
@@ -250,9 +239,9 @@ export function Analytics() {
             Busiest {bucketLabel}: {peakPoint.label} ·{' '}
             {formatNumber(peakPoint.conversations)} conversations
           </Typography>
-        </Paper>
+        </SurfaceCard>
 
-        <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
+        <SurfaceCard sx={{ gridColumn: { lg: 'span 4' } }}>
           <ChartHeading
             title="Conversations by topic"
             subtitle="Share of the selected period"
@@ -312,7 +301,7 @@ export function Analytics() {
               </Stack>
             ))}
           </Stack>
-        </Paper>
+        </SurfaceCard>
       </Box>
 
       <Box
@@ -322,9 +311,8 @@ export function Analytics() {
           gap: 3,
         }}
       >
-        <Paper
-          elevation={0}
-          sx={{ ...cardSx, gridColumn: { lg: 'span 8' }, minWidth: 0 }}
+        <SurfaceCard
+          sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
         >
           <ChartHeading
             title="Messages over time"
@@ -360,9 +348,9 @@ export function Analytics() {
               margin={{ top: 16, right: 28, bottom: 32, left: 0 }}
             />
           </Box>
-        </Paper>
+        </SurfaceCard>
 
-        <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
+        <SurfaceCard sx={{ gridColumn: { lg: 'span 4' } }}>
           <ChartHeading
             title="Top intents"
             subtitle="What people ask Mira to do"
@@ -405,7 +393,7 @@ export function Analytics() {
               </Box>
             ))}
           </Stack>
-        </Paper>
+        </SurfaceCard>
       </Box>
 
       <Typography
@@ -463,7 +451,7 @@ function StatCard({
   const showArrow = !zero
 
   return (
-    <Paper elevation={0} sx={{ ...cardSx, p: { xs: 2.5, md: 3 } }}>
+    <SurfaceCard sx={{ p: { xs: 2.5, md: 3 } }}>
       <Stack spacing={1.5}>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <Box
@@ -529,6 +517,6 @@ function StatCard({
           vs. previous period
         </Typography>
       </Stack>
-    </Paper>
+    </SurfaceCard>
   )
 }

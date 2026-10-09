@@ -4,15 +4,13 @@ import {
   Button,
   Container,
   IconButton,
-  Paper,
   Stack,
   Typography,
 } from '@mui/material'
 import { ArrowBackRounded } from '@mui/icons-material'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ThreadMessageLike } from '@assistant-ui/react'
-import type { Theme } from '@mui/material/styles'
-import { cardShadow, radii } from '../theme'
+import { SurfaceCard } from '../components/common/SurfaceCard'
 import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
 import { ChatThreadActions } from '../components/chat/ChatThreadActions'
@@ -236,8 +234,7 @@ export function Dashboard() {
         py: { xs: 2, md: 4 },
       }}
     >
-      <Paper
-        elevation={0}
+      <SurfaceCard
         sx={{
           flex: 1,
           display: 'flex',
@@ -245,11 +242,7 @@ export function Dashboard() {
           minWidth: 0,
           minHeight: { xs: 480, md: 0 },
           overflow: 'hidden',
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: `${radii.surface}px`,
-          backgroundColor: 'background.paper',
-          boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
+          p: 0,
         }}
       >
         <Stack
@@ -330,7 +323,7 @@ export function Dashboard() {
             />
           </ChatProvider>
         )}
-      </Paper>
+      </SurfaceCard>
     </Container>
   )
 }

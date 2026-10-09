@@ -1,16 +1,8 @@
 import type { ReactNode } from 'react'
-import { Box, Container, Paper, Stack, Typography } from '@mui/material'
+import { Box, Container, Stack, Typography } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
-import { accentAlpha, cardShadow, radii } from '../../theme'
-
-const cardSx = {
-  p: { xs: 3, md: 4 },
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.surface}px`,
-  backgroundColor: 'background.paper',
-  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
-} as const
+import { SurfaceCard } from '../common/SurfaceCard'
+import { accentAlpha, radii } from '../../theme'
 
 type DocumentsShellProps = {
   title: string
@@ -116,7 +108,7 @@ export function DocumentsEmptyState({
   description,
 }: DocumentsEmptyStateProps) {
   return (
-    <Paper elevation={0} sx={cardSx}>
+    <SurfaceCard>
       <Stack
         spacing={1.5}
         sx={{ alignItems: 'center', textAlign: 'center', py: { xs: 4, md: 6 } }}
@@ -147,6 +139,6 @@ export function DocumentsEmptyState({
           {description}
         </Typography>
       </Stack>
-    </Paper>
+    </SurfaceCard>
   )
 }

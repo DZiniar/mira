@@ -1,16 +1,11 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
 import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import { durations } from '../../lib/motion'
-import {
-  accentAlpha,
-  cardShadow,
-  popShadow,
-  radii,
-  textAlpha,
-} from '../../theme'
+import { accentAlpha, radii } from '../../theme'
+import { SurfaceCard } from '../common/SurfaceCard'
 
 export type AgentTool = {
   name: string
@@ -29,27 +24,6 @@ export type AgentSummary = {
   actions?: ReactNode
 }
 
-const cardSx = {
-  p: 2,
-  height: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.surface}px`,
-  backgroundColor: 'background.paper',
-  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
-  transition:
-    `border-color ${durations.hover}ms ease, box-shadow ${durations.hover}ms ease, transform ${durations.hover}ms ease`,
-  // The lift follows the pointer, and focus-within keeps the same edge for
-  // keyboard users when the CTA takes focus.
-  '&:hover, &:focus-within': {
-    borderColor: (theme: Theme) => textAlpha(theme.palette.mode, 0.2),
-    boxShadow: (theme: Theme) => popShadow(theme.palette.mode),
-    transform: 'translateY(-2px)',
-  },
-} as const
-
 type AgentCardProps = {
   agent: AgentSummary
 }
@@ -61,7 +35,7 @@ type AgentCardProps = {
  */
 export function AgentCard({ agent }: AgentCardProps) {
   return (
-    <Paper elevation={0} component="article" sx={cardSx}>
+    <SurfaceCard component="article" interactive sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
         <Box
           aria-hidden
@@ -184,6 +158,6 @@ export function AgentCard({ agent }: AgentCardProps) {
           Open agent
         </Button>
       </Box>
-    </Paper>
+    </SurfaceCard>
   )
 }
