@@ -4,10 +4,8 @@ import {
   Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
-  DialogTitle,
   Divider,
   IconButton,
   ListItemIcon,
@@ -47,6 +45,7 @@ import {
 } from '../../components/documents/AgentCard'
 import { AgentCreateDialog } from '../../components/documents/AgentCreateDialog'
 import { AgentSettingsDialog } from '../../components/documents/AgentSettingsDialog'
+import { DialogFooter, DialogHeader } from '../../components/common/DialogParts'
 import { agentIcon } from '../../lib/agent-icons'
 import { agentTool } from '../../lib/agent-tools'
 import { agentNames } from '../../lib/agents'
@@ -380,20 +379,22 @@ export function AgentsPage() {
         onClose={() => setArchiveTarget(null)}
         aria-labelledby="archive-agent-title"
       >
-        <DialogTitle id="archive-agent-title">
-          Archive {archiveTarget?.name}?
-        </DialogTitle>
+        <DialogHeader
+          id="archive-agent-title"
+          title={`Archive ${archiveTarget?.name ?? ''}?`}
+          onClose={() => setArchiveTarget(null)}
+        />
         <DialogContent>
           <DialogContentText>
             Old conversations keep working; the agent leaves the marketplace.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
+        <DialogFooter>
           <Button onClick={() => setArchiveTarget(null)}>Cancel</Button>
           <Button color="error" onClick={() => void archive()}>
             Archive
           </Button>
-        </DialogActions>
+        </DialogFooter>
       </Dialog>
 
       <Snackbar

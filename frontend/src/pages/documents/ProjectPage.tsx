@@ -3,15 +3,12 @@ import {
   Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogContentText,
-  DialogTitle,
   IconButton,
   LinearProgress,
   List,
   ListItem,
-  ListItemButton,
   ListItemText,
   Menu,
   MenuItem,
@@ -55,6 +52,8 @@ import {
   type ProjectDetail,
   type ProjectFile,
 } from '../../lib/projects'
+import { DialogFooter, DialogHeader } from '../../components/common/DialogParts'
+import { NavRow } from '../../components/common/NavRow'
 import { SurfaceCard } from '../../components/common/SurfaceCard'
 import { radii } from '../../theme'
 
@@ -291,7 +290,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
           }}
         >
           {threads.map((thread) => (
-            <ListItemButton
+            <NavRow
               key={thread.id}
               component={RouterLink}
               to={`/dashboard/documents/projects/${projectId}/chat/${thread.id}`}
@@ -343,7 +342,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
               >
                 {formatThreadTime(thread.updatedAt)}
               </Typography>
-            </ListItemButton>
+            </NavRow>
           ))}
         </List>
       )}
@@ -627,15 +626,20 @@ function ProjectFilesPanel({
         aria-labelledby="delete-file-title"
         aria-describedby="delete-file-description"
       >
-        <DialogTitle id="delete-file-title">
-          Delete {deleteTarget?.name}?
-        </DialogTitle>
+        <DialogHeader
+          id="delete-file-title"
+          title={`Delete ${deleteTarget?.name ?? ''}?`}
+          onClose={() => {
+            if (deletingId === null) setDeleteTarget(null)
+          }}
+          closeDisabled={deletingId !== null}
+        />
         <DialogContent>
           <DialogContentText id="delete-file-description">
             The file is removed from this project. This cannot be undone.
           </DialogContentText>
         </DialogContent>
-        <DialogActions>
+        <DialogFooter>
           <Button
             onClick={() => setDeleteTarget(null)}
             disabled={deletingId !== null}
@@ -650,7 +654,7 @@ function ProjectFilesPanel({
           >
             {deletingId !== null ? 'Deleting…' : 'Delete'}
           </Button>
-        </DialogActions>
+        </DialogFooter>
       </Dialog>
 
       <Dialog
@@ -659,13 +663,13 @@ function ProjectFilesPanel({
         fullWidth
         maxWidth="md"
       >
-        <DialogTitle sx={{ pr: 6 }}>{preview?.name}</DialogTitle>
+        <DialogHeader title={preview?.name ?? ''} onClose={() => setPreview(null)} />
         <DialogContent dividers>
           {preview && <MarkdownText text={preview.markdown} />}
         </DialogContent>
-        <DialogActions>
+        <DialogFooter>
           <Button onClick={() => setPreview(null)}>Close</Button>
-        </DialogActions>
+        </DialogFooter>
       </Dialog>
     </SurfaceCard>
   )

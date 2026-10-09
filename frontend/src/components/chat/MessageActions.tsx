@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from 'react'
+import { DialogFooter, DialogHeader } from '../common/DialogParts'
 import { durations } from '../../lib/motion'
 import { createPortal } from 'react-dom'
 import {
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -182,7 +181,7 @@ function ReportDialog({
       fullWidth
       maxWidth="xs"
     >
-      <DialogTitle id="report-reply-title">Report this reply</DialogTitle>
+      <DialogHeader id="report-reply-title" title="Report this reply" onClose={close} closeDisabled={submitting} />
       <DialogContent>
         <FormControl sx={{ mt: 1 }}>
           <FormLabel id="report-reason-label">What is wrong with it?</FormLabel>
@@ -216,14 +215,14 @@ function ReportDialog({
           helperText={error ?? ' '}
         />
       </DialogContent>
-      <DialogActions>
+      <DialogFooter>
         <Button onClick={close} disabled={submitting}>
           Cancel
         </Button>
         <Button onClick={submit} variant="contained" disabled={submitting}>
           Send report
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </Dialog>
   )
 }

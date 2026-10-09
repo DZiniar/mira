@@ -3,12 +3,13 @@ import {
   Box,
   Button,
   List,
-  ListItemButton,
   Skeleton,
   Typography,
 } from '@mui/material'
 import { ExpandMoreRounded } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
+import { visuallyHidden } from '@mui/utils'
+import { NavRow } from '../common/NavRow'
 import { radii } from '../../theme'
 import {
   formatThreadTime,
@@ -223,14 +224,7 @@ function RecentChatSkeleton() {
       <Typography
         variant="caption"
         role="status"
-        sx={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-          whiteSpace: 'nowrap',
-        }}
+        sx={visuallyHidden}
       >
         Loading conversations…
       </Typography>
@@ -256,33 +250,19 @@ function RecentChatItem({
   const to = `/dashboard/chats/${thread.id}`
 
   return (
-    <ListItemButton
+    <NavRow
       component={RouterLink}
       to={to}
       selected={active}
       aria-current={active ? 'page' : undefined}
       onClick={onNavigate}
       sx={{
-        minHeight: 44,
         pl: 4.5,
-        pr: 1,
-        py: 0.25,
         gap: 1,
         alignItems: 'center',
-        borderRadius: `${radii.control}px`,
         color: 'text.secondary',
-        transition: `background-color ${durations.hover}ms ease, color ${durations.hover}ms ease`,
-        '&:hover': {
-          color: 'text.primary',
-          backgroundColor: 'action.hover',
-        },
-        '&.Mui-selected': {
-          color: 'text.primary',
-          backgroundColor: 'action.selected',
-        },
-        '&.Mui-selected:hover': {
-          backgroundColor: 'action.focus',
-        },
+        '&:hover': { color: 'text.primary' },
+        '&.Mui-selected': { color: 'text.primary' },
       }}
     >
       <Typography
@@ -307,7 +287,7 @@ function RecentChatItem({
       >
         {formatThreadTime(thread.updatedAt)}
       </Typography>
-    </ListItemButton>
+    </NavRow>
   )
 }
 

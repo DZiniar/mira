@@ -41,6 +41,7 @@ import {
   type UsagePeriod,
   type UserUsageStats,
 } from '../lib/api'
+import { PageHeader } from '../components/common/PageHeader'
 import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
 import { formatCost, formatNumber } from '../lib/format'
@@ -263,40 +264,19 @@ export function Usage() {
       component="main"
       sx={{ flex: 1, py: { xs: 3, md: 4 } }}
     >
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        sx={{
-          alignItems: { xs: 'flex-start', sm: 'flex-end' },
-          justifyContent: 'space-between',
-          mb: { xs: 3, md: 4 },
-        }}
-      >
-        <Box>
-          <Typography variant="overline" sx={{ color: 'text.secondary' }}>
-            Account
-          </Typography>
-          <Typography variant="h3" component="h1" sx={{ mt: 0.5, mb: 1 }}>
-            Usage
-          </Typography>
-          <Typography
-            variant="body2"
-            component="p"
-            sx={{ color: 'text.secondary', maxWidth: 520 }}
+      <PageHeader
+        overline="Account"
+        title="Usage"
+        description="Your own activity in this workspace: conversations, messages and what you have spent talking to Mira."
+        actions={
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={1}
+            sx={{
+              flexShrink: 0,
+              alignItems: { xs: 'stretch', sm: 'center' },
+            }}
           >
-            Your own activity in this workspace: conversations, messages and
-            what you have spent talking to Mira.
-          </Typography>
-        </Box>
-
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={1}
-          sx={{
-            flexShrink: 0,
-            alignItems: { xs: 'stretch', sm: 'center' },
-          }}
-        >
           <ToggleButtonGroup
             exclusive
             size="small"
@@ -342,8 +322,9 @@ export function Usage() {
           >
             {exporting ? 'Exporting…' : 'Export CSV'}
           </Button>
-        </Stack>
-      </Stack>
+          </Stack>
+        }
+      />
 
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>

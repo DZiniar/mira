@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import {
   Alert,
-  AppBar,
   Box,
   Button,
   CircularProgress,
@@ -19,8 +18,8 @@ import { agentName } from '../lib/agents'
 import { Logo } from '../components/Logo'
 import { MessageChart } from '../components/chat/MessageChart'
 import { MarkdownText } from '../components/chat/MarkdownText'
-import { alpha } from '@mui/material/styles'
 import { radii } from '../theme'
+import { GlassBar } from '../components/common/GlassBar'
 
 const userBubble = {
   alignSelf: 'flex-end',
@@ -76,18 +75,7 @@ export function SharedChat() {
 
   return (
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      <AppBar
-        position="static"
-        elevation={0}
-        sx={{
-          backgroundColor: (theme) =>
-            alpha(theme.palette.background.default, 0.9),
-          backdropFilter: 'blur(14px)',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          color: 'text.primary',
-        }}
-      >
+      <GlassBar position="static">
         <Container maxWidth="md">
           <Toolbar
             disableGutters
@@ -122,7 +110,7 @@ export function SharedChat() {
             </Stack>
           </Toolbar>
         </Container>
-      </AppBar>
+      </GlassBar>
 
       <Container
         maxWidth="md"

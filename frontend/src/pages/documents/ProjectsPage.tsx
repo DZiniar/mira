@@ -3,9 +3,7 @@ import {
   Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
   Skeleton,
   Stack,
   TextField,
@@ -19,6 +17,7 @@ import {
 } from '../../components/documents/DocumentsShell'
 import { createProject, useProjects, type ProjectSummary } from '../../lib/projects'
 import { radii } from '../../theme'
+import { DialogFooter, DialogHeader } from '../../components/common/DialogParts'
 import { SurfaceCard } from '../../components/common/SurfaceCard'
 
 export function ProjectsPage() {
@@ -239,7 +238,7 @@ function NewProjectDialog({ open, onClose, onCreated }: NewProjectDialogProps) {
       maxWidth="xs"
       slotProps={{ paper: { component: 'form', onSubmit: submit } }}
     >
-      <DialogTitle>New project</DialogTitle>
+      <DialogHeader title="New project" onClose={close} />
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <TextField
@@ -265,7 +264,7 @@ function NewProjectDialog({ open, onClose, onCreated }: NewProjectDialogProps) {
           )}
         </Stack>
       </DialogContent>
-      <DialogActions>
+      <DialogFooter>
         <Button onClick={close} disabled={submitting}>
           Cancel
         </Button>
@@ -276,7 +275,7 @@ function NewProjectDialog({ open, onClose, onCreated }: NewProjectDialogProps) {
         >
           {submitting ? 'Creating…' : 'Create project'}
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </Dialog>
   )
 }

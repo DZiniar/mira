@@ -1,22 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import {
   Alert,
-  Box,
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
-  DialogTitle,
-  IconButton,
   Stack,
   TextField,
   Typography,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { CloseRounded, AddRounded } from '@mui/icons-material'
+import { AddRounded } from '@mui/icons-material'
 import type { AgentIconId } from '../../lib/agent-icons'
 import type { AgentToolId } from '../../lib/agent-tools'
+import { DialogFooter, DialogHeader } from '../common/DialogParts'
 import { AgentIconPicker } from './AgentIconPicker'
 import { AgentToolPicker } from './AgentToolPicker'
 import {
@@ -107,17 +104,12 @@ export function AgentCreateDialog({
         } },
       }}
     >
-      <DialogTitle
+      <DialogHeader
         id="agent-create-title"
-        sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1 }}
-      >
-        <Box component="span" sx={{ flex: 1 }}>
-          New agent
-        </Box>
-        <IconButton aria-label="Close" onClick={onClose} disabled={saving}>
-          <CloseRounded />
-        </IconButton>
-      </DialogTitle>
+        title="New agent"
+        onClose={onClose}
+        closeDisabled={saving}
+      />
 
       <DialogContent dividers>
         <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
@@ -138,7 +130,6 @@ export function AgentCreateDialog({
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
-            size="small"
             helperText={
               nameProblem ??
               `${trimmedName.length}/${userAgentLimits.nameMax} · shown on the card and in chat`
@@ -153,7 +144,6 @@ export function AgentCreateDialog({
             label="Description"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            size="small"
             multiline
             minRows={2}
             maxRows={4}
@@ -173,7 +163,7 @@ export function AgentCreateDialog({
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2 }}>
+      <DialogFooter>
         <Button onClick={onClose} disabled={saving}>
           Cancel
         </Button>
@@ -185,7 +175,7 @@ export function AgentCreateDialog({
         >
           {saving ? 'Creating…' : 'Create agent'}
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </Dialog>
   )
 }

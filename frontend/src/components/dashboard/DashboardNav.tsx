@@ -1,12 +1,11 @@
 import { Fragment } from 'react'
+import { NavRow } from '../common/NavRow'
 import {
   List,
-  ListItemButton,
   ListItemIcon,
   ListItemText,
   ListSubheader,
 } from '@mui/material'
-import { durations } from '../../lib/motion'
 import {
   BarChartOutlined,
   FolderOutlined,
@@ -16,7 +15,6 @@ import {
   SmartToyOutlined,
 } from '@mui/icons-material'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
-import { radii } from '../../theme'
 import { RecentChatList } from './RecentChatList'
 
 function buildGroups() {
@@ -130,7 +128,7 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
               : pathname.startsWith(item.to)
 
             return (
-              <ListItemButton
+              <NavRow
                 key={item.to}
                 component={RouterLink}
                 to={item.to}
@@ -138,23 +136,9 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
                 aria-current={active ? 'page' : undefined}
                 onClick={onNavigate}
                 sx={{
-                  minHeight: 44,
-                  px: 1,
-                  py: 0.25,
-                  borderRadius: `${radii.control}px`,
                   color: active ? 'text.primary' : 'text.secondary',
-                  transition: `background-color ${durations.hover}ms ease, color ${durations.hover}ms ease`,
-                  '&:hover': {
-                    color: 'text.primary',
-                    backgroundColor: 'action.hover',
-                  },
-                  '&.Mui-selected': {
-                    color: 'text.primary',
-                    backgroundColor: 'action.selected',
-                  },
-                  '&.Mui-selected:hover': {
-                    backgroundColor: 'action.focus',
-                  },
+                  '&:hover': { color: 'text.primary' },
+                  '&.Mui-selected': { color: 'text.primary' },
                 }}
               >
                 <ListItemIcon
@@ -178,7 +162,7 @@ export function DashboardNav({ onNavigate }: DashboardNavProps) {
                     },
                   }}
                 />
-              </ListItemButton>
+              </NavRow>
             )
           })}
 
