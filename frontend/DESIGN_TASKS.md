@@ -120,7 +120,7 @@
 - `formatCost` покрывает «<$0.01» и 4 знака для разбивки по моделям (совместно с P0-8).
 - Проверить: во всех местах одинаковые разделители и правила округления.
 
-### [ ] P1-5. `SurfaceCard` и `cardSx`
+### [x] P1-5. `SurfaceCard` и `cardSx`
 - Файлы: новый `components/common/SurfaceCard.tsx`; `Usage`, `Analytics`, `Settings`, `ProjectsPage`, `DocumentsShell`, `AgentCard`, `MessageChart`, `ProjectPage`, `Dashboard`.
 - Один стиль: `border: 1px solid divider`, `radii.surface`, `background.paper`, `cardShadow(mode)`; проп `hover` для интерактивных карточек.
 - Удалить все локальные `cardSx`.

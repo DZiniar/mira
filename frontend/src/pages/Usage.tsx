@@ -12,7 +12,6 @@ import {
   DialogTitle,
   Divider,
   LinearProgress,
-  Paper,
   Skeleton,
   Stack,
   TextField,
@@ -42,6 +41,7 @@ import {
   type UsagePeriod,
   type UserUsageStats,
 } from '../lib/api'
+import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
 import { formatCost, formatNumber } from '../lib/format'
 import { prefersReducedMotion } from '../lib/motion'
@@ -52,7 +52,6 @@ import {
 } from '../lib/usage-stats'
 import {
   accentAlpha,
-  cardShadow,
   chartColors,
   radii,
   textAlpha,
@@ -90,15 +89,6 @@ const budgetResetFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 })
-
-const cardSx = {
-  p: { xs: 3, md: 4 },
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.surface}px`,
-  backgroundColor: 'background.paper',
-  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
-} as const
 
 const chartSx = {
   '& text': { fontFamily: 'inherit' },
@@ -361,7 +351,7 @@ export function Usage() {
         </Alert>
       )}
 
-      <Paper elevation={0} sx={{ ...cardSx, mb: 3 }}>
+      <SurfaceCard sx={{ mb: 3 }}>
         <Stack
           direction={{ xs: 'column', md: 'row' }}
           spacing={2}
@@ -488,7 +478,7 @@ export function Usage() {
             You have used {budget.percent}% of this month's budget.
           </Alert>
         )}
-      </Paper>
+      </SurfaceCard>
 
       <Box
         sx={{
@@ -543,9 +533,8 @@ export function Usage() {
           mb: 3,
         }}
       >
-        <Paper
-          elevation={0}
-          sx={{ ...cardSx, gridColumn: { lg: 'span 8' }, minWidth: 0 }}
+        <SurfaceCard
+          sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
         >
           <ChartHeading
             title={`Messages per ${bucketLabel}`}
@@ -594,9 +583,9 @@ export function Usage() {
               ? `Busiest ${bucketLabel}: ${bucketDateFormat.format(peakPoint.start)} · ${formatNumber(peakPoint.sent + peakPoint.received)} messages`
               : 'No messages in this period yet.'}
           </Typography>
-        </Paper>
+        </SurfaceCard>
 
-        <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
+        <SurfaceCard sx={{ gridColumn: { lg: 'span 4' } }}>
           <ChartHeading
             title="Spending"
             subtitle={`${formatCost(totalCost)} for ${tokenReplies} ${replyWord} in the selected period`}
@@ -684,7 +673,7 @@ export function Usage() {
             Tokens are reported by the model with each reply; the price is the
             model's rate per million tokens.
           </Typography>
-        </Paper>
+        </SurfaceCard>
       </Box>
 
       <Box
@@ -694,9 +683,8 @@ export function Usage() {
           gap: 3,
         }}
       >
-        <Paper
-          elevation={0}
-          sx={{ ...cardSx, gridColumn: { lg: 'span 8' }, minWidth: 0 }}
+        <SurfaceCard
+          sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
         >
           <ChartHeading
             title={`Conversations per ${bucketLabel}`}
@@ -727,9 +715,9 @@ export function Usage() {
               margin={{ top: 16, right: 28, bottom: 32, left: 0 }}
             />
           </Box>
-        </Paper>
+        </SurfaceCard>
 
-        <Paper elevation={0} sx={{ ...cardSx, gridColumn: { lg: 'span 4' } }}>
+        <SurfaceCard sx={{ gridColumn: { lg: 'span 4' } }}>
           <Stack spacing={3}>
             <Box>
               <Typography variant="h4" component="h2">
@@ -787,7 +775,7 @@ export function Usage() {
               Open chat
             </Button>
           </Stack>
-        </Paper>
+        </SurfaceCard>
       </Box>
 
       <Typography
@@ -1065,7 +1053,7 @@ function StatCard({
   const showArrow = delta !== null && delta !== 0
 
   return (
-    <Paper elevation={0} sx={{ ...cardSx, p: { xs: 2.5, md: 3 } }}>
+    <SurfaceCard sx={{ p: { xs: 2.5, md: 3 } }}>
       <Stack spacing={1.5}>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <Box
@@ -1150,6 +1138,6 @@ function StatCard({
           vs. previous period
         </Typography>
       </Stack>
-    </Paper>
+    </SurfaceCard>
   )
 }

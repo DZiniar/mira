@@ -6,41 +6,20 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Paper,
   Skeleton,
   Stack,
   TextField,
   Typography,
 } from '@mui/material'
-import { durations } from '../../lib/motion'
 import { AddRounded, FolderOutlined } from '@mui/icons-material'
-import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import {
   DocumentsEmptyState,
   DocumentsShell,
 } from '../../components/documents/DocumentsShell'
 import { createProject, useProjects, type ProjectSummary } from '../../lib/projects'
-import { cardShadow, popShadow, radii, textAlpha } from '../../theme'
-
-const cardSx = {
-  p: { xs: 2.5, md: 3 },
-  height: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.surface}px`,
-  backgroundColor: 'background.paper',
-  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
-  transition:
-    `border-color ${durations.hover}ms ease, box-shadow ${durations.hover}ms ease, transform ${durations.hover}ms ease`,
-  '&:hover, &:focus-within': {
-    borderColor: (theme: Theme) => textAlpha(theme.palette.mode, 0.2),
-    boxShadow: (theme: Theme) => popShadow(theme.palette.mode),
-    transform: 'translateY(-2px)',
-  },
-} as const
+import { radii } from '../../theme'
+import { SurfaceCard } from '../../components/common/SurfaceCard'
 
 export function ProjectsPage() {
   const { projects, error, loading, reload } = useProjects()
@@ -112,7 +91,7 @@ export function ProjectsPage() {
 
 function ProjectCard({ project }: { project: ProjectSummary }) {
   return (
-    <Paper elevation={0} component="article" sx={cardSx}>
+    <SurfaceCard component="article" interactive sx={{ p: { xs: 2.5, md: 3 }, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
         <Box
           aria-hidden
@@ -176,7 +155,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
       >
         Open project
       </Button>
-    </Paper>
+    </SurfaceCard>
   )
 }
 
@@ -195,13 +174,13 @@ function ProjectGridSkeleton() {
       }}
     >
       {[0, 1, 2].map((index) => (
-        <Paper key={index} elevation={0} sx={{ ...cardSx, minHeight: 188 }}>
+        <SurfaceCard key={index} sx={{ p: { xs: 2.5, md: 3 }, minHeight: 188 }}>
           <Skeleton variant="rounded" width={44} height={44} />
           <Skeleton width="70%" height={18} sx={{ mt: 2 }} />
           <Skeleton width="100%" height={12} sx={{ mt: 1 }} />
           <Skeleton width="86%" height={12} />
           <Skeleton variant="rounded" height={36} sx={{ mt: 3 }} />
-        </Paper>
+        </SurfaceCard>
       ))}
     </Box>
   )

@@ -15,7 +15,6 @@ import {
   ListItemText,
   Menu,
   MenuItem,
-  Paper,
   Skeleton,
   Stack,
   Typography,
@@ -32,7 +31,6 @@ import {
   InsertDriveFileOutlined,
   SmartToyOutlined,
 } from '@mui/icons-material'
-import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import {
   DocumentsEmptyState,
@@ -57,7 +55,8 @@ import {
   type ProjectDetail,
   type ProjectFile,
 } from '../../lib/projects'
-import { cardShadow, radii } from '../../theme'
+import { SurfaceCard } from '../../components/common/SurfaceCard'
+import { radii } from '../../theme'
 
 const AGENT_IDS = ['analyst', 'documents', 'database'] as const
 
@@ -67,12 +66,9 @@ const panelSx = {
   minHeight: 0,
   display: 'flex',
   flexDirection: 'column',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.surface}px`,
-  backgroundColor: 'background.paper',
-  boxShadow: (theme: Theme) => cardShadow(theme.palette.mode),
   overflow: 'hidden',
+  // The panels manage their own internal padding.
+  p: 0,
 } as const
 
 /** One project: its chats, plus entry points to start another one. */
@@ -234,7 +230,7 @@ type ProjectChatsPanelProps = {
 /** The project's conversations in their own scrollable pane. */
 function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
   return (
-    <Paper elevation={0} sx={panelSx}>
+    <SurfaceCard sx={panelSx}>
       <Box
         sx={{
           flexShrink: 0,
@@ -351,7 +347,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
           ))}
         </List>
       )}
-    </Paper>
+    </SurfaceCard>
   )
 }
 
@@ -447,7 +443,7 @@ function ProjectFilesPanel({
   }
 
   return (
-    <Paper elevation={0} sx={panelSx}>
+    <SurfaceCard sx={panelSx}>
       <Box
         sx={{
           flexShrink: 0,
@@ -671,7 +667,7 @@ function ProjectFilesPanel({
           <Button onClick={() => setPreview(null)}>Close</Button>
         </DialogActions>
       </Dialog>
-    </Paper>
+    </SurfaceCard>
   )
 }
 
@@ -693,17 +689,7 @@ function formatFileSize(bytes: number): string {
 
 function ProjectChatsSkeleton() {
   return (
-    <Paper
-      elevation={0}
-      aria-busy="true"
-      sx={{
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: `${radii.surface}px`,
-        backgroundColor: 'background.paper',
-        p: { xs: 2, md: 3 },
-      }}
-    >
+    <SurfaceCard aria-busy="true" sx={{ p: { xs: 2, md: 3 } }}>
       {[0, 1, 2].map((index) => (
         <Stack
           key={index}
@@ -719,6 +705,6 @@ function ProjectChatsSkeleton() {
           <Skeleton width={40} height={10} />
         </Stack>
       ))}
-    </Paper>
+    </SurfaceCard>
   )
 }

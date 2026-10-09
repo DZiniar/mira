@@ -10,6 +10,7 @@ import {
   useEnterMotion,
 } from '../../lib/motion'
 import { chartColors, radii, textAlpha } from '../../theme'
+import { SurfaceCard } from '../common/SurfaceCard'
 import type {
   ChatChart,
   ChatChartKpiItem,
@@ -19,6 +20,13 @@ import type {
 /** Cells inside a KPI row cascade a little faster than whole blocks. */
 const CELL_STAGGER_MS = 60
 const ENTER_DURATION_MS = durations.enter
+
+/** A chart sits inside a reply, so it keeps the compact radius and no shadow. */
+const chartCardSx = {
+  p: 1.25,
+  borderRadius: `${radii.control}px`,
+  boxShadow: 'none',
+} as const
 
 const chartSx = {
   '& text': { fontFamily: 'inherit' },
@@ -37,14 +45,6 @@ const chartSx = {
     border: '1px solid',
     borderColor: 'divider',
   },
-} as const
-
-const cardSx = {
-  p: 1.25,
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: `${radii.control}px`,
-  backgroundColor: 'background.paper',
 } as const
 
 /** Compact heading, small enough to live inside an assistant bubble. */
@@ -226,7 +226,7 @@ export function MessageChart({
 
   if (chart.kind === 'kpi') {
     return (
-      <Box ref={ref} sx={{ ...cardSx, mt: 1 }}>
+      <SurfaceCard ref={ref} sx={{ ...chartCardSx, mt: 1 }}>
         <ChartHeading title={chart.title} />
         <Box
           sx={{
@@ -249,14 +249,14 @@ export function MessageChart({
             />
           ))}
         </Box>
-      </Box>
+      </SurfaceCard>
     )
   }
 
   if (chart.kind === 'pie') {
     const total = chart.slices.reduce((sum, slice) => sum + slice.value, 0)
     return (
-      <Box ref={ref} sx={{ ...cardSx, mt: 1 }}>
+      <SurfaceCard ref={ref} sx={{ ...chartCardSx, mt: 1 }}>
         <ChartHeading title={chart.title} subtitle={chart.subtitle} />
         {/* Donut and legend share a row on wide bubbles, so the block stays low. */}
         <Stack
@@ -297,7 +297,7 @@ export function MessageChart({
           </Box>
           <PieLegend slices={chart.slices} total={total} colors={colors} />
         </Stack>
-      </Box>
+      </SurfaceCard>
     )
   }
 
@@ -311,7 +311,7 @@ export function MessageChart({
   const chartLabel = `${isLine ? 'Line' : 'Bar'} chart of ${chart.title.toLowerCase()}`
 
   return (
-    <Box ref={ref} sx={{ ...cardSx, mt: 1 }}>
+    <SurfaceCard ref={ref} sx={{ ...chartCardSx, mt: 1 }}>
       <ChartHeading title={chart.title} subtitle={chart.subtitle} />
       <Box role="img" aria-label={chartLabel} sx={{ mt: 0.5, ...chartSx }}>
         {isLine ? (
@@ -349,6 +349,6 @@ export function MessageChart({
           />
         )}
       </Box>
-    </Box>
+    </SurfaceCard>
   )
 }
