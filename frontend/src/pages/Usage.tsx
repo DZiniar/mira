@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Alert,
   Box,
@@ -21,8 +21,6 @@ import {
 } from '@mui/material'
 import {
   AccountBalanceWalletOutlined,
-  ArrowDownwardRounded,
-  ArrowUpwardRounded,
   ChatBubbleOutlined,
   DownloadRounded,
   EditOutlined,
@@ -32,7 +30,6 @@ import {
 } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
-import { alpha } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import {
   getUsageExport,
@@ -42,6 +39,7 @@ import {
   type UserUsageStats,
 } from '../lib/api'
 import { PageHeader } from '../components/common/PageHeader'
+import { StatCard } from '../components/common/StatCard'
 import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
 import { formatCost, formatNumber } from '../lib/format'
@@ -1006,119 +1004,3 @@ function SummaryRow({ label, value }: SummaryRowProps) {
   )
 }
 
-type StatCardProps = {
-  icon: ReactNode
-  label: string
-  /** `null` while the stats are still loading. */
-  value: string | null
-  /** `null` when there is no previous period to compare against. */
-  delta: number | null
-  deltaUnit: string
-  positiveIsGood?: boolean
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  delta,
-  deltaUnit,
-  positiveIsGood = true,
-}: StatCardProps) {
-  const up = (delta ?? 0) > 0
-  const zero = delta === 0
-  const good = positiveIsGood ? up : !up
-  // A missing previous period is not growth; a zero change has no direction.
-  const formattedDelta =
-    delta === null ? 'New' : `${up ? '+' : ''}${delta}${deltaUnit}`
-  const showArrow = delta !== null && delta !== 0
-
-  return (
-    <SurfaceCard sx={{ p: { xs: 2.5, md: 3 } }}>
-      <Stack spacing={1.5}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 40,
-              height: 40,
-              flexShrink: 0,
-              display: 'grid',
-              placeItems: 'center',
-              borderRadius: `${radii.control}px`,
-              backgroundColor: (theme: Theme) =>
-                accentAlpha(theme.palette.mode, 0.1),
-              color: 'primary.main',
-            }}
-          >
-            {icon}
-          </Box>
-          <Typography
-            variant="caption"
-            component="p"
-            sx={{ color: 'text.secondary', fontWeight: 500 }}
-          >
-            {label}
-          </Typography>
-        </Stack>
-
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-          {value === null ? (
-            <Skeleton
-              variant="text"
-              width={64}
-              sx={{ typography: 'metric' }}
-            />
-          ) : (
-            <Typography variant="metric" component="p">
-              {value}
-            </Typography>
-          )}
-          {value === null ? (
-            <Skeleton
-              variant="rounded"
-              width={52}
-              height={24}
-              sx={{ borderRadius: 999 }}
-            />
-          ) : (
-            <Chip
-              size="small"
-              icon={
-                showArrow ? (
-                  up ? (
-                    <ArrowUpwardRounded fontSize="small" />
-                  ) : (
-                    <ArrowDownwardRounded fontSize="small" />
-                  )
-                ) : undefined
-              }
-              label={formattedDelta}
-              sx={{
-                height: 24,
-                '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
-                '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
-                backgroundColor:
-                  delta === null || zero
-                    ? 'action.hover'
-                    : good
-                      ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
-                      : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
-                color:
-                  delta === null || zero
-                    ? 'text.secondary'
-                    : good
-                      ? 'primary.main'
-                      : 'error.main',
-              }}
-            />
-          )}
-        </Stack>
-
-        <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
-          vs. previous period
-        </Typography>
-      </Stack>
-    </SurfaceCard>
-  )
-}

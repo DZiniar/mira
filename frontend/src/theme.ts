@@ -604,6 +604,17 @@ export function createAppTheme(mode: ColorMode) {
           },
         },
       },
+      MuiAvatar: {
+        styleOverrides: {
+          // The standard avatar is a 32 px square-ish tile; larger profile
+          // avatars override the size locally.
+          root: {
+            borderRadius: radii.control,
+            width: 32,
+            height: 32,
+          },
+        },
+      },
       MuiChip: {
         styleOverrides: {
           root: {

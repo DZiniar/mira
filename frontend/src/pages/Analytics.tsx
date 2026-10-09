@@ -1,7 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import {
   Box,
-  Chip,
   Container,
   LinearProgress,
   Stack,
@@ -10,8 +9,6 @@ import {
   Typography,
 } from '@mui/material'
 import {
-  ArrowDownwardRounded,
-  ArrowUpwardRounded,
   ChatBubbleOutlined,
   ForumOutlined,
   NotesRounded,
@@ -19,8 +16,8 @@ import {
 } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
-import { alpha } from '@mui/material/styles'
 import { PageHeader } from '../components/common/PageHeader'
+import { StatCard } from '../components/common/StatCard'
 import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
 import { formatNumber } from '../lib/format'
@@ -407,97 +404,3 @@ function ChartHeading({ title, subtitle }: ChartHeadingProps) {
   )
 }
 
-type StatCardProps = {
-  icon: ReactNode
-  label: string
-  value: string
-  delta: number
-  deltaUnit: string
-  positiveIsGood?: boolean
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  delta,
-  deltaUnit,
-  positiveIsGood = true,
-}: StatCardProps) {
-  const up = delta > 0
-  const zero = delta === 0
-  const good = positiveIsGood ? up : !up
-  // A zero change is neutral: no arrow and no positive/negative colour.
-  const formattedDelta = `${up ? '+' : ''}${delta}${deltaUnit}`
-  const showArrow = !zero
-
-  return (
-    <SurfaceCard sx={{ p: { xs: 2.5, md: 3 } }}>
-      <Stack spacing={1.5}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 40,
-              height: 40,
-              flexShrink: 0,
-              display: 'grid',
-              placeItems: 'center',
-              borderRadius: `${radii.control}px`,
-              backgroundColor: (theme: Theme) =>
-                accentAlpha(theme.palette.mode, 0.1),
-              color: 'primary.main',
-            }}
-          >
-            {icon}
-          </Box>
-          <Typography
-            variant="caption"
-            component="p"
-            sx={{ color: 'text.secondary', fontWeight: 500 }}
-          >
-            {label}
-          </Typography>
-        </Stack>
-
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-          <Typography variant="metric" component="p">
-            {value}
-          </Typography>
-          <Chip
-            size="small"
-            icon={
-              showArrow ? (
-                up ? (
-                  <ArrowUpwardRounded fontSize="small" />
-                ) : (
-                  <ArrowDownwardRounded fontSize="small" />
-                )
-              ) : undefined
-            }
-            label={formattedDelta}
-            sx={{
-              height: 24,
-              '& .MuiChip-label': { px: 0.75, fontSize: '0.75rem', fontWeight: 600 },
-              '& .MuiChip-icon': { ml: 0.75, fontSize: 14 },
-              backgroundColor: zero
-                ? 'action.hover'
-                : good
-                  ? (theme: Theme) => accentAlpha(theme.palette.mode, 0.1)
-                  : (theme: Theme) => alpha(theme.palette.error.main, 0.12),
-              color: zero
-                ? 'text.secondary'
-                : good
-                  ? 'primary.main'
-                  : 'error.main',
-            }}
-          />
-        </Stack>
-
-        <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
-          vs. previous period
-        </Typography>
-      </Stack>
-    </SurfaceCard>
-  )
-}

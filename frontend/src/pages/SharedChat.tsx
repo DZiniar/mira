@@ -19,6 +19,7 @@ import { Logo } from '../components/Logo'
 import { MessageChart } from '../components/chat/MessageChart'
 import { MarkdownText } from '../components/chat/MarkdownText'
 import { radii } from '../theme'
+import { AvatarSquare } from '../components/common/AvatarSquare'
 import { GlassBar } from '../components/common/GlassBar'
 
 const userBubble = {
@@ -189,23 +190,9 @@ export function SharedChat() {
                       spacing={1.5}
                       sx={{ alignItems: 'flex-start' }}
                     >
-                      <Box
-                        aria-hidden="true"
-                        sx={{
-                          width: 32,
-                          height: 32,
-                          flexShrink: 0,
-                          borderRadius: `${radii.control}px`,
-                          backgroundColor: 'primary.main',
-                          color: 'primary.contrastText',
-                          display: 'grid',
-                          placeItems: 'center',
-                          fontSize: '0.875rem',
-                          fontWeight: 600,
-                        }}
-                      >
+                      <AvatarSquare>
                         {assistantName.trim().charAt(0).toUpperCase() || 'M'}
-                      </Box>
+                      </AvatarSquare>
                       <Box sx={assistantBubble}>
                         <Typography
                           variant="caption"

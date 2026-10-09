@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  Avatar,
   Box,
   Divider,
   Drawer,
@@ -10,6 +9,7 @@ import {
   Typography,
 } from '@mui/material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { AvatarSquare } from '../common/AvatarSquare'
 import { NavRow } from '../common/NavRow'
 import { useAuth } from '../../auth/useAuth'
 import { radii } from '../../theme'
@@ -162,19 +162,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
             alignItems: 'center',
           }}
         >
-          <Avatar
-            sx={{
-              width: 32,
-              height: 32,
-              flexShrink: 0,
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
-              typography: 'caption',
-              fontWeight: 600,
-            }}
-          >
-            {initial}
-          </Avatar>
+          <AvatarSquare>{initial}</AvatarSquare>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography
               variant="caption"

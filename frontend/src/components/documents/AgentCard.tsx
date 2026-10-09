@@ -1,10 +1,9 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Box, Button, Chip, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
-import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import { durations } from '../../lib/motion'
-import { accentAlpha, radii } from '../../theme'
+import { IconSquare } from '../common/IconSquare'
 import { SurfaceCard } from '../common/SurfaceCard'
 
 export type AgentTool = {
@@ -37,23 +36,7 @@ export function AgentCard({ agent }: AgentCardProps) {
   return (
     <SurfaceCard component="article" interactive sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
-        <Box
-          aria-hidden
-          sx={{
-            flexShrink: 0,
-            width: 36,
-            height: 36,
-            display: 'grid',
-            placeItems: 'center',
-            borderRadius: `${radii.control}px`,
-            backgroundColor: (theme: Theme) =>
-              accentAlpha(theme.palette.mode, 0.08),
-            color: 'primary.main',
-            '& svg': { fontSize: 19 },
-          }}
-        >
-          {agent.icon}
-        </Box>
+        <IconSquare size={36}>{agent.icon}</IconSquare>
 
         <Box sx={{ minWidth: 0, flex: 1, pt: 0.25 }}>
           <Typography
