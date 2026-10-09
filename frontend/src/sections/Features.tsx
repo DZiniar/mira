@@ -7,7 +7,8 @@ import {
 } from '@mui/icons-material'
 import { durations } from '../lib/motion'
 import { SectionHeading } from '../components/SectionHeading'
-import { accentAlpha, popShadow, radii, textAlpha } from '../theme'
+import { popShadow, radii, textAlpha } from '../theme'
+import { IconSquare } from '../components/common/IconSquare'
 
 const features = [
   {
@@ -84,21 +85,9 @@ export function Features() {
                   },
                 }}
               >
-                <Box
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: `${radii.control}px`,
-                    backgroundColor: (theme) =>
-                      accentAlpha(theme.palette.mode, 0.09),
-                    color: 'primary.main',
-                    display: 'grid',
-                    placeItems: 'center',
-                    mb: 2,
-                  }}
-                >
+                <IconSquare size={48} sx={{ mb: 2 }}>
                   <Icon aria-hidden="true" />
-                </Box>
+                </IconSquare>
                 <Box component="h3" sx={{ typography: 'h3', m: 0, mb: 1 }}>
                   {title}
                 </Box>

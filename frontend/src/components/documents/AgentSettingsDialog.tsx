@@ -21,7 +21,6 @@ import {
   DeleteOutlineRounded,
   SaveRounded,
 } from '@mui/icons-material'
-import type { Theme } from '@mui/material/styles'
 import { agentIcon, type AgentIconId } from '../../lib/agent-icons'
 import { AgentIconPicker } from './AgentIconPicker'
 import { agentTool, type AgentToolId } from '../../lib/agent-tools'
@@ -35,7 +34,8 @@ import {
   userAgentLimits,
   type UserAgent,
 } from '../../lib/user-agents'
-import { accentAlpha, radii } from '../../theme'
+import { radii } from '../../theme'
+import { IconSquare } from '../common/IconSquare'
 import { DialogFooter, DialogHeader } from '../common/DialogParts'
 
 const tabs = ['General', 'Instructions', 'Tools'] as const
@@ -462,22 +462,9 @@ export function AgentSettingsDialog({
               spacing={1.25}
               sx={{ alignItems: 'center', mt: 1 }}
             >
-              <Box
-                aria-hidden
-                sx={{
-                  width: 40,
-                  height: 40,
-                  flexShrink: 0,
-                  display: 'grid',
-                  placeItems: 'center',
-                  borderRadius: `${radii.control}px`,
-                  backgroundColor: (theme: Theme) =>
-                    accentAlpha(theme.palette.mode, 0.08),
-                  color: 'primary.main',
-                }}
-              >
+              <IconSquare>
                 {createElement(previewIcon, { fontSize: 'small' })}
-              </Box>
+              </IconSquare>
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   variant="caption"

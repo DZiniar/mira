@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
 import { Box, Container, Stack, Typography } from '@mui/material'
-import type { Theme } from '@mui/material/styles'
+import { IconSquare } from '../common/IconSquare'
 import { PageHeader } from '../common/PageHeader'
 import { SurfaceCard } from '../common/SurfaceCard'
-import { accentAlpha, radii } from '../../theme'
 
 type DocumentsShellProps = {
   title: string
@@ -92,21 +91,7 @@ export function DocumentsEmptyState({
         spacing={1.5}
         sx={{ alignItems: 'center', textAlign: 'center', py: { xs: 4, md: 6 } }}
       >
-        <Box
-          aria-hidden
-          sx={{
-            width: 48,
-            height: 48,
-            display: 'grid',
-            placeItems: 'center',
-            borderRadius: `${radii.control}px`,
-            backgroundColor: (theme: Theme) =>
-              accentAlpha(theme.palette.mode, 0.08),
-            color: 'primary.main',
-          }}
-        >
-          {icon}
-        </Box>
+        <IconSquare size={48}>{icon}</IconSquare>
         <Typography variant="h4" component="h2">
           {title}
         </Typography>

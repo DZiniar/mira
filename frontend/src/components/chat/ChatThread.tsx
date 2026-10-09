@@ -25,6 +25,7 @@ import { starterPromptsFor, type StarterPrompt } from '../../lib/agent-starters'
 import type { ChatChart } from '../../lib/chat-charts'
 import { MessageChart } from './MessageChart'
 import { radii, popShadow, textAlpha } from '../../theme'
+import { AvatarSquare } from '../common/AvatarSquare'
 import { useAgentStatus } from '../../lib/chat-status'
 import { useColorMode } from '../../lib/color-mode-context'
 import { visuallyHidden } from '@mui/utils'
@@ -226,23 +227,9 @@ function UserMessage() {
           </Box>
           <UserMessageActions />
         </Stack>
-        <Box
-          aria-hidden="true"
-          sx={{
-            width: 32,
-            height: 32,
-            flexShrink: 0,
-            borderRadius: `${radii.control}px`,
-            backgroundColor: 'primary.main',
-            color: 'primary.contrastText',
-            display: 'grid',
-            placeItems: 'center',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-          }}
-        >
+        <AvatarSquare>
           {userName.trim().charAt(0).toUpperCase() || 'Y'}
-        </Box>
+        </AvatarSquare>
       </Stack>
     </MessagePrimitive.Root>
   )
@@ -291,23 +278,9 @@ function AssistantMessage({ agentName }: { agentName: string }) {
             },
         }}
       >
-        <Box
-          aria-hidden="true"
-          sx={{
-            width: 32,
-            height: 32,
-            flexShrink: 0,
-            borderRadius: `${radii.control}px`,
-            backgroundColor: 'primary.main',
-            color: 'primary.contrastText',
-            display: 'grid',
-            placeItems: 'center',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-          }}
-        >
+        <AvatarSquare>
           {agentName.trim().charAt(0).toUpperCase() || 'M'}
-        </Box>
+        </AvatarSquare>
         <Stack sx={{ alignItems: 'flex-start', minWidth: 0, flex: 1 }}>
           <Typography
             variant="caption"

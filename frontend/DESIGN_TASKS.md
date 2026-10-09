@@ -135,7 +135,7 @@
 - `SrOnly` заменить на `visuallyHidden` из MUI.
 - Проверить: шапки страниц совпадают по отступам; диалоги имеют одинаковую геометрию; навигация ведёт себя одинаково в трёх местах.
 
-### [ ] P1-7. `StatCard`, `IconSquare`, `AvatarSquare`
+### [x] P1-7. `StatCard`, `IconSquare`, `AvatarSquare`
 - Файлы: `components/common/*`, `Usage`, `Analytics`, 15 копий квадрата с иконкой, `ChatThread`, `DashboardSidebar`, `SharedChat`, `Settings`, `theme.ts` (`MuiAvatar`).
 - `StatCard` — одна копия вместо двух; KPI-сетка 1/2/4.
 - `IconSquare` — 36–40 px по токенам; `AvatarSquare` 32 px.

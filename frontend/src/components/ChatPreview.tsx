@@ -2,6 +2,7 @@ import { Box, Paper, Stack, Typography } from '@mui/material'
 import { MoreHorizRounded, SendRounded } from '@mui/icons-material'
 import type { Theme } from '@mui/material/styles'
 import { cardShadow, floatShadow, radii } from '../theme'
+import { AvatarSquare } from './common/AvatarSquare'
 import { TypingDot } from './TypingDot'
 
 const agentBubble = {
@@ -90,22 +91,9 @@ export function ChatPreview() {
             borderColor: 'divider',
           }}
         >
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 40,
-              height: 40,
-              borderRadius: `${radii.control}px`,
-              backgroundColor: 'primary.main',
-              color: 'primary.contrastText',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '1.0625rem',
-              fontWeight: 600,
-            }}
-          >
+          <AvatarSquare sx={{ width: 40, height: 40, fontSize: '1.0625rem' }}>
             M
-          </Box>
+          </AvatarSquare>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontWeight: 600, lineHeight: 1.2 }}>
               Mira

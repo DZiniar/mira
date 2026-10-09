@@ -55,7 +55,7 @@ import {
 import { DialogFooter, DialogHeader } from '../../components/common/DialogParts'
 import { NavRow } from '../../components/common/NavRow'
 import { SurfaceCard } from '../../components/common/SurfaceCard'
-import { radii } from '../../theme'
+import { IconSquare } from '../../components/common/IconSquare'
 
 const AGENT_IDS = ['analyst', 'documents', 'database'] as const
 
@@ -305,22 +305,9 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
                 '&:hover': { backgroundColor: 'action.hover' },
               }}
             >
-              <Box
-                aria-hidden
-                sx={{
-                  flexShrink: 0,
-                  width: 36,
-                  height: 36,
-                  display: 'grid',
-                  placeItems: 'center',
-                  borderRadius: `${radii.control}px`,
-                  backgroundColor: 'action.hover',
-                  color: 'text.secondary',
-                  '& svg': { fontSize: 18 },
-                }}
-              >
+              <IconSquare size={36} tone="plain">
                 <ChatBubbleOutlineRounded />
-              </Box>
+              </IconSquare>
               <ListItemText
                 primary={thread.title}
                 secondary={thread.agentName ?? agentName(thread.agentId) ?? 'Mira default agent'}
@@ -540,22 +527,9 @@ function ProjectFilesPanel({
                 borderColor: 'divider',
               }}
             >
-              <Box
-                aria-hidden
-                sx={{
-                  flexShrink: 0,
-                  width: 36,
-                  height: 36,
-                  display: 'grid',
-                  placeItems: 'center',
-                  borderRadius: `${radii.control}px`,
-                  backgroundColor: 'action.hover',
-                  color: 'text.secondary',
-                  '& svg': { fontSize: 18 },
-                }}
-              >
+              <IconSquare size={36} tone="plain">
                 <InsertDriveFileOutlined />
-              </Box>
+              </IconSquare>
               <ListItemText
                 primary={file.name}
                 secondary={`${formatFileSize(file.size)} · ${formatThreadTime(file.createdAt)}`}

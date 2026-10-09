@@ -16,8 +16,8 @@ import {
   DocumentsShell,
 } from '../../components/documents/DocumentsShell'
 import { createProject, useProjects, type ProjectSummary } from '../../lib/projects'
-import { radii } from '../../theme'
 import { DialogFooter, DialogHeader } from '../../components/common/DialogParts'
+import { IconSquare } from '../../components/common/IconSquare'
 import { SurfaceCard } from '../../components/common/SurfaceCard'
 
 export function ProjectsPage() {
@@ -92,22 +92,9 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
   return (
     <SurfaceCard component="article" interactive sx={{ p: { xs: 2.5, md: 3 }, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
-        <Box
-          aria-hidden
-          sx={{
-            flexShrink: 0,
-            width: 44,
-            height: 44,
-            display: 'grid',
-            placeItems: 'center',
-            borderRadius: `${radii.control}px`,
-            backgroundColor: 'action.hover',
-            color: 'primary.main',
-            '& svg': { fontSize: 22 },
-          }}
-        >
+        <IconSquare size={44} tone="plain" sx={{ color: 'primary.main' }}>
           <FolderOutlined />
-        </Box>
+        </IconSquare>
 
         <Box sx={{ minWidth: 0, flex: 1, pt: 0.25 }}>
           <Typography

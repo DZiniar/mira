@@ -2,7 +2,8 @@ import type { Theme } from '@mui/material/styles'
 import { Box, Chip, FormHelperText, Paper, Stack, Typography } from '@mui/material'
 import { agentTools, type AgentToolId } from '../../lib/agent-tools'
 import { userAgentLimits } from '../../lib/user-agents'
-import { accentAlpha, radii } from '../../theme'
+import { accentAlpha } from '../../theme'
+import { IconSquare } from '../common/IconSquare'
 
 /**
  * Allowlist picker shared by agent creation and settings. The agent gets only
@@ -71,20 +72,13 @@ export function AgentToolPicker({
               },
             }}
           >
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                flexShrink: 0,
-                display: 'grid',
-                placeItems: 'center',
-                borderRadius: `${radii.control}px`,
-                backgroundColor: 'action.hover',
-                color: selected ? 'primary.main' : 'text.secondary',
-              }}
+            <IconSquare
+              size={36}
+              tone="plain"
+              sx={{ color: selected ? 'primary.main' : 'text.secondary' }}
             >
               <Icon fontSize="small" />
-            </Box>
+            </IconSquare>
             <Box sx={{ minWidth: 0, flex: 1 }}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                 <Typography variant="subtitle2" component="p">
