@@ -1,7 +1,8 @@
 import { Box, Stack, Typography } from '@mui/material'
 import { ArrowDownwardRounded, ArrowUpwardRounded } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
-import type { Theme } from '@mui/material/styles'
+import { ChartHeading } from '../common/ChartParts'
+import { compactChartSx } from '../common/chartStyles'
 import { useColorMode } from '../../lib/color-mode-context'
 import { formatNumber } from '../../lib/format'
 import {
@@ -9,7 +10,7 @@ import {
   prefersReducedMotion,
   useEnterMotion,
 } from '../../lib/motion'
-import { chartColors, radii, textAlpha } from '../../theme'
+import { chartColors, radii } from '../../theme'
 import { SurfaceCard } from '../common/SurfaceCard'
 import type {
   ChatChart,
@@ -27,55 +28,6 @@ const chartCardSx = {
   borderRadius: `${radii.control}px`,
   boxShadow: 'none',
 } as const
-
-const chartSx = {
-  '& text': { fontFamily: 'inherit' },
-  '& .MuiChartsAxis-tickLabel': {
-    fill: (theme: Theme) => theme.palette.text.secondary,
-    fontSize: 11,
-  },
-  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': {
-    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.18),
-  },
-  '& .MuiChartsGrid-line': {
-    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.08),
-  },
-  '& .MuiChartsTooltip-paper': {
-    borderRadius: `${radii.control}px`,
-    border: '1px solid',
-    borderColor: 'divider',
-  },
-} as const
-
-/** Compact heading, small enough to live inside an assistant bubble. */
-function ChartHeading({
-  title,
-  subtitle,
-}: {
-  title?: string | undefined
-  subtitle?: string | undefined
-}) {
-  if (!title) return null
-  return (
-    <Box>
-      <Typography
-        component="p"
-        sx={{ typography: 'caption', fontWeight: 600, lineHeight: 1.35 }}
-      >
-        {title}
-      </Typography>
-      {subtitle && (
-        <Typography
-          variant="caption"
-          component="p"
-          sx={{ color: 'text.secondary' }}
-        >
-          {subtitle}
-        </Typography>
-      )}
-    </Box>
-  )
-}
 
 /** One KPI cell: no card of its own, so the row stays a single compact strip. */
 function KpiCell({
@@ -227,7 +179,7 @@ export function MessageChart({
   if (chart.kind === 'kpi') {
     return (
       <SurfaceCard ref={ref} sx={{ ...chartCardSx, mt: 1 }}>
-        <ChartHeading title={chart.title} />
+        <ChartHeading dense title={chart.title} />
         <Box
           sx={{
             display: 'grid',
@@ -257,7 +209,7 @@ export function MessageChart({
     const total = chart.slices.reduce((sum, slice) => sum + slice.value, 0)
     return (
       <SurfaceCard ref={ref} sx={{ ...chartCardSx, mt: 1 }}>
-        <ChartHeading title={chart.title} subtitle={chart.subtitle} />
+        <ChartHeading dense title={chart.title} subtitle={chart.subtitle} />
         {/* Donut and legend share a row on wide bubbles, so the block stays low. */}
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
@@ -273,7 +225,7 @@ export function MessageChart({
             sx={{
               width: { xs: '100%', sm: 148 },
               flexShrink: 0,
-              ...chartSx,
+              ...compactChartSx,
             }}
           >
             <PieChart
@@ -312,8 +264,8 @@ export function MessageChart({
 
   return (
     <SurfaceCard ref={ref} sx={{ ...chartCardSx, mt: 1 }}>
-      <ChartHeading title={chart.title} subtitle={chart.subtitle} />
-      <Box role="img" aria-label={chartLabel} sx={{ mt: 0.5, ...chartSx }}>
+      <ChartHeading dense title={chart.title} subtitle={chart.subtitle} />
+      <Box role="img" aria-label={chartLabel} sx={{ mt: 0.5, ...compactChartSx }}>
         {isLine ? (
           <LineChart
             skipAnimation={prefersReducedMotion()}

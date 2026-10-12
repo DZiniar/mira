@@ -15,8 +15,6 @@ import {
   Skeleton,
   Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from '@mui/material'
 import {
@@ -29,7 +27,6 @@ import {
   ReplyOutlined,
 } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
-import type { Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import {
   getUsageExport,
@@ -38,7 +35,14 @@ import {
   type UsagePeriod,
   type UserUsageStats,
 } from '../lib/api'
+import {
+  ChartHeading,
+  LabelValueRow,
+  LegendDot,
+} from '../components/common/ChartParts'
+import { chartGrid, chartHeights, chartSx } from '../components/common/chartStyles'
 import { PageHeader } from '../components/common/PageHeader'
+import { PeriodToggle } from '../components/common/PeriodToggle'
 import { StatCard } from '../components/common/StatCard'
 import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
@@ -50,10 +54,8 @@ import {
   updateCachedBudget,
 } from '../lib/usage-stats'
 import {
-  accentAlpha,
   chartColors,
   radii,
-  textAlpha,
 } from '../theme'
 
 const bucketDateFormat = new Intl.DateTimeFormat('en-US', {
@@ -88,25 +90,6 @@ const budgetResetFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 })
-
-const chartSx = {
-  '& text': { fontFamily: 'inherit' },
-  '& .MuiChartsAxis-tickLabel': {
-    fill: (theme: Theme) => theme.palette.text.secondary,
-    fontSize: 12,
-  },
-  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': {
-    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.18),
-  },
-  '& .MuiChartsGrid-line': {
-    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.08),
-  },
-  '& .MuiChartsTooltip-paper': {
-    borderRadius: `${radii.control}px`,
-    border: '1px solid',
-    borderColor: 'divider',
-  },
-} as const
 
 export function Usage() {
   const { mode } = useColorMode()
@@ -275,41 +258,12 @@ export function Usage() {
               alignItems: { xs: 'stretch', sm: 'center' },
             }}
           >
-          <ToggleButtonGroup
-            exclusive
-            size="small"
+          <PeriodToggle
             value={period}
-            onChange={(_event, next: UsagePeriod | null) => {
-              if (next) setPeriod(next)
-            }}
-            aria-label="Reporting period"
-            sx={{
-              '& .MuiToggleButton-root': {
-                minHeight: 44,
-                minWidth: 88,
-                px: 2,
-                textTransform: 'none',
-                fontWeight: 500,
-                color: 'text.secondary',
-                borderColor: 'divider',
-                '&.Mui-selected': {
-                  color: 'text.primary',
-                  backgroundColor: (theme: Theme) =>
-                    accentAlpha(theme.palette.mode, 0.08),
-                },
-                '&.Mui-selected:hover': {
-                  backgroundColor: (theme: Theme) =>
-                    accentAlpha(theme.palette.mode, 0.12),
-                },
-              },
-            }}
-          >
-            {usagePeriods.map((option) => (
-              <ToggleButton key={option.value} value={option.value}>
-                {option.label}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
+            options={usagePeriods}
+            onChange={setPeriod}
+            label="Reporting period"
+          />
           <Button
             variant="outlined"
             size="small"
@@ -505,12 +459,7 @@ export function Usage() {
       </Box>
 
       <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: 'repeat(12, 1fr)' },
-          gap: 3,
-          mb: 3,
-        }}
+        sx={{ ...chartGrid, mb: 3 }}
       >
         <SurfaceCard
           sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
@@ -530,7 +479,7 @@ export function Usage() {
           >
             <BarChart
               skipAnimation={prefersReducedMotion()}
-              height={300}
+              height={chartHeights.bar}
               borderRadius={radii.subtle}
               xAxis={[{ scaleType: 'band', data: labels }]}
               yAxis={[{ width: 36 }]}
@@ -576,7 +525,7 @@ export function Usage() {
           >
             <PieChart
               skipAnimation={prefersReducedMotion()}
-              height={200}
+              height={chartHeights.pie}
               series={[
                 {
                   innerRadius: 52,
@@ -656,11 +605,7 @@ export function Usage() {
       </Box>
 
       <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: 'repeat(12, 1fr)' },
-          gap: 3,
-        }}
+        sx={chartGrid}
       >
         <SurfaceCard
           sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
@@ -676,7 +621,7 @@ export function Usage() {
           >
             <LineChart
               skipAnimation={prefersReducedMotion()}
-              height={260}
+              height={chartHeights.line}
               xAxis={[{ scaleType: 'point', data: labels }]}
               yAxis={[{ width: 40 }]}
               series={[
@@ -833,49 +778,6 @@ export function Usage() {
   )
 }
 
-type ChartHeadingProps = {
-  title: string
-  subtitle: string
-}
-
-function ChartHeading({ title, subtitle }: ChartHeadingProps) {
-  return (
-    <Box>
-      <Typography variant="h4" component="h2">
-        {title}
-      </Typography>
-      <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
-        {subtitle}
-      </Typography>
-    </Box>
-  )
-}
-
-type LegendDotProps = {
-  color: string
-  label: string
-}
-
-function LegendDot({ color, label }: LegendDotProps) {
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-      <Box
-        aria-hidden="true"
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          flexShrink: 0,
-          backgroundColor: color,
-        }}
-      />
-      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        {label}
-      </Typography>
-    </Stack>
-  )
-}
-
 type TokenRowProps = {
   color: string
   label: string
@@ -982,25 +884,25 @@ type SummaryRowProps = {
 
 function SummaryRow({ label, value }: SummaryRowProps) {
   return (
-    <Stack
-      direction="row"
-      spacing={2}
-      sx={{ alignItems: 'baseline', justifyContent: 'space-between' }}
-    >
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        {label}
-      </Typography>
-      {value === null ? (
-        <Skeleton variant="text" width={40} />
-      ) : (
-        <Typography
-          variant="body2"
-          sx={{ fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}
-        >
-          {value}
+    <LabelValueRow
+      label={
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {label}
         </Typography>
-      )}
-    </Stack>
+      }
+      value={
+        value === null ? (
+          <Skeleton variant="text" width={40} />
+        ) : (
+          <Typography
+            variant="body2"
+            sx={{ fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {value}
+          </Typography>
+        )
+      }
+    />
   )
 }
 

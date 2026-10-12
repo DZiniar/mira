@@ -141,7 +141,7 @@
 - `IconSquare` — 36–40 px по токенам; `AvatarSquare` 32 px.
 - Проверить: `grep` не находит локальных повторов этих стилей.
 
-### [ ] P1-8. Графики и чипы
+### [x] P1-8. Графики и чипы
 - Файлы: `components/common/*` (`ChartHeading`, `LegendDot`, `LabelValueRow`, `PeriodToggle`, `chartSx`, `chartGrid`, `ToolChip`), `Usage`, `Analytics`, `MessageChart`, `AgentCard`, `AgentSettingsDialog`, `AgentToolPicker`.
 - Одинаковые высоты: столбцы 300, линия 260, пончик 200; в чате — компактные из `MessageChart`.
 - Один `PeriodToggle`; у Settings больше не свой вид выбранного состояния.

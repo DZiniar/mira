@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   Dialog,
   DialogContent,
   IconButton,
@@ -36,6 +35,7 @@ import {
 } from '../../lib/user-agents'
 import { radii } from '../../theme'
 import { IconSquare } from '../common/IconSquare'
+import { ToolChip } from '../common/ToolChip'
 import { DialogFooter, DialogHeader } from '../common/DialogParts'
 
 const tabs = ['General', 'Instructions', 'Tools'] as const
@@ -494,12 +494,10 @@ export function AgentSettingsDialog({
                 const tool = agentTool(toolId)
                 const Icon = tool.icon
                 return (
-                  <Chip
+                  <ToolChip
                     key={toolId}
-                    size="small"
                     icon={<Icon />}
                     label={tool.label}
-                    sx={{ height: 24, fontSize: '0.6875rem' }}
                   />
                 )
               })}

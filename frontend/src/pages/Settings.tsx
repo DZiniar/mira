@@ -197,18 +197,7 @@ export function Settings() {
               if (next) setPreference(next)
             }}
             aria-label="Color theme"
-            sx={{
-              '& .MuiToggleButton-root': {
-                minHeight: 44,
-                px: 2,
-                gap: 1,
-                textTransform: 'none',
-                fontWeight: 500,
-                color: 'text.secondary',
-                borderColor: 'divider',
-                '&.Mui-selected': { color: 'text.primary' },
-              },
-            }}
+            sx={{ '& .MuiToggleButton-root': { minHeight: 44, px: 2, gap: 1 } }}
           >
             <ToggleButton value="system">
               <BrightnessAutoRounded fontSize="small" />

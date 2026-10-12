@@ -4,8 +4,6 @@ import {
   Container,
   LinearProgress,
   Stack,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from '@mui/material'
 import {
@@ -16,14 +14,16 @@ import {
 } from '@mui/icons-material'
 import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
+import { ChartHeading } from '../components/common/ChartParts'
+import { chartGrid, chartHeights, chartSx } from '../components/common/chartStyles'
 import { PageHeader } from '../components/common/PageHeader'
+import { PeriodToggle } from '../components/common/PeriodToggle'
 import { StatCard } from '../components/common/StatCard'
 import { SurfaceCard } from '../components/common/SurfaceCard'
 import { useColorMode } from '../lib/color-mode-context'
 import { formatNumber } from '../lib/format'
 import { prefersReducedMotion } from '../lib/motion'
 import {
-  accentAlpha,
   chartColors,
   radii,
   textAlpha,
@@ -33,25 +33,6 @@ import {
   usagePeriods,
   type UsagePeriod,
 } from '../lib/usage-demo'
-
-const chartSx = {
-  '& text': { fontFamily: 'inherit' },
-  '& .MuiChartsAxis-tickLabel': {
-    fill: (theme: Theme) => theme.palette.text.secondary,
-    fontSize: 12,
-  },
-  '& .MuiChartsAxis-line, & .MuiChartsAxis-tick': {
-    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.18),
-  },
-  '& .MuiChartsGrid-line': {
-    stroke: (theme: Theme) => textAlpha(theme.palette.mode, 0.08),
-  },
-  '& .MuiChartsTooltip-paper': {
-    borderRadius: `${radii.control}px`,
-    border: '1px solid',
-    borderColor: 'divider',
-  },
-} as const
 
 export function Analytics() {
   const [period, setPeriod] = useState<UsagePeriod>('90d')
@@ -84,42 +65,12 @@ export function Analytics() {
         title="Analytics"
         description="How conversations across the workspace grow over time: volume, message length, response time and the topics people bring."
         actions={
-          <ToggleButtonGroup
-          exclusive
-          size="small"
-          value={period}
-          onChange={(_event, next: UsagePeriod | null) => {
-            if (next) setPeriod(next)
-          }}
-          aria-label="Reporting period"
-          sx={{
-            flexShrink: 0,
-            '& .MuiToggleButton-root': {
-              minHeight: 44,
-              minWidth: 88,
-              px: 2,
-              textTransform: 'none',
-              fontWeight: 500,
-              color: 'text.secondary',
-              borderColor: 'divider',
-              '&.Mui-selected': {
-                color: 'text.primary',
-                backgroundColor: (theme: Theme) =>
-                  accentAlpha(theme.palette.mode, 0.08),
-              },
-              '&.Mui-selected:hover': {
-                backgroundColor: (theme: Theme) =>
-                  accentAlpha(theme.palette.mode, 0.12),
-              },
-            },
-          }}
-        >
-          {usagePeriods.map((option) => (
-            <ToggleButton key={option.value} value={option.value}>
-              {option.label}
-            </ToggleButton>
-          ))}
-          </ToggleButtonGroup>
+          <PeriodToggle
+            value={period}
+            options={usagePeriods}
+            onChange={setPeriod}
+            label="Reporting period"
+          />
         }
       />
 
@@ -167,12 +118,7 @@ export function Analytics() {
       </Box>
 
       <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: 'repeat(12, 1fr)' },
-          gap: 3,
-          mb: 3,
-        }}
+        sx={{ ...chartGrid, mb: 3 }}
       >
         <SurfaceCard
           sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
@@ -188,7 +134,7 @@ export function Analytics() {
           >
             <BarChart
               skipAnimation={prefersReducedMotion()}
-              height={330}
+              height={chartHeights.bar}
               borderRadius={radii.subtle}
               xAxis={[
                 {
@@ -231,7 +177,7 @@ export function Analytics() {
           >
             <PieChart
               skipAnimation={prefersReducedMotion()}
-              height={200}
+              height={chartHeights.pie}
               series={[
                 {
                   innerRadius: 52,
@@ -283,11 +229,7 @@ export function Analytics() {
       </Box>
 
       <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: 'repeat(12, 1fr)' },
-          gap: 3,
-        }}
+        sx={chartGrid}
       >
         <SurfaceCard
           sx={{ gridColumn: { lg: 'span 8' }, minWidth: 0 }}
@@ -303,7 +245,7 @@ export function Analytics() {
           >
             <LineChart
               skipAnimation={prefersReducedMotion()}
-              height={260}
+              height={chartHeights.line}
               xAxis={[
                 {
                   scaleType: 'point',
@@ -383,24 +325,6 @@ export function Analytics() {
         these numbers are illustrative.
       </Typography>
     </Container>
-  )
-}
-
-type ChartHeadingProps = {
-  title: string
-  subtitle: string
-}
-
-function ChartHeading({ title, subtitle }: ChartHeadingProps) {
-  return (
-    <Box>
-      <Typography variant="h4" component="h2">
-        {title}
-      </Typography>
-      <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
-        {subtitle}
-      </Typography>
-    </Box>
   )
 }
 
