@@ -100,11 +100,6 @@ const markdownSx = {
     fontWeight: 600,
     backgroundColor: currentColorMix(6),
   },
-  '& img': {
-    maxWidth: '100%',
-    height: 'auto',
-    borderRadius: `${radii.control}px`,
-  },
   // GFM task lists render a disabled checkbox before the label.
   '& input[type="checkbox"]': {
     marginInlineEnd: 0.75,
