@@ -1,10 +1,11 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Box, Button, Chip, Stack, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
 import { durations } from '../../lib/motion'
 import { IconSquare } from '../common/IconSquare'
 import { SurfaceCard } from '../common/SurfaceCard'
+import { ToolChip } from '../common/ToolChip'
 
 export type AgentTool = {
   name: string
@@ -98,24 +99,7 @@ export function AgentCard({ agent }: AgentCardProps) {
         >
           {agent.tools.map((tool) => (
             <li key={tool.name}>
-              <Chip
-                size="small"
-                icon={tool.icon}
-                label={tool.name}
-                sx={{
-                  height: 22,
-                  backgroundColor: 'action.hover',
-                  color: 'text.secondary',
-                  fontSize: '0.71875rem',
-                  '& .MuiChip-icon': {
-                    color: 'text.secondary',
-                    fontSize: 14,
-                    ml: 1,
-                    mr: -0.25,
-                  },
-                  '& .MuiChip-label': { pl: 0.75, pr: 1.25 },
-                }}
-              />
+              <ToolChip icon={tool.icon} label={tool.name} />
             </li>
           ))}
         </Box>
