@@ -35,7 +35,16 @@ type AgentCardProps = {
  */
 export function AgentCard({ agent }: AgentCardProps) {
   return (
-    <SurfaceCard component="article" interactive sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <SurfaceCard
+        component="article"
+        interactive
+        sx={{
+          p: { xs: 2.5, md: 3 },
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
       <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
         <IconSquare size={36}>{agent.icon}</IconSquare>
 
