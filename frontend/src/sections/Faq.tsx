@@ -113,7 +113,7 @@ export function Faq() {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 4fr) minmax(0, 7fr)' },
+            gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 4fr) minmax(0, 8fr)' },
             columnGap: { md: 8 },
             rowGap: { xs: 4, md: 0 },
             alignItems: 'start',
