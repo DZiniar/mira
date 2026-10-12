@@ -174,6 +174,7 @@ export function ProjectPage() {
         overline="Projects"
         title="Project"
         description="Open a project to see its chats."
+        maxWidth="lg"
       >
         <DocumentsEmptyState
           icon={<ForumOutlined />}
@@ -429,7 +430,9 @@ function ProjectFilesPanel({
   }
 
   return (
-    <SurfaceCard sx={panelSx}>
+    // The file list grows with its content and never claims half the page
+    // when there is little to show; chats keep the remaining height.
+    <SurfaceCard sx={{ ...panelSx, flex: '0 0 auto', maxHeight: '45%' }}>
       <Box
         sx={{
           flexShrink: 0,
