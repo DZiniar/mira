@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { DialogFooter, DialogHeader } from '../common/DialogParts'
 import { durations } from '../../lib/motion'
-import { createPortal } from 'react-dom'
 import {
   Button,
   Dialog,
@@ -316,23 +315,24 @@ function FeedbackActions() {
           )}
         </IconButton>
       </Tooltip>
-      <ReportDialog
-        messageId={messageId}
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onReported={() => {
-          setReported(true)
-          setNotice('Report saved. Thanks for the feedback.')
-        }}
-      />
-      {createPortal(
+      {dialogOpen && (
+        <ReportDialog
+          messageId={messageId}
+          open
+          onClose={() => setDialogOpen(false)}
+          onReported={() => {
+            setReported(true)
+            setNotice('Report saved. Thanks for the feedback.')
+          }}
+        />
+      )}
+      {notice !== null && (
         <Snackbar
-          open={notice !== null}
+          open
           autoHideDuration={durations.notice}
           onClose={() => setNotice(null)}
           message={notice}
-        />,
-        document.body,
+        />
       )}
     </>
   )

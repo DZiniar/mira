@@ -157,7 +157,7 @@ export function RecentChatList({ onNavigate }: { onNavigate: () => void }) {
             '&:hover': { color: 'text.primary' },
           }}
         >
-          {expanded ? 'Show less' : `Show all (${threads.length})`}
+          {expanded ? 'Show less' : `Show all (${extraThreads.length})`}
         </Button>
       )}
     </Box>
