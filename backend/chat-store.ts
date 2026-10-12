@@ -332,8 +332,9 @@ export type UserUsageStats = {
   messages: number
   replies: number
   activeDays: number
-  conversationsDelta: number
-  messagesDelta: number
+  /** Null when the previous period was empty and the current one is not. */
+  conversationsDelta: number | null
+  messagesDelta: number | null
   /** Change in messages per conversation, in messages. */
   avgLengthDelta: number
   activeDaysDelta: number
@@ -344,14 +345,14 @@ export type UserUsageStats = {
   tokenOutput: number
   tokenReplies: number
   /** Relative change against the previous period, in percent. */
-  tokenInputDelta: number
-  tokenOutputDelta: number
+  tokenInputDelta: number | null
+  tokenOutputDelta: number | null
   /** Spend in USD, split by input and output tokens. */
   costInput: number
   costOutput: number
   cost: number
   /** Relative change in spend against the previous period, in percent. */
-  costDelta: number
+  costDelta: number | null
   /** Per-model split, largest spend first. */
   models: UsageModelStats[]
   /** Current calendar month against the user's cap. */
@@ -379,9 +380,13 @@ function startOfWeek(time: number): number {
   return date.getTime()
 }
 
-/** Relative change in percent, with a zero-safe fallback. */
-function percentDelta(current: number, previous: number): number {
-  if (previous === 0) return current > 0 ? 100 : 0
+/**
+ * Relative change in percent. A missing previous period has no percentage:
+ * reporting "+100%" would present the first activity as growth. Null lets the
+ * client show a neutral "New" instead.
+ */
+function percentDelta(current: number, previous: number): number | null {
+  if (previous === 0) return current === 0 ? 0 : null
   return Math.round(((current - previous) / previous) * 100)
 }
 
