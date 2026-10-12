@@ -231,7 +231,7 @@ export function Dashboard() {
         flex: 1,
         minHeight: 0,
         display: 'flex',
-        py: { xs: 2, md: 4 },
+        py: { xs: 3, md: 4 },
       }}
     >
       <SurfaceCard

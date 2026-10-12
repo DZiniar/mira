@@ -18,6 +18,7 @@ import {
 import { createProject, useProjects, type ProjectSummary } from '../../lib/projects'
 import { DialogFooter, DialogHeader } from '../../components/common/DialogParts'
 import { IconSquare } from '../../components/common/IconSquare'
+import { cardGrid } from '../../components/common/layouts'
 import { SurfaceCard } from '../../components/common/SurfaceCard'
 
 export function ProjectsPage() {
@@ -150,13 +151,7 @@ function ProjectGridSkeleton() {
     <Box
       aria-busy="true"
       sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: '1fr',
-          md: 'repeat(2, minmax(0, 1fr))',
-          lg: 'repeat(3, minmax(0, 1fr))',
-        },
-        gap: 3,
+        ...cardGrid,
       }}
     >
       {[0, 1, 2].map((index) => (

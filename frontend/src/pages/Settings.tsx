@@ -230,7 +230,11 @@ export function Settings() {
           <Stack
             direction="row"
             spacing={2}
-            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              maxWidth: 520,
+            }}
           >
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -265,7 +269,11 @@ export function Settings() {
           <Stack
             direction="row"
             spacing={2}
-            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              maxWidth: 520,
+            }}
           >
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -312,7 +320,11 @@ export function Settings() {
           <Stack
             direction="row"
             spacing={2}
-            sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              maxWidth: 520,
+            }}
           >
             <Box>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>

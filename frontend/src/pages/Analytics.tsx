@@ -16,6 +16,7 @@ import { BarChart, LineChart, PieChart } from '@mui/x-charts'
 import type { Theme } from '@mui/material/styles'
 import { ChartHeading } from '../components/common/ChartParts'
 import { chartGrid, chartHeights, chartSx } from '../components/common/chartStyles'
+import { statGrid } from '../components/common/layouts'
 import { PageHeader } from '../components/common/PageHeader'
 import { PeriodToggle } from '../components/common/PeriodToggle'
 import { StatCard } from '../components/common/StatCard'
@@ -75,16 +76,7 @@ export function Analytics() {
       />
 
       <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, 1fr)',
-            lg: 'repeat(4, 1fr)',
-          },
-          gap: 3,
-          mb: 3,
-        }}
+        sx={{ ...statGrid, mb: 3 }}
       >
         <StatCard
           icon={<ForumOutlined fontSize="small" />}

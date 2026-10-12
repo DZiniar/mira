@@ -46,6 +46,7 @@ import {
 import { AgentCreateDialog } from '../../components/documents/AgentCreateDialog'
 import { AgentSettingsDialog } from '../../components/documents/AgentSettingsDialog'
 import { DialogFooter, DialogHeader } from '../../components/common/DialogParts'
+import { cardGrid } from '../../components/common/layouts'
 import { agentIcon } from '../../lib/agent-icons'
 import { agentTool } from '../../lib/agent-tools'
 import { agentNames } from '../../lib/agents'
@@ -123,13 +124,7 @@ function customSummary(
 }
 
 const gridSx = {
-  display: 'grid',
-  gridTemplateColumns: {
-    xs: '1fr',
-    md: 'repeat(2, minmax(0, 1fr))',
-    lg: 'repeat(3, minmax(0, 1fr))',
-  },
-  gap: 2,
+  ...cardGrid,
   m: 0,
   p: 0,
   listStyle: 'none',
