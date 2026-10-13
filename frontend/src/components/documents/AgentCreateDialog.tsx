@@ -6,7 +6,6 @@ import {
   DialogContent,
   Stack,
   TextField,
-  Typography,
   useMediaQuery,
   useTheme,
 } from '@mui/material'
@@ -112,11 +111,6 @@ export function AgentCreateDialog({
       />
 
       <DialogContent dividers>
-        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-          Give the agent a name and pick the tools it may use. Instructions and
-          starter prompts can be set up later in the agent settings.
-        </Typography>
-
         {error && (
           <Alert severity="error" sx={{ mb: 2 }} role="alert">
             {error}

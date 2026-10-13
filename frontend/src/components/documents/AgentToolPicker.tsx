@@ -35,10 +35,6 @@ export function AgentToolPicker({
 
   return (
     <Stack spacing={1.5}>
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        Pick what the agent may use. It gets only these tools; the instructions
-        cannot add more.
-      </Typography>
       {agentTools.map((tool) => {
         const selected = value.includes(tool.id)
         const Icon = tool.icon

@@ -56,13 +56,7 @@ export function ProjectsPage() {
         <Box
           component="ul"
           sx={{
-            display: 'grid',
-            gridTemplateColumns: {
-              xs: '1fr',
-              md: 'repeat(2, minmax(0, 1fr))',
-              lg: 'repeat(3, minmax(0, 1fr))',
-            },
-            gap: 3,
+            ...cardGrid,
             m: 0,
             p: 0,
             listStyle: 'none',

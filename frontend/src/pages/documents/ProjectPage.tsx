@@ -108,7 +108,16 @@ export function ProjectPage() {
 
   const actions = useMemo(
     () => (
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          rowGap: 1,
+          '& .MuiButton-root': { whiteSpace: 'nowrap' },
+        }}
+      >
         <Button
           component={RouterLink}
           to="/dashboard/documents/projects"

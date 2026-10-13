@@ -139,11 +139,12 @@ export function Settings() {
             <TextField
               label="Email"
               fullWidth
-              value={session?.user.email ?? ''}
+              value={isDemo ? '' : session?.user.email ?? ''}
+              placeholder={isDemo ? 'No email in a demo session' : undefined}
               disabled
               helperText={
                 isDemo
-                  ? 'Demo sessions are temporary and have no email attached.'
+                  ? 'Demo sessions have no email attached.'
                   : 'Email is used to sign in and cannot be changed here.'
               }
             />
