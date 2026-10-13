@@ -535,7 +535,7 @@ export function createAppTheme(mode: ColorMode) {
       },
       MuiSnackbar: {
         defaultProps: {
-          autoHideDuration: durations.noticeLong,
+          autoHideDuration: durations.notice,
         },
       },
       MuiDialogActions: {

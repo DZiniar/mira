@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   Box,
+  Chip,
   Container,
   LinearProgress,
   Stack,
@@ -36,7 +37,7 @@ import {
 } from '../lib/usage-demo'
 
 export function Analytics() {
-  const [period, setPeriod] = useState<UsagePeriod>('90d')
+  const [period, setPeriod] = useState<UsagePeriod>('30d')
   const { mode } = useColorMode()
   const series = chartColors[mode]
   const data = usageDatasets[period]
@@ -66,12 +67,15 @@ export function Analytics() {
         title="Analytics"
         description="How conversations across the workspace grow over time: volume, message length, response time and the topics people bring."
         actions={
-          <PeriodToggle
-            value={period}
-            options={usagePeriods}
-            onChange={setPeriod}
-            label="Reporting period"
-          />
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <Chip label="Sample data" size="small" variant="outlined" />
+            <PeriodToggle
+              value={period}
+              options={usagePeriods}
+              onChange={setPeriod}
+              label="Reporting period"
+            />
+          </Stack>
         }
       />
 
@@ -307,15 +311,6 @@ export function Analytics() {
           </Stack>
         </SurfaceCard>
       </Box>
-
-      <Typography
-        variant="caption"
-        component="p"
-        sx={{ color: 'text.secondary', mt: 3 }}
-      >
-        Sample data: conversation history is not stored on the server yet, so
-        these numbers are illustrative.
-      </Typography>
     </Container>
   )
 }

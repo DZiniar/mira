@@ -80,7 +80,7 @@ export function TokenUsage() {
     >
       <Typography
         variant="caption"
-        sx={{ display: { xs: 'none', sm: 'block' }, color: 'text.secondary' }}
+        sx={{ color: 'text.secondary' }}
       >
         Tokens used
       </Typography>

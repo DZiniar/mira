@@ -24,7 +24,7 @@ const ENTER_DURATION_MS = durations.enter
 
 /** A chart sits inside a reply, so it keeps the compact radius and no shadow. */
 const chartCardSx = {
-  p: 1.25,
+  p: 1.5,
   borderRadius: `${radii.control}px`,
   boxShadow: 'none',
 } as const

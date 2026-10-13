@@ -46,8 +46,6 @@ export const durations = {
   copied: 1600,
   /** A short notice, such as a failed copy. */
   notice: 3200,
-  /** A notice that needs reading time, such as a saved agent. */
-  noticeLong: 4000,
 } as const
 
 export function prefersReducedMotion() {

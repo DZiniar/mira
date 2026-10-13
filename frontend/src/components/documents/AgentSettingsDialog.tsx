@@ -401,7 +401,7 @@ export function AgentSettingsDialog({
                             display: 'flex',
                             alignItems: 'center',
                             gap: 1.5,
-                            p: 1.25,
+                            p: 1.5,
                           }}
                         >
                           <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -466,14 +466,6 @@ export function AgentSettingsDialog({
                 {createElement(previewIcon, { fontSize: 'small' })}
               </IconSquare>
               <Box sx={{ minWidth: 0 }}>
-                <Typography
-                  variant="caption"
-                  component="p"
-                  sx={{ color: 'text.secondary' }}
-                >
-                  {draft.tools.length || 0}{' '}
-                  {draft.tools.length === 1 ? 'tool' : 'tools'} · Custom
-                </Typography>
                 <Typography variant="subtitle1" component="p" noWrap>
                   {name || 'Agent name'}
                 </Typography>
@@ -482,7 +474,7 @@ export function AgentSettingsDialog({
             <Typography
               variant="caption"
               component="p"
-              sx={{ color: 'text.secondary', mt: 1.25, minHeight: 32 }}
+              sx={{ color: 'text.secondary', mt: 1.5, minHeight: 32 }}
             >
               {draft.description.trim() || 'A short description of the agent.'}
             </Typography>

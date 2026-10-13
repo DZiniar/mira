@@ -94,7 +94,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
     void navigator.clipboard.writeText(link).then(
       () => {
         setCopied(true)
-        window.setTimeout(() => setCopied(false), 1600)
+        window.setTimeout(() => setCopied(false), durations.copied)
       },
       () => setLinkError('Could not copy the link. Copy it manually.'),
     )
@@ -211,8 +211,7 @@ export function ChatThreadActions({ threadId, title }: ChatThreadActionsProps) {
         <DialogHeader title="Share this conversation" />
         <DialogContent>
           <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-            Anyone with the link can read this chat. Messages stay in place;
-            the link is read-only.
+            Anyone with this link can read the conversation.
           </Typography>
           {linkError && (
             <Alert severity="error" sx={{ mb: 2 }}>

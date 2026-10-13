@@ -33,18 +33,6 @@ export function CtaBand({ onStart }: CtaBandProps) {
           }}
         >
           <Typography
-            variant="overline"
-            component="p"
-            sx={{
-              color: (theme) =>
-                alpha(theme.palette.primary.contrastText, 0.8),
-              mb: 2,
-            }}
-          >
-            Early access
-          </Typography>
-
-          <Typography
             variant="h2"
             component="h2"
             sx={{ maxWidth: 720, textWrap: 'balance' }}
@@ -62,8 +50,8 @@ export function CtaBand({ onStart }: CtaBandProps) {
               textWrap: 'pretty',
             }}
           >
-            Mira is free during beta. Bring something you have been putting off
-            and see where the conversation goes.
+            Bring something you have been putting off and see where the
+            conversation goes.
           </Typography>
 
           <Button

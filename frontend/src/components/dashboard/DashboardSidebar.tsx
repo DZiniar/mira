@@ -158,7 +158,7 @@ function AccountBlock({ onNavigate }: { onNavigate: () => void }) {
             flex: 1,
             minWidth: 0,
             py: 0.5,
-            gap: 1.25,
+            gap: 1.5,
             alignItems: 'center',
           }}
         >

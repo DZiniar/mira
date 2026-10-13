@@ -109,7 +109,7 @@ export function AuthPageLayout({
         sx={{ flexShrink: 0, pb: { xs: 2, md: 3 }, textAlign: 'center' }}
       >
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          © 2026 Mira · demo project
+          © 2026 Mira
         </Typography>
       </Box>
     </Box>

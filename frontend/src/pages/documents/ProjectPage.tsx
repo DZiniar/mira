@@ -274,8 +274,7 @@ function ProjectChatsPanel({ projectId, threads }: ProjectChatsPanelProps) {
               component="p"
               sx={{ color: 'text.secondary', mt: 1 }}
             >
-              Start a new chat, or pick one of the marketplace agents to work
-              on this project.
+              Start a conversation to keep it with this project.
             </Typography>
           </Box>
         </Box>
@@ -504,8 +503,7 @@ function ProjectFilesPanel({
           }}
         >
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            No files yet. Upload .txt, .md, .pdf, or .docx files to keep them
-            with this project.
+            No files yet. Upload a document to keep it with this project.
           </Typography>
         </Box>
       ) : (

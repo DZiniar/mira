@@ -5,7 +5,7 @@ const steps = [
   {
     number: '01',
     title: 'Sign in',
-    body: 'One click and you are in. No setup rituals, no onboarding maze.',
+    body: 'Sign in with your workspace account. No setup rituals, no onboarding maze.',
   },
   {
     number: '02',
