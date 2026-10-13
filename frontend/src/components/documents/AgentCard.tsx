@@ -49,18 +49,19 @@ export function AgentCard({ agent }: AgentCardProps) {
         <IconSquare size={36}>{agent.icon}</IconSquare>
 
         <Box sx={{ minWidth: 0, flex: 1, pt: 0.25 }}>
-          <Typography
-            variant="overline"
-            component="p"
-            sx={{
-              color: 'text.secondary',
-              fontSize: '0.6875rem',
-              lineHeight: 1.4,
-            }}
-          >
-            {agent.tools.length} {agent.tools.length === 1 ? 'tool' : 'tools'}
-            {agent.custom ? ' · Custom' : ''}
-          </Typography>
+          {agent.custom && (
+            <Typography
+              variant="overline"
+              component="p"
+              sx={{
+                color: 'text.secondary',
+                fontSize: '0.6875rem',
+                lineHeight: 1.4,
+              }}
+            >
+              Custom
+            </Typography>
+          )}
           <Typography
             variant="h5"
             component="h2"
@@ -78,16 +79,10 @@ export function AgentCard({ agent }: AgentCardProps) {
       <Typography
         variant="body2"
         component="p"
-        title={agent.description}
         sx={{
           color: 'text.secondary',
-          mt: 1.25,
+          mt: 1.5,
           textWrap: 'pretty',
-          // Two lines keep every card the same height; the title shows the rest.
-          display: '-webkit-box',
-          WebkitBoxOrient: 'vertical',
-          WebkitLineClamp: 2,
-          overflow: 'hidden',
         }}
       >
         {agent.description}
@@ -121,7 +116,6 @@ export function AgentCard({ agent }: AgentCardProps) {
           variant="contained"
           size="small"
           endIcon={<ArrowForwardRounded />}
-          aria-label={`Open ${agent.name}`}
           sx={{
             '& .MuiButton-endIcon': {
               transition: `transform ${durations.hover}ms ease`,
@@ -131,7 +125,7 @@ export function AgentCard({ agent }: AgentCardProps) {
             },
           }}
         >
-          Open agent
+          Open {agent.name}
         </Button>
       </Box>
     </SurfaceCard>

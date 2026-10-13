@@ -28,7 +28,7 @@ export function AgentIconPicker({
         sx={{
           display: 'grid',
           gridTemplateColumns: 'repeat(6, 1fr)',
-          gap: 0.75,
+          gap: 1,
           '& .MuiToggleButtonGroup-grouped': {
             border: '1px solid',
             borderColor: 'divider',

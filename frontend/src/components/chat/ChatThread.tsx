@@ -348,16 +348,8 @@ function EmptyThread({
       >
         <Logo fontSize="2.5rem" />
         <Box sx={{ maxWidth: 420 }}>
-          <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
+          <Typography variant="h3" component="h1">
             Ready when you are
-          </Typography>
-          <Typography
-            variant="body2"
-            component="p"
-            sx={{ color: 'text.secondary' }}
-          >
-            Ask anything to start a conversation. Replies stream in as the API
-            sends them.
           </Typography>
         </Box>
         <Box
@@ -764,7 +756,7 @@ function Composer({
         component="p"
         sx={{ mt: 1, color: 'text.secondary' }}
       >
-        Replies come from the agent. Type / for commands.
+        Type / for commands.
       </Typography>
       <Snackbar
         open={notice !== null}

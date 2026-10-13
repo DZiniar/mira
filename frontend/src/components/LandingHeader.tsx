@@ -12,6 +12,7 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material'
+import { MenuRounded } from '@mui/icons-material'
 import { Logo } from './Logo'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -29,6 +30,7 @@ export function LandingHeader() {
   const navigate = useNavigate()
   const { session, isDemo, isPending, signOut } = useAuth()
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+  const [sectionsAnchor, setSectionsAnchor] = useState<HTMLElement | null>(null)
 
   const closeMenu = () => setMenuAnchor(null)
   const initial = session?.user.name.trim().charAt(0).toUpperCase() || '?'
@@ -87,6 +89,38 @@ export function LandingHeader() {
           </Stack>
 
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+            <IconButton
+              onClick={(event) => setSectionsAnchor(event.currentTarget)}
+              aria-label="Open sections"
+              aria-haspopup="menu"
+              aria-expanded={Boolean(sectionsAnchor)}
+              sx={{ display: { xs: 'inline-flex', md: 'none' } }}
+            >
+              <MenuRounded />
+            </IconButton>
+            <Menu
+              anchorEl={sectionsAnchor}
+              open={Boolean(sectionsAnchor)}
+              onClose={() => setSectionsAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+              slotProps={{
+                paper: {
+                  sx: { mt: 1, minWidth: 200, borderRadius: `${radii.control}px`, p: 1 },
+                },
+              }}
+            >
+              {links.map((link) => (
+                <MenuItem
+                  key={link.href}
+                  component="a"
+                  href={link.href}
+                  onClick={() => setSectionsAnchor(null)}
+                >
+                  {link.label}
+                </MenuItem>
+              ))}
+            </Menu>
             <ColorModeToggle />
             {isPending ? null : session ? (
               <>
@@ -129,16 +163,14 @@ export function LandingHeader() {
                     },
                   }}
                 >
-                  <MenuItem disabled sx={{ opacity: '1 !important' }}>
-                    <Stack sx={{ py: 1 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {session.user.name}
-                      </Typography>
-                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                        {isDemo ? 'Demo session' : session.user.email}
-                      </Typography>
-                    </Stack>
-                  </MenuItem>
+                  <Box sx={{ px: 2, py: 1 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      {session.user.name}
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                      {isDemo ? 'Demo session' : session.user.email}
+                    </Typography>
+                  </Box>
                   <MenuItem
                     onClick={() => {
                       closeMenu()
@@ -170,7 +202,7 @@ export function LandingHeader() {
                   Log in
                 </Button>
                 <Button variant="contained" onClick={() => navigate('/signup')}>
-                  Start free
+                  Get started
                 </Button>
               </>
             )}

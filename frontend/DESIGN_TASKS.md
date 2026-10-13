@@ -176,7 +176,7 @@
 
 ## P2. Тексты, состояния и полировка
 
-### [ ] P2-1. Убрать описания внутренностей и дубли (чат + лендинг)
+### [x] P2-1. Убрать описания внутренностей и дубли (чат + лендинг)
 - Файлы: `components/chat/ChatThread.tsx`, `ChatThreadActions.tsx`, `LandingFooter.tsx`, `pages/auth/AuthPageLayout.tsx`, `sections/CtaBand.tsx`, `sections/HowItWorks.tsx`.
 - Удалить предложение под «Ready when you are»; под композером только «Type / for commands».
 - «Anyone with this link can read the conversation.» вместо двух предложений.
@@ -185,7 +185,7 @@
 - HowItWorks: шаг 01 не обещает вход без регистрации.
 - Проверить: тексты не описывают стрим, хранение и цены; «free» встречается один раз.
 
-### [ ] P2-2. Тексты страниц приложения
+### [x] P2-2. Тексты страниц приложения
 - Файлы: `pages/Usage.tsx`, `Analytics.tsx`, `Settings.tsx`, `pages/documents/AgentsPage.tsx`, `AgentCard.tsx`, `ProjectPage.tsx`, `AgentToolPicker.tsx`, `AgentCreateDialog.tsx`, `AgentSettingsDialog.tsx`.
 - Usage: «vs. previous period» — в `title` чипа; убрать обе сноски и сноску в «Spending»; убрать предупреждение о 80% (чип и процент уже есть); убрать повтор «Active days»/«Last activity»; одно пустое состояние.
 - Analytics: «Sample data» — бейджем в шапке, сноску внизу удалить.
@@ -196,7 +196,7 @@
 - Диалоги агента: удалить вводные абзацы, повторяющие label.
 - Проверить: helper не пересказывает label; пустое состояние — заголовок + строка + максимум одно действие; сносок внизу страниц нет.
 
-### [ ] P2-3. Usage и Analytics: согласованность
+### [x] P2-3. Usage и Analytics: согласованность
 - Файлы: `pages/Usage.tsx` (~519–546, ~740–798, ~619, ~69), `pages/Analytics.tsx` (~69).
 - Подписи серий совпадают с легендой («Sent by you» / «Reply from Mira»).
 - Карточка «Activity» не повторяет KPI.
@@ -204,13 +204,13 @@
 - Период по умолчанию одинаковый (30d) на обеих страницах.
 - Проверить: легенда и подписи серий читаются как одна система; пустой пончик не дублирует текст.
 
-### [ ] P2-4. Settings: состояние загрузки
+### [x] P2-4. Settings: состояние загрузки
 - Файлы: `pages/Settings.tsx` (~280, ~315, ~287).
 - Убрать «Mock»/«Agent» у переключателей.
 - Пока грузится конфиг — skeleton или сохранённое состояние, без «мига блокировки» переключателей.
 - Проверить: переключатель не дёргается при открытии страницы; подписи не дублируют название строки.
 
-### [ ] P2-5. Карточки и шапки: лишние элементы
+### [x] P2-5. Карточки и шапки: лишние элементы
 - Файлы: `pages/Dashboard.tsx` (~286), `components/chat/TokenUsage.tsx` (~83), `pages/documents/ProjectPage.tsx`, `ProjectsPage.tsx` (~66), `AgentCard.tsx` (~123), `AgentsPage.tsx` (~142), `AgentSettingsDialog.tsx` (~455).
 - Dashboard: убрать третий «mira.» из шапки панели чата.
 - TokenUsage: на мобильном не оставлять «0» без «Tokens used».
@@ -221,18 +221,18 @@
 - AgentSettingsDialog: «Card preview» не вторая копия шапки карточки.
 - Проверить: на экране не больше двух «mira.»; ни одно описание не заканчивается «…».
 
-### [ ] P2-6. Лендинг: мобильная навигация
+### [x] P2-6. Лендинг: мобильная навигация
 - Файлы: `components/LandingHeader.tsx` (~81).
 - Ниже `md` — кнопка меню с доступным списком разделов (не просто скрытая навигация).
 - Проверить: на 390 px все разделы лендинга доступны с клавиатуры и touch.
 
-### [ ] P2-7. Доступность: остатки
+### [x] P2-7. Доступность: остатки
 - Файлы: `AgentCard.tsx`, шапка (`DashboardHeader`), `RecentChatList.tsx`.
 - `aria-label` совпадает с видимым текстом; «Open agent» заменить на видимый «Open {name}».
 - `MenuItem disabled` с именем пользователя заменить на незаменяемый заголовок.
 - Проверить: screen reader читает кнопку карточки как «Open {name}»; в меню нет недоступного пункта.
 
-### [ ] P2-8. Полировка значений и анимаций
+### [x] P2-8. Полировка значений и анимаций
 - Файлы: `ChatThread.tsx`, `MarkdownText.tsx`, `MessageChart.tsx`, `AgentCard.tsx`, `AgentIconPicker.tsx`, `AgentToolPicker.tsx`, `DashboardSidebar.tsx`, `Usage.tsx`, `Analytics.tsx`, `Settings.tsx`, `AgentStatus`, `Typography`, `Snackbar`, `lib/usage-demo.ts`.
 - Остатки значений вне сетки заменить токенами (список в приложении P3 гайдлайна).
 - Остатки длительностей свести к ролям из P1-3.

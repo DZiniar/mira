@@ -84,6 +84,7 @@ export function StatCard({
           ) : (
             <Chip
               size="small"
+              title="vs. previous period"
               icon={
                 showArrow ? (
                   up ? (
@@ -118,10 +119,6 @@ export function StatCard({
             />
           )}
         </Stack>
-
-        <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>
-          vs. previous period
-        </Typography>
       </Stack>
     </SurfaceCard>
   )

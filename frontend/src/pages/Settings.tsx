@@ -7,7 +7,7 @@ import {
   Chip,
   Container,
   Divider,
-  FormControlLabel,
+  Skeleton,
   Stack,
   Switch,
   TextField,
@@ -135,7 +135,6 @@ export function Settings() {
               }}
               disabled={saving}
               slotProps={{ htmlInput: { maxLength: 60 } }}
-              helperText="Used in the workspace and in your account menu."
             />
             <TextField
               label="Email"
@@ -177,16 +176,8 @@ export function Settings() {
         </SurfaceCard>
 
         <SurfaceCard>
-          <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
+          <Typography variant="h4" component="h2" sx={{ mb: 2 }}>
             Appearance
-          </Typography>
-          <Typography
-            variant="body2"
-            component="p"
-            sx={{ color: 'text.secondary', mb: 2 }}
-          >
-            Choose how Mira looks. System follows your device setting and
-            changes with it.
           </Typography>
 
           <ToggleButtonGroup
@@ -215,106 +206,105 @@ export function Settings() {
         </SurfaceCard>
 
         <SurfaceCard>
-          <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
+          <Typography variant="h4" component="h2" sx={{ mb: 2 }}>
             Agent
           </Typography>
-          <Typography
-            variant="body2"
-            component="p"
-            sx={{ color: 'text.secondary', mb: 2 }}
-          >
-            Choose who writes the replies. The mock returns canned answers and
-            spends no tokens.
-          </Typography>
 
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              maxWidth: 520,
-            }}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                Use mock agent
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {liveAvailable === false
-                  ? 'The live agent is not configured, so mock answers are always used.'
-                  : mockActive
-                    ? 'Canned answers; no model calls.'
-                    : 'Live model via OpenCode Go.'}
-              </Typography>
-            </Box>
-            <FormControlLabel
-              label="Mock"
-              labelPlacement="start"
-              sx={{ mr: 0, gap: 1, flexShrink: 0 }}
-              control={
+          {publicConfig === undefined ? (
+            <Stack spacing={3}>
+              {[0, 1].map((row) => (
+                <Stack
+                  key={row}
+                  direction="row"
+                  spacing={2}
+                  sx={{
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    maxWidth: 520,
+                  }}
+                >
+                  <Stack spacing={0.5} sx={{ flex: 1 }}>
+                    <Skeleton variant="text" width="45%" />
+                    <Skeleton variant="text" width="80%" />
+                  </Stack>
+                  <Skeleton variant="rounded" width={52} height={32} />
+                </Stack>
+              ))}
+            </Stack>
+          ) : (
+            <>
+              <Stack
+                direction="row"
+                spacing={2}
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  maxWidth: 520,
+                }}
+              >
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    Use mock agent
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    {liveAvailable === false
+                      ? 'The live agent is not configured, so mock answers are always used.'
+                      : mockActive
+                        ? 'Canned answers; no model calls.'
+                        : 'Live model via OpenCode Go.'}
+                  </Typography>
+                </Box>
                 <Switch
                   checked={mockActive}
                   disabled={liveAvailable !== true}
                   onChange={(event) => {
                     setAgentMode(event.target.checked ? 'mock' : 'live')
                   }}
+                  slotProps={{ input: { 'aria-label': 'Use mock agent' } }}
                 />
-              }
-            />
-          </Stack>
+              </Stack>
 
-          <Divider sx={{ my: 3 }} />
+              <Divider sx={{ my: 3 }} />
 
-          <Stack
-            direction="row"
-            spacing={2}
-            sx={{
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              maxWidth: 520,
-            }}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                Name chats with the agent
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                {liveAvailable === false
-                  ? 'Needs the live agent; without it the first 60 characters of the first message are used.'
-                  : titleMode === 'agent'
-                    ? 'The model writes a short title for each new chat.'
-                    : 'Titles come from the first 60 characters of the first message.'}
-              </Typography>
-            </Box>
-            <FormControlLabel
-              label="Agent"
-              labelPlacement="start"
-              sx={{ mr: 0, gap: 1, flexShrink: 0 }}
-              control={
+              <Stack
+                direction="row"
+                spacing={2}
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  maxWidth: 520,
+                }}
+              >
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    Name chats with the agent
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    {liveAvailable === false
+                      ? 'Needs the live agent; without it the first 60 characters of the first message are used.'
+                      : titleMode === 'agent'
+                        ? 'The model writes a short title for each new chat.'
+                        : 'Titles come from the first 60 characters of the first message.'}
+                  </Typography>
+                </Box>
                 <Switch
                   checked={titleMode === 'agent'}
                   disabled={liveAvailable !== true}
                   onChange={(event) => {
                     setChatTitleMode(event.target.checked ? 'agent' : 'prompt')
                   }}
+                  slotProps={{
+                    input: { 'aria-label': 'Name chats with the agent' },
+                  }}
                 />
-              }
-            />
-          </Stack>
+              </Stack>
+            </>
+          )}
         </SurfaceCard>
 
         <SurfaceCard>
-          <Typography variant="h4" component="h2" sx={{ mb: 0.5 }}>
+          <Typography variant="h4" component="h2" sx={{ mb: 2 }}>
             Session
-          </Typography>
-          <Typography
-            variant="body2"
-            component="p"
-            sx={{ color: 'text.secondary', mb: 2 }}
-          >
-            You are signed in to this browser. Signing out clears the session
-            on this device.
           </Typography>
 
           <Stack

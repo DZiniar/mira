@@ -407,11 +407,6 @@ export function Usage() {
             remove the limit.
           </Alert>
         )}
-        {budget?.status === 'warning' && (
-          <Alert severity="warning" sx={{ mt: 2 }}>
-            You have used {budget.percent}% of this month's budget.
-          </Alert>
-        )}
       </SurfaceCard>
 
       <Box
@@ -477,13 +472,13 @@ export function Usage() {
               yAxis={[{ width: 36 }]}
               series={[
                 {
-                  label: 'Sent',
+                  label: 'Sent by you',
                   data: series.map((point) => point.sent),
                   color: colors[0],
                   stack: 'messages',
                 },
                 {
-                  label: 'Received',
+                  label: 'Reply from Mira',
                   data: series.map((point) => point.received),
                   color: colors[3],
                   stack: 'messages',
@@ -510,54 +505,65 @@ export function Usage() {
             title="Spending"
             subtitle={`${formatCost(totalCost)} for ${tokenReplies} ${replyWord} in the selected period`}
           />
-          <Box
-            role="img"
-            aria-label="Donut chart of what you spent on input and output tokens"
-            sx={{ mt: 1, ...chartSx }}
-          >
-            <PieChart
-              skipAnimation={prefersReducedMotion()}
-              height={chartHeights.pie}
-              series={[
-                {
-                  innerRadius: 52,
-                  paddingAngle: 2,
-                  cornerRadius: radii.subtle,
-                  data: [
+          {totalCost === 0 ? (
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', mt: 2 }}
+            >
+              No spending in this period.
+            </Typography>
+          ) : (
+            <>
+              <Box
+                role="img"
+                aria-label="Donut chart of what you spent on input and output tokens"
+                sx={{ mt: 1, ...chartSx }}
+              >
+                <PieChart
+                  skipAnimation={prefersReducedMotion()}
+                  height={chartHeights.pie}
+                  series={[
                     {
-                      id: 'sent',
-                      value: costInput,
-                      label: 'Sent',
-                      color: colors[0],
+                      innerRadius: 52,
+                      paddingAngle: 2,
+                      cornerRadius: radii.subtle,
+                      data: [
+                        {
+                          id: 'sent',
+                          value: costInput,
+                          label: 'Sent by you',
+                          color: colors[0],
+                        },
+                        {
+                          id: 'received',
+                          value: costOutput,
+                          label: 'Reply from Mira',
+                          color: colors[3],
+                        },
+                      ],
                     },
-                    {
-                      id: 'received',
-                      value: costOutput,
-                      label: 'Received',
-                      color: colors[3],
-                    },
-                  ],
-                },
-              ]}
-              hideLegend
-            />
-          </Box>
-          <Stack spacing={1} sx={{ mt: 2 }}>
-            <TokenRow
-              color={colors[0]}
-              label="Sent to Mira"
-              cost={costInput}
-              tokens={tokenInput}
-              share={inputShare}
-            />
-            <TokenRow
-              color={colors[3]}
-              label="Received from Mira"
-              cost={costOutput}
-              tokens={tokenOutput}
-              share={outputShare}
-            />
-          </Stack>
+                  ]}
+                  hideLegend
+                />
+              </Box>
+              <Stack spacing={1} sx={{ mt: 2 }}>
+                <TokenRow
+                  color={colors[0]}
+                  label="Sent by you"
+                  cost={costInput}
+                  tokens={tokenInput}
+                  share={inputShare}
+                />
+                <TokenRow
+                  color={colors[3]}
+                  label="Reply from Mira"
+                  cost={costOutput}
+                  tokens={tokenOutput}
+                  share={outputShare}
+                />
+              </Stack>
+            </>
+          )}
 
           {models.length > 0 && (
             <>
@@ -585,14 +591,6 @@ export function Usage() {
             </>
           )}
 
-          <Typography
-            variant="caption"
-            component="p"
-            sx={{ color: 'text.secondary', mt: 2 }}
-          >
-            Tokens are reported by the model with each reply; the price is the
-            model's rate per million tokens.
-          </Typography>
         </SurfaceCard>
       </Box>
 
@@ -639,47 +637,42 @@ export function Usage() {
               <Typography variant="h4" component="h2">
                 Activity
               </Typography>
-              {shown ? (
+              {shown && shown.messages > 0 && (
                 <Typography
                   variant="caption"
                   component="p"
                   sx={{ color: 'text.secondary' }}
                 >
                   {lastActivity
-                    ? `Your most recent message was on ${lastActivity}.`
+                    ? `Last activity: ${lastActivity}.`
                     : 'Start a chat and your activity will appear here.'}
                 </Typography>
-              ) : (
-                <Skeleton variant="text" width="72%" />
               )}
+              {!shown && <Skeleton variant="text" width="72%" />}
             </Box>
 
-            <Stack spacing={1.5}>
-              <SummaryRow
-                label="Replies from Mira"
-                value={shown ? formatNumber(shown.replies) : null}
-              />
-              <SummaryRow
-                label="Messages per conversation"
-                value={shown ? avgLength.toFixed(1) : null}
-              />
-              <SummaryRow
-                label="Active days"
-                value={shown ? formatNumber(shown.activeDays) : null}
-              />
-              <SummaryRow
-                label="Last activity"
-                value={shown ? (lastActivity ?? '—') : null}
-              />
-            </Stack>
-
-            {shown?.messages === 0 && (
-              <>
-                <Divider />
+            {shown ? (
+              shown.messages === 0 ? (
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                  Nothing in your history for this period yet.
+                  No activity in this period.
                 </Typography>
-              </>
+              ) : (
+                <Stack spacing={1.5}>
+                  <SummaryRow
+                    label="Replies from Mira"
+                    value={formatNumber(shown.replies)}
+                  />
+                  <SummaryRow
+                    label="Messages per conversation"
+                    value={avgLength.toFixed(1)}
+                  />
+                </Stack>
+              )
+            ) : (
+              <Stack spacing={1.5}>
+                <SummaryRow label="Replies from Mira" value={null} />
+                <SummaryRow label="Messages per conversation" value={null} />
+              </Stack>
             )}
 
             <Button
@@ -693,16 +686,6 @@ export function Usage() {
           </Stack>
         </SurfaceCard>
       </Box>
-
-      <Typography
-        variant="caption"
-        component="p"
-        sx={{ color: 'text.secondary', mt: 3 }}
-      >
-        Conversation and message counts come from your saved history. Spend is
-        calculated from the tokens each model reported for every reply, at that
-        model's price per million tokens.
-      </Typography>
 
       <Dialog
         open={budgetOpen}

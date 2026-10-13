@@ -24,7 +24,7 @@ const markdownSx = {
   // instead of widening the bubble.
   overflowWrap: 'anywhere',
   '& > *': { margin: 0 },
-  '& > * + *': { mt: 1.25 },
+  '& > * + *': { mt: 1.5 },
   // Headings get a little more air than a paragraph would.
   '& > * + h1, & > * + h2, & > * + h3, & > * + h4, & > * + h5, & > * + h6':
     { mt: 2 },
@@ -37,7 +37,7 @@ const markdownSx = {
   '& h5, & h6': { typography: 'body2' },
   // Keep a heading that follows body text from hugging it.
   '& h1 + *, & h2 + *, & h3 + *, & h4 + *, & h5 + *, & h6 + *': {
-    mt: 0.75,
+    mt: 1,
   },
   '& ul, & ol': {
     paddingInlineStart: 2.5,
@@ -61,7 +61,7 @@ const markdownSx = {
   '& hr': {
     border: 0,
     borderTop: `1px solid ${currentColorMix(24)}`,
-    my: 1.75,
+    my: 2,
   },
   '& code': {
     fontFamily: monoFont,

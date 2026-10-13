@@ -15,7 +15,7 @@ const faqs = [
   {
     question: 'Is Mira free?',
     answer:
-      'Mira is free during the beta. No credit card, no trial countdown — just a conversation.',
+      'Yes. No credit card, no trial countdown — just a conversation.',
   },
   {
     question: 'Do you train on my conversations?',

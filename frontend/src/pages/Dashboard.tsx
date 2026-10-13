@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  Box,
   Button,
   Container,
   IconButton,
@@ -15,7 +14,6 @@ import { ChatProvider } from '../components/chat/ChatProvider'
 import { ChatThread } from '../components/chat/ChatThread'
 import { ChatThreadActions } from '../components/chat/ChatThreadActions'
 import { TokenUsage } from '../components/chat/TokenUsage'
-import { Logo } from '../components/Logo'
 import { agentName } from '../lib/agents'
 import { startersForCustomAgent } from '../lib/agent-starters'
 import { useUserAgents } from '../lib/user-agents'
@@ -276,9 +274,6 @@ export function Dashboard() {
                 <ArrowBackRounded fontSize="small" />
               </IconButton>
             )}
-            <Box sx={{ flexShrink: 0, display: 'flex' }}>
-              <Logo fontSize="1.375rem" />
-            </Box>
             {title && <TitleReveal key={title} title={title} />}
           </Stack>
 

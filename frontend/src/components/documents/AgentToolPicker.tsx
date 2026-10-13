@@ -56,7 +56,7 @@ export function AgentToolPicker({
               alignItems: 'flex-start',
               gap: 1.5,
               width: '100%',
-              p: 1.75,
+              p: 2,
               textAlign: 'start',
               cursor: 'pointer',
               font: 'inherit',
@@ -95,7 +95,7 @@ export function AgentToolPicker({
               <Typography
                 variant="caption"
                 component="p"
-                sx={{ color: 'text.secondary', mt: 0.25 }}
+                sx={{ color: 'text.secondary', mt: 0.5 }}
               >
                 {tool.description}
               </Typography>

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -44,9 +45,7 @@ export function ProjectsPage() {
       {loading ? (
         <ProjectGridSkeleton />
       ) : error ? (
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {error}
-        </Typography>
+        <Alert severity="error">{error}</Alert>
       ) : projects.length === 0 ? (
         <DocumentsEmptyState
           icon={<FolderOutlined />}

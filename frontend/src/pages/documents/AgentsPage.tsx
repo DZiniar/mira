@@ -14,7 +14,6 @@ import {
   MenuItem,
   Skeleton,
   Snackbar,
-  Stack,
   Typography,
 } from '@mui/material'
 import {
@@ -29,7 +28,6 @@ import {
   InsightsOutlined,
   InsertChartOutlined,
   LanguageOutlined,
-  LockOutlined,
   MenuBookOutlined,
   MoreVertRounded,
   SettingsOutlined,
@@ -65,7 +63,7 @@ const agents: AgentSummary[] = [
     id: 'analyst',
     name: agentNames.analyst,
     description:
-      'Researches a question across the web, then turns the findings into a short answer with charts.',
+      'Researches a question across the web and turns the findings into a short answer with charts.',
     icon: <InsightsOutlined />,
     tools: [
       { name: 'Web search', icon: <TravelExploreOutlined /> },
@@ -78,7 +76,7 @@ const agents: AgentSummary[] = [
     id: 'documents',
     name: agentNames.documents,
     description:
-      'Reads the documents you upload to a project: finds the right passages, summarises long files and answers with citations.',
+      'Reads the documents in a project, finds the right passages and answers with citations.',
     icon: <DescriptionOutlined />,
     tools: [
       { name: 'Document list', icon: <MenuBookOutlined /> },
@@ -91,14 +89,13 @@ const agents: AgentSummary[] = [
     id: 'database',
     name: agentNames.database,
     description:
-      'Answers questions from three bundled SQLite databases — recruiting, commerce and support. Reads schemas, runs read-only SQL and turns the results into charts, with no web access.',
+      'Answers questions from three bundled SQLite databases: recruiting, commerce and support.',
     icon: <StorageOutlined />,
     tools: [
       { name: 'SQL query', icon: <StorageOutlined /> },
       { name: 'Table schema', icon: <TableChartOutlined /> },
       { name: 'Database list', icon: <TableRowsOutlined /> },
       { name: 'Charts', icon: <InsertChartOutlined /> },
-      { name: 'Read-only', icon: <LockOutlined /> },
     ],
   },
 ]
@@ -135,7 +132,7 @@ function SectionHeading({ children }: { children: ReactNode }) {
     <Typography
       variant="h4"
       component="h2"
-      sx={{ mt: 3, mb: 1.5 }}
+      sx={{ mt: 3, mb: 3 }}
     >
       {children}
     </Typography>
@@ -215,7 +212,7 @@ export function AgentsPage() {
     <DocumentsShell
       overline="Marketplace"
       title="Agent marketplace"
-      description="Ready-made agents for research, documents and database work. Create your own from a name and its tools, then tune its instructions in settings."
+      description="Ready-made agents for research, documents and database work — or build your own."
       maxWidth="lg"
       actions={
         <Button
@@ -273,27 +270,12 @@ export function AgentsPage() {
           <Typography variant="h5" component="h3">
             Build an agent for your own work
           </Typography>
-          <Stack
-            component="ul"
-            spacing={0.5}
-            sx={{
-              mt: 1.5,
-              mb: 2.5,
-              mx: 'auto',
-              maxWidth: 380,
-              pl: 0,
-              listStyle: 'none',
-              color: 'text.secondary',
-              typography: 'body2',
-            }}
+          <Typography
+            variant="body2"
+            sx={{ color: 'text.secondary', mt: 1, mx: 'auto', maxWidth: 380 }}
           >
-            <li>Your own instructions and tone.</li>
-            <li>Only the tools you choose.</li>
-            <li>Starter prompts that fit the job.</li>
-          </Stack>
-          <Button variant="outlined" startIcon={<AddRounded />} onClick={openCreate}>
-            Create agent
-          </Button>
+            Your own instructions, tools and starter prompts.
+          </Typography>
         </Box>
       ) : (
         <Box component="ul" sx={gridSx}>
@@ -394,7 +376,7 @@ export function AgentsPage() {
 
       <Snackbar
         open={notice !== null}
-        autoHideDuration={durations.noticeLong}
+        autoHideDuration={durations.notice}
         onClose={() => setNotice(null)}
         message={notice}
       />
