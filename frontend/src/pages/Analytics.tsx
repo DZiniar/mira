@@ -67,7 +67,11 @@ export function Analytics() {
         title="Analytics"
         description="How conversations across the workspace grow over time: volume, message length, response time and the topics people bring."
         actions={
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}
+          >
             <Chip label="Sample data" size="small" variant="outlined" />
             <PeriodToggle
               value={period}

@@ -114,7 +114,7 @@ export function Hero({ onStart }: HeroProps) {
               spacing={2}
               sx={{ mt: 3, color: 'text.secondary', flexWrap: 'wrap', rowGap: 1 }}
             >
-              {['Free during beta', 'No credit card'].map((item) => (
+              {['No credit card', 'No setup'].map((item) => (
                 <Stack
                   key={item}
                   direction="row"

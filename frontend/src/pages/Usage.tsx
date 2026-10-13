@@ -455,49 +455,60 @@ export function Usage() {
             title={`Messages per ${bucketLabel}`}
             subtitle={`${formatNumber(totalMessages)} messages in the last ${periodCaption?.toLowerCase()}`}
           />
-          <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
-            <LegendDot color={colors[0]} label="Sent by you" />
-            <LegendDot color={colors[3]} label="Reply from Mira" />
-          </Stack>
-          <Box
-            role="img"
-            aria-label={`Stacked bar chart of sent and received messages per ${bucketLabel} for the selected period`}
-            sx={{ mt: 1, ...chartSx }}
-          >
-            <BarChart
-              skipAnimation={prefersReducedMotion()}
-              height={chartHeights.bar}
-              borderRadius={radii.subtle}
-              xAxis={[{ scaleType: 'band', data: labels }]}
-              yAxis={[{ width: 36 }]}
-              series={[
-                {
-                  label: 'Sent by you',
-                  data: series.map((point) => point.sent),
-                  color: colors[0],
-                  stack: 'messages',
-                },
-                {
-                  label: 'Reply from Mira',
-                  data: series.map((point) => point.received),
-                  color: colors[3],
-                  stack: 'messages',
-                },
-              ]}
-              grid={{ horizontal: true }}
-              hideLegend
-              margin={{ top: 16, right: 16, bottom: 32, left: 0 }}
-            />
-          </Box>
-          <Typography
-            variant="caption"
-            component="p"
-            sx={{ color: 'text.secondary', mt: 1.5 }}
-          >
-            {peakPoint
-              ? `Busiest ${bucketLabel}: ${bucketDateFormat.format(peakPoint.start)} · ${formatNumber(peakPoint.sent + peakPoint.received)} messages`
-              : 'No messages in this period yet.'}
-          </Typography>
+          {totalMessages === 0 ? (
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', mt: 2 }}
+            >
+              No messages in this period.
+            </Typography>
+          ) : (
+            <>
+              <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
+                <LegendDot color={colors[0]} label="Sent by you" />
+                <LegendDot color={colors[3]} label="Reply from Mira" />
+              </Stack>
+              <Box
+                role="img"
+                aria-label={`Stacked bar chart of sent and received messages per ${bucketLabel} for the selected period`}
+                sx={{ mt: 1, ...chartSx }}
+              >
+                <BarChart
+                  skipAnimation={prefersReducedMotion()}
+                  height={chartHeights.bar}
+                  borderRadius={radii.subtle}
+                  xAxis={[{ scaleType: 'band', data: labels }]}
+                  yAxis={[{ width: 36 }]}
+                  series={[
+                    {
+                      label: 'Sent by you',
+                      data: series.map((point) => point.sent),
+                      color: colors[0],
+                      stack: 'messages',
+                    },
+                    {
+                      label: 'Reply from Mira',
+                      data: series.map((point) => point.received),
+                      color: colors[3],
+                      stack: 'messages',
+                    },
+                  ]}
+                  grid={{ horizontal: true }}
+                  hideLegend
+                  margin={{ top: 16, right: 16, bottom: 32, left: 0 }}
+                />
+              </Box>
+              <Typography
+                variant="caption"
+                component="p"
+                sx={{ color: 'text.secondary', mt: 1.5 }}
+              >
+                {peakPoint
+                  ? `Busiest ${bucketLabel}: ${bucketDateFormat.format(peakPoint.start)} · ${formatNumber(peakPoint.sent + peakPoint.received)} messages`
+                  : 'No messages in this period yet.'}
+              </Typography>
+            </>
+          )}
         </SurfaceCard>
 
         <SurfaceCard sx={{ gridColumn: { lg: 'span 4' } }}>
@@ -604,31 +615,40 @@ export function Usage() {
             title={`Conversations per ${bucketLabel}`}
             subtitle={`${formatNumber(totalConversations)} started in the selected period`}
           />
-          <Box
-            role="img"
-            aria-label={`Line chart of conversations started per ${bucketLabel} for the selected period`}
-            sx={{ mt: 2, ...chartSx }}
-          >
-            <LineChart
-              skipAnimation={prefersReducedMotion()}
-              height={chartHeights.line}
-              xAxis={[{ scaleType: 'point', data: labels }]}
-              yAxis={[{ width: 40 }]}
-              series={[
-                {
-                  label: 'Conversations',
-                  data: series.map((point) => point.conversations),
-                  color: colors[0],
-                  area: true,
-                  showMark: false,
-                  curve: 'monotoneX',
-                },
-              ]}
-              grid={{ horizontal: true }}
-              hideLegend
-              margin={{ top: 16, right: 28, bottom: 32, left: 0 }}
-            />
-          </Box>
+          {totalConversations === 0 ? (
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', mt: 2 }}
+            >
+              No conversations in this period.
+            </Typography>
+          ) : (
+            <Box
+              role="img"
+              aria-label={`Line chart of conversations started per ${bucketLabel} for the selected period`}
+              sx={{ mt: 2, ...chartSx }}
+            >
+              <LineChart
+                skipAnimation={prefersReducedMotion()}
+                height={chartHeights.line}
+                xAxis={[{ scaleType: 'point', data: labels }]}
+                yAxis={[{ width: 40 }]}
+                series={[
+                  {
+                    label: 'Conversations',
+                    data: series.map((point) => point.conversations),
+                    color: colors[0],
+                    area: true,
+                    showMark: false,
+                    curve: 'monotoneX',
+                  },
+                ]}
+                grid={{ horizontal: true }}
+                hideLegend
+                margin={{ top: 16, right: 28, bottom: 32, left: 0 }}
+              />
+            </Box>
+          )}
         </SurfaceCard>
 
         <SurfaceCard sx={{ gridColumn: { lg: 'span 4' } }}>
