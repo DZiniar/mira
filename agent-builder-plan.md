@@ -1,49 +1,50 @@
-# Конструктор агентов — план реализации
+# Agent builder — implementation plan
 
-Статус: реализовано. `npm run lint` и `npm run build` проходят.
+Status: implemented. `npm run lint` and `npm run build` pass.
 
-Цель: пользователь создаёт своего агента в маркетплейсе — имя, иконка, инструкция,
-набор инструментов и стартовые подсказки — и сразу открывает с ним чат. Агент
-живёт в SQLite, принадлежит пользователю и работает на том же LangGraph-сервисе,
-что и встроенные агенты.
-
----
-
-## 1. Что получает пользователь
-
-1. `/dashboard/documents/agents` → кнопка **New agent**.
-2. Быстрое создание спрашивает имя, описание, иконку и набор тулов; агент
-   стартует как общий ассистент с дефолтным промптом и `web_search` по умолчанию.
-3. Сохранение → карточка появляется в разделе **Your agents**.
-4. **Open agent** → `/dashboard?agent=<id>` (и `/dashboard/documents/projects/:id/chat?agent=<id>`).
-5. В пустом чате — свои стартовые подсказки, в шапке и пузырях — своё имя.
-6. Меню карточки: Settings, Duplicate, Archive. Настройки — вкладки General /
-   Instructions / Tools.
-
-Встроенные агенты (Research Analyst, Document Analyst, Database Investigator)
-остаются как есть: их каталог в `AgentsPage.tsx`, профили в `agents.py`.
+Goal: the user creates an agent in the marketplace — name, icon, instruction,
+tool set and starter prompts — and immediately opens a chat with it. The agent
+lives in SQLite, belongs to the user and runs on the same LangGraph service as
+the built-in agents.
 
 ---
 
-## 2. Ключевые решения
+## 1. What the user gets
 
-| Вопрос | Решение | Почему |
+1. `/dashboard/documents/agents` → the **New agent** button.
+2. Quick creation asks for a name, description, icon and tool set; the agent
+   starts as a general assistant with the default prompt and `web_search` by
+   default.
+3. Save → the card appears in the **Your agents** section.
+4. **Open agent** → `/dashboard?agent=<id>` (and `/dashboard/documents/projects/:id/chat?agent=<id>`).
+5. An empty chat shows its starter prompts; the header and bubbles show its name.
+6. Card menu: Settings, Duplicate, Archive. Settings — General /
+   Instructions / Tools tabs.
+
+Built-in agents (Research Analyst, Document Analyst, Database Investigator)
+stay as they are: their catalog in `AgentsPage.tsx`, profiles in `agents.py`.
+
+---
+
+## 2. Key decisions
+
+| Question | Decision | Why |
 | --- | --- | --- |
-| Где живут встроенные агенты | Остаются в коде: `AgentsPage.tsx` + `PROFILES` в `agents.py` | Ноль миграций, старые ветки и `?agent=analyst` работают как раньше |
-| Где живут кастомные | Таблица `user_agents` в SQLite, API `/api/agents` | Владелец, права, список — на сервере |
-| Как Python узнаёт конфиг | Конфиг едет в `POST /run` полем `agentConfig` | Node — источник правды; Python не читает auth-БД |
-| Формат id | `ua_` + `randomUUID()` (39 символов) | Не пересекается с встроенными id, влезает в текущий лимит `max(40)` |
-| Удаление | Soft delete: `archived_at` | Старые диалоги продолжают работать и показывать имя |
-| Правки промпта | Применяются к существующим веткам со следующего сообщения | Конфиг читается на каждый run; версионирование не нужно |
-| Инструменты | Allowlist id на сервере, никаких имён функций от клиента | Клиент не может включить произвольный тул |
-| Валидация в Python | Повторная: id из allowlist, лимиты длины | Node можно обойти только через прямой вызов сервиса, но он закрыт токеном |
-| Mock-режим | Отдельная заглушка, называет агента и его тулы | Демо без ключа не падает |
+| Where built-in agents live | Stay in code: `AgentsPage.tsx` + `PROFILES` in `agents.py` | Zero migrations, old threads and `?agent=analyst` work as before |
+| Where custom agents live | `user_agents` table in SQLite, `/api/agents` API | Owner, permissions, list — on the server |
+| How Python learns the config | The config travels in `POST /run` in the `agentConfig` field | Node is the source of truth; Python does not read the auth DB |
+| Id format | `ua_` + `randomUUID()` (39 characters) | Does not collide with built-in ids, fits the current `max(40)` limit |
+| Deletion | Soft delete: `archived_at` | Old conversations keep working and showing the name |
+| Prompt edits | Apply to existing threads from the next message | The config is read on every run; versioning is unnecessary |
+| Tools | Allowlist of ids on the server, no function names from the client | The client cannot enable an arbitrary tool |
+| Validation in Python | Repeated: id from the allowlist, length limits | Node can only be bypassed through a direct service call, which is closed by a token |
+| Mock mode | A separate stub that names the agent and its tools | The demo without a key does not break |
 
-Отдельный роут страницы не нужен: редактор — диалог на маркетплейсе.
+A separate page route is not needed: the editor is a dialog in the marketplace.
 
 ---
 
-## 3. Модель данных
+## 3. Data model
 
 `backend/user-agent-store.ts`:
 
@@ -69,20 +70,20 @@ CREATE INDEX IF NOT EXISTS user_agents_user_active
   ON user_agents (user_id, archived_at);
 ```
 
-`tools` и `starters` — JSON-текст, как `chat_messages.charts`; парсить с проверкой
-формы, битую строку считать пустым массивом.
+`tools` and `starters` are JSON text, like `chat_messages.charts`; parse with shape
+validation, and treat a broken string as an empty array.
 
-`initUserAgentsSchema()` вызывается в `backend/index.ts` рядом с `initChatSchema()`
-и `initProjectsSchema()`, и в `backend/migrate.ts`.
+`initUserAgentsSchema()` is called in `backend/index.ts` next to `initChatSchema()`
+and `initProjectsSchema()`, and in `backend/migrate.ts`.
 
 ---
 
-## 4. Контракт API
+## 4. API contract
 
-Все роуты под `sessionMiddleware + requireSession`, монтируются в `app.ts`
-как `/api/agents`.
+All routes are under `sessionMiddleware + requireSession`, mounted in `app.ts`
+as `/api/agents`.
 
-### Типы
+### Types
 
 ```ts
 export type AgentToolId =
@@ -107,23 +108,22 @@ export type UserAgent = {
 }
 ```
 
-`user_id` наружу не отдаётся никогда.
+`user_id` is never exposed.
 
-### Роуты
+### Routes
 
-| Метод | Путь | Тело | Ответ |
+| Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/api/agents` | — | `{ agents: UserAgent[] }`, только активные |
+| GET | `/api/agents` | — | `{ agents: UserAgent[] }`, active only |
 | POST | `/api/agents` | `{ name, description?, icon?, systemPrompt, tools, starters? }` | `201 UserAgent` |
-| GET | `/api/agents/:id` | — | `UserAgent` или 404 (включая архивный) |
-| PATCH | `/api/agents/:id` | частичное тело | `UserAgent` |
+| GET | `/api/agents/:id` | — | `UserAgent` or 404 (including archived) |
+| PATCH | `/api/agents/:id` | partial body | `UserAgent` |
 | DELETE | `/api/agents/:id` | — | `{ archived: true }` |
 
-Коды: `400` — валидация, `404` — чужой или отсутствующий, `409` — лимит или
-дубль имени, `422` — неизвестный tool id (на всякий случай, если валидация
-пропустила).
+Codes: `400` — validation, `404` — someone else's or missing, `409` — limit or
+duplicate name, `422` — unknown tool id (just in case validation let it through).
 
-### Zod-схема (одна, из неё же лимиты)
+### Zod schema (one, limits come from it too)
 
 ```ts
 const agentBody = z.object({
@@ -138,57 +138,58 @@ const agentBody = z.object({
 
 `POST /api/chat/messages`:
 
-- `agentId` остаётся `z.string().trim().min(1).max(40)`.
-- Для новой ветки: id с префиксом `ua_` обязан существовать, принадлежать
-  пользователю и быть неархивным, иначе `400 Unknown agent.`
-- Для существующей ветки конфиг читается по `thread.agentId`, архивный тоже.
+- `agentId` remains `z.string().trim().min(1).max(40)`.
+- For a new thread: an id with the `ua_` prefix must exist, belong to the
+  user and be non-archived, otherwise `400 Unknown agent.`
+- For an existing thread the config is read by `thread.agentId`, including an
+  archived one.
 
 ---
 
-## 5. Реестр инструментов
+## 5. Tool registry
 
-Один список id на обе стороны. Node и Python дублируют его так же, как уже
-дублируются статусы и формы событий: менять синхронно.
+One list of ids on both sides. Node and Python duplicate it just like statuses
+and event shapes are already duplicated: change them in sync.
 
-| id | Подпись в UI | Python-набор | Примечание |
+| id | UI label | Python set | Note |
 | --- | --- | --- | --- |
-| `web_search` | Web search | `search_web` из `WEB_TOOLS` | SearXNG |
-| `fetch_page` | Page fetch | `fetch_page` из `WEB_TOOLS` | |
-| `calculate` | Calculator | `CALCULATOR_TOOLS` | безопасный AST |
-| `charts` | Charts | `CHART_TOOLS` | `render_chart`, проверка чисел остаётся |
-| `sql` | SQL query | `DATABASE_TOOLS` | три демо-базы, read-only |
-| `documents` | Project documents | `build_document_tools(...)` | только если есть `knowledge` |
+| `web_search` | Web search | `search_web` from `WEB_TOOLS` | SearXNG |
+| `fetch_page` | Page fetch | `fetch_page` from `WEB_TOOLS` | |
+| `calculate` | Calculator | `CALCULATOR_TOOLS` | safe AST |
+| `charts` | Charts | `CHART_TOOLS` | `render_chart`, number validation remains |
+| `sql` | SQL query | `DATABASE_TOOLS` | three demo databases, read-only |
+| `documents` | Project documents | `build_document_tools(...)` | only if `knowledge` exists |
 
-Файлы:
+Files:
 
-- `frontend/src/lib/agent-tools.ts` — id, подпись, описание, иконка, предупреждение.
-- `agent-service/mira_agent/agents.py` — `TOOL_GROUPS` и сборка набора по id.
+- `frontend/src/lib/agent-tools.ts` — id, label, description, icon, warning.
+- `agent-service/mira_agent/agents.py` — `TOOL_GROUPS` and set assembly by id.
 
-Правила:
+Rules:
 
-- `documents` без проекта или без файлов: тул не подключается, в промпт
-  добавляется строка «No project documents are attached; ask the user to add
-  files» — агент не выдумывает цитаты.
-- `web_search` без `fetch_page` — только поиск.
-- Комбинации разрешены любые; `sql` и `web_search` вместе не конфликтуют.
-- `charts` не включает сам `calculate`; это отдельный тул.
+- `documents` without a project or without files: the tool is not attached, and
+  the line "No project documents are attached; ask the user to add files" is
+  added to the prompt — the agent does not invent citations.
+- `web_search` without `fetch_page` — search only.
+- Any combination is allowed; `sql` and `web_search` do not conflict.
+- `charts` does not include `calculate` itself; that is a separate tool.
 
 ---
 
-## 6. Поток запроса
+## 6. Request flow
 
 ```
 Browser POST /api/chat/messages { agentId: "ua_…", message, … }
-  → chat.ts: сессия, бюджет, ветка
-  → если agentId начинается с "ua_": getUserAgentForRun(userId, id)
-      нет / чужой → 400
+  → chat.ts: session, budget, thread
+  → if agentId starts with "ua_": getUserAgentForRun(userId, id)
+      missing / someone else's → 400
   → runAgent({ …, agentId, agentConfig: { name, prompt, tools } })
   → agent-client.ts: POST /run { …, agentConfig }
   → app.py: custom_profile(...) → tools + composed prompt → LangGraph
-  → NDJSON status/text/chart/usage → обратно без изменений
+  → NDJSON status/text/chart/usage → back unchanged
 ```
 
-`backend/agent-protocol.ts`: в `AgentRunInput` добавить
+`backend/agent-protocol.ts`: add to `AgentRunInput`
 
 ```ts
 agentConfig?: {
@@ -198,18 +199,18 @@ agentConfig?: {
 } | null
 ```
 
-`backend/agent-client.ts` пробрасывает поле как есть.
+`backend/agent-client.ts` passes the field through as-is.
 
-`backend/agent.ts` (мок): ранний branch — если `agentConfig`, вернуть заготовку
-вида «**{name}** is a custom agent with … This reply is produced by the mock
-agent…», с теми же статусами и `usage.model = 'mock'`.
+`backend/agent.ts` (mock): an early branch — if `agentConfig` is present, return a
+stub like "**{name}** is a custom agent with … This reply is produced by the mock
+agent…", with the same statuses and `usage.model = 'mock'`.
 
 ---
 
-## 7. Сборка system prompt в Python
+## 7. Assembling the system prompt in Python
 
-Не копировать чужие профили. Вынести из текущих промптов переиспользуемые
-фрагменты и собрать кастомный:
+Do not copy other profiles. Extract reusable fragments from the current prompts
+and compose a custom one:
 
 ```python
 CUSTOM_BASE = (
@@ -219,257 +220,257 @@ CUSTOM_BASE = (
     "Never invent data, sources or citations."
 )
 
-# Добавляются только для включённых тулов, после пользовательской инструкции:
-WEB_GUIDANCE      # search/fetch: цитировать ссылками, не выдумывать страницы
-SQL_GUIDANCE      # схема перед запросом, один SELECT/WITH, read-only
-DOCUMENT_GUIDANCE # только по возвращённым пассажам, цитаты [file.md, part N]
-CHART_GUIDANCE    # существующая константа
-CALC_GUIDANCE     # считать через calculate, показывать выражение
+# Added only for enabled tools, after the user instruction:
+WEB_GUIDANCE      # search/fetch: cite links, do not invent pages
+SQL_GUIDANCE      # schema before query, one SELECT/WITH, read-only
+DOCUMENT_GUIDANCE # only from returned passages, citations [file.md, part N]
+CHART_GUIDANCE    # existing constant
+CALC_GUIDANCE     # compute through calculate, show the expression
 ```
 
-Порядок: `CUSTOM_BASE` → инструкция пользователя → блоки включённых тулов.
-Инструкция пользователя ограничена 8000 символами и не может отменить
-allowlist: тулы выбираются только по `agentConfig.tools`.
+Order: `CUSTOM_BASE` → user instruction → blocks for enabled tools.
+The user instruction is limited to 8000 characters and cannot override the
+allowlist: tools are selected only by `agentConfig.tools`.
 
-Рефакторинг встроенных промптов — аккуратно, без изменения смысла; если
-рискованно, блоки guidance просто дублируются текстом в `custom_profile`.
+Refactoring the built-in prompts — carefully, without changing meaning; if
+risky, the guidance blocks are simply duplicated as text in `custom_profile`.
 
 ---
 
-## 8. Изменения по файлам
+## 8. Changes by file
 
 ### Backend
 
-| Файл | Что |
+| File | What |
 | --- | --- |
-| `backend/user-agent-store.ts` | **новый**: схема, CRUD, лимиты, парсинг JSON-полей |
-| `backend/routes/agents.ts` | **новый**: пять роутов, zod, ownership |
-| `backend/app.ts` | `app.route('/api/agents', agentRoutes)` после guard |
+| `backend/user-agent-store.ts` | **new**: schema, CRUD, limits, JSON field parsing |
+| `backend/routes/agents.ts` | **new**: five routes, zod, ownership |
+| `backend/app.ts` | `app.route('/api/agents', agentRoutes)` after the guard |
 | `backend/index.ts` | `initUserAgentsSchema()` |
 | `backend/migrate.ts` | `initUserAgentsSchema()` |
 | `backend/agent-protocol.ts` | `AgentRunInput.agentConfig` |
-| `backend/agent-client.ts` | передать `agentConfig` в `/run` |
-| `backend/agent.ts` | мок-ветка для кастомного агента |
-| `backend/routes/chat.ts` | загрузка конфига, валидация нового `agentId`, проброс |
-| `backend/chat-store.ts` | `agentName` в summary/detail через `LEFT JOIN user_agents` |
+| `backend/agent-client.ts` | pass `agentConfig` to `/run` |
+| `backend/agent.ts` | mock branch for a custom agent |
+| `backend/routes/chat.ts` | config loading, new `agentId` validation, pass-through |
+| `backend/chat-store.ts` | `agentName` in summary/detail via `LEFT JOIN user_agents` |
 
-`agentName` в ответах ветки: для кастомного id — имя из `user_agents` (включая
-архивные), для встроенных — `null`, клиент берёт свою статическую карту. Это
-чинит шапку, сайдбар и публичную share-страницу без запроса списка агентов.
+`agentName` in thread responses: for a custom id — the name from `user_agents`
+(including archived), for built-ins — `null`, and the client uses its static map.
+This fixes the header, sidebar and public share page without an agent list request.
 
 ### Frontend
 
-| Файл | Что |
+| File | What |
 | --- | --- |
-| `frontend/src/lib/agent-tools.ts` | **новый**: реестр id → подпись/иконка/описание |
-| `frontend/src/lib/agent-icons.ts` | **новый**: id иконки → MUI-компонент |
-| `frontend/src/lib/user-agents.ts` | **новый**: fetch/create/update/archive + `useUserAgents()` |
-| `frontend/src/components/documents/AgentCard.tsx` | слот действий, бейдж Custom, иконка по id; встроенные не меняются |
-| `frontend/src/lib/agent-templates.ts` | **новый**: дефолтный промпт и шаблоны Researcher / Document reader / SQL |
-| `frontend/src/components/documents/AgentCreateDialog.tsx` | **новый**: имя, описание, иконка; дефолтные промпт и тул |
-| `frontend/src/components/documents/AgentSettingsDialog.tsx` | **новый**: вкладки General / Instructions / Tools, валидация, превью |
-| `frontend/src/components/documents/AgentIconPicker.tsx` | **новый**: общая сетка иконок |
-| `frontend/src/pages/documents/AgentsPage.tsx` | кнопка New agent, разделы Built-in / Your agents, меню карточки |
-| `frontend/src/pages/Dashboard.tsx` | резолв кастомного агента, `starters`, имя |
-| `frontend/src/components/chat/ChatThread.tsx` | проп `starters` вместо вызова `starterPromptsFor` внутри |
+| `frontend/src/lib/agent-tools.ts` | **new**: id → label/icon/description registry |
+| `frontend/src/lib/agent-icons.ts` | **new**: icon id → MUI component |
+| `frontend/src/lib/user-agents.ts` | **new**: fetch/create/update/archive + `useUserAgents()` |
+| `frontend/src/components/documents/AgentCard.tsx` | action slot, Custom badge, icon by id; built-ins unchanged |
+| `frontend/src/lib/agent-templates.ts` | **new**: default prompt and Researcher / Document reader / SQL templates |
+| `frontend/src/components/documents/AgentCreateDialog.tsx` | **new**: name, description, icon; default prompt and tool |
+| `frontend/src/components/documents/AgentSettingsDialog.tsx` | **new**: General / Instructions / Tools tabs, validation, preview |
+| `frontend/src/components/documents/AgentIconPicker.tsx` | **new**: shared icon grid |
+| `frontend/src/pages/documents/AgentsPage.tsx` | New agent button, Built-in / Your agents sections, card menu |
+| `frontend/src/pages/Dashboard.tsx` | custom agent resolution, `starters`, name |
+| `frontend/src/components/chat/ChatThread.tsx` | `starters` prop instead of calling `starterPromptsFor` inside |
 | `frontend/src/lib/agent-starters.ts` | `startersForCustomAgent(strings)` |
-| `frontend/src/lib/agents.ts` | не возвращать `ua_…` как имя, отдать `null` |
-| `frontend/src/lib/chat-threads.ts` | тип `agentName?: string | null` |
+| `frontend/src/lib/agents.ts` | do not return `ua_…` as a name, return `null` |
+| `frontend/src/lib/chat-threads.ts` | `agentName?: string | null` type |
 
 ### Agent service
 
-| Файл | Что |
+| File | What |
 | --- | --- |
-| `agent-service/mira_agent/agents.py` | `AgentToolId`, `TOOL_GROUPS`, `custom_profile()`, guidance-блоки |
-| `agent-service/mira_agent/app.py` | `RunRequest.agentConfig`, сборка tools/prompt в `run_agent` |
-| `agent-service/mira_agent/app.py` | валидация: неизвестный id → 422, prompt > 8000 → 422 |
+| `agent-service/mira_agent/agents.py` | `AgentToolId`, `TOOL_GROUPS`, `custom_profile()`, guidance blocks |
+| `agent-service/mira_agent/app.py` | `RunRequest.agentConfig`, tools/prompt assembly in `run_agent` |
+| `agent-service/mira_agent/app.py` | validation: unknown id → 422, prompt > 8000 → 422 |
 
-Документы: `README.md` (структура, статус), `agent.md` (новый пункт в «Ключевые
-решения»).
+Docs: `README.md` (structure, status), `agent.md` (a new item in "Key
+decisions").
 
 ---
 
 ## 9. UI
 
-### Маркетплейс
+### Marketplace
 
 ```
 Agent marketplace                    [New agent]
 Built-in agents
-[3 существующие карточки]
+[3 existing cards]
 Your agents
-[карточки кастомных]  или  [dashed empty state + Create]
+[custom cards]  or  [dashed empty state + Create]
 ```
 
-- Карточка кастомного: иконка, overline `N tools · Custom`, имя, описание, чипы,
-  кнопка Open agent, IconButton `⋮` → Edit / Duplicate / Archive.
-- Archive — подтверждение в `Dialog` с текстом: «Old conversations keep working;
-  the agent leaves the marketplace.»
-- Пустое состояние: заголовок, 3 пункта (свой промпт, свои тулы, свои подсказки),
-  кнопка Create agent.
+- Custom card: icon, overline `N tools · Custom`, name, description, chips,
+  Open agent button, `⋮` IconButton → Edit / Duplicate / Archive.
+- Archive — confirmation in a `Dialog` with the text: "Old conversations keep working;
+  the agent leaves the marketplace."
+- Empty state: heading, 3 points (own prompt, own tools, own prompts),
+  Create agent button.
 
-### Создание (Dialog, fullScreen на `xs`)
+### Creation (Dialog, fullScreen on `xs`)
 
-- name (2–40), description (0–200), иконка (12 вариантов, ToggleButtonGroup);
-- больше ничего не спрашиваем: агент получает `defaultAgentPrompt` и
-  `web_search`, инструкции и тулы настраиваются позже;
-- подсказка в диалоге: «Instructions, tools and starter prompts can be set up
-  later in the agent settings»;
-- Enter в поле имени отправляет форму, ошибка API остаётся в диалоге.
+- name (2–40), description (0–200), icon (12 options, ToggleButtonGroup);
+- nothing else is asked: the agent gets `defaultAgentPrompt` and
+  `web_search`; instructions and tools are configured later;
+- a hint in the dialog: "Instructions, tools and starter prompts can be set up
+  later in the agent settings";
+- Enter in the name field submits the form, an API error stays in the dialog.
 
-### Настройки (Dialog, fullScreen на `xs`, вкладки)
+### Settings (Dialog, fullScreen on `xs`, tabs)
 
 General:
-- name, description, иконка;
-- до 4 стартовых подсказок (добавить/удалить, лимит 120).
+- name, description, icon;
+- up to 4 starter prompts (add/remove, limit 120).
 
 Instructions:
-- textarea 20–8000, счётчик символов;
-- 3 шаблона: Researcher / Document reader / SQL analyst — подставляют готовый
-  текст, набор тулов и иконку (можно менять);
-- подсказка: «Пиши задачу и правила. Тон, формат ответа, чего не делать.»
+- textarea 20–8000, character counter;
+- 3 templates: Researcher / Document reader / SQL analyst — they fill in ready
+  text, tool set and icon (editable);
+- hint: "Write the task and the rules. Tone, reply format, what not to do."
 
 Tools:
-- карточки-чекбоксы с описанием и иконкой;
-- `documents` с бейджем «Requires a project»;
-- `sql` с подписью «Read-only demo databases».
+- checkbox cards with a description and icon;
+- `documents` with a "Requires a project" badge;
+- `sql` with the label "Read-only demo databases".
 
-Справа — живое превью карточки (на мобильном скрыто за той же колонкой).
-Низ диалога: Cancel / Save changes. Save активен только при валидности всех
-вкладок. Ошибка API — `Alert` в диалоге, форма не закрывается. Успех — snackbar
-и обновлённый список.
+On the right — a live card preview (hidden on mobile behind the same column).
+Dialog bottom: Cancel / Save changes. Save is enabled only when all tabs are
+valid. An API error — an `Alert` in the dialog, the form does not close. Success — a
+snackbar and an updated list.
 
-Доступность: фокус в первом поле при открытии, `aria-labelledby` на заголовке,
-вкладки с `role="tabpanel"` и `aria-controls`, ошибки связаны с полями,
-иконки-кнопки с `aria-label`.
+Accessibility: focus in the first field on open, `aria-labelledby` on the heading,
+tabs with `role="tabpanel"` and `aria-controls`, errors associated with fields,
+icon buttons with `aria-label`.
 
-### Чат
+### Chat
 
-- `Dashboard` получает список агентов (`useUserAgents`) и резолвит `agentId`:
-  кастомный → имя, стартеры и иконка из конфига; встроенный → как сейчас.
-- Пустой чат: стартеры кастомного, иначе общий набор.
-- Шапка и подпись ассистента: `thread.agentName ?? custom?.name ?? agentName(id) ?? 'Mira'`.
-- `agentName()` для id с `ua_` возвращает `null`, чтобы uuid не попадал в UI.
+- `Dashboard` gets the agent list (`useUserAgents`) and resolves `agentId`:
+  custom → name, starters and icon from the config; built-in → as now.
+- Empty chat: custom starters, otherwise the general set.
+- Header and assistant label: `thread.agentName ?? custom?.name ?? agentName(id) ?? 'Mira'`.
+- `agentName()` for a `ua_` id returns `null` so the uuid never reaches the UI.
 
 ---
 
-## 10. Валидация и лимиты
+## 10. Validation and limits
 
-| Поле | Лимит | Где |
+| Field | Limit | Where |
 | --- | --- | --- |
-| Агентов на пользователя | 12 активных | `POST`, 409 |
-| Имя | 2–40, уникально среди активных (без регистра) | `POST/PATCH`, 409 |
-| Описание | ≤ 200 | zod |
+| Agents per user | 12 active | `POST`, 409 |
+| Name | 2–40, unique among active (case-insensitive) | `POST/PATCH`, 409 |
+| Description | ≤ 200 | zod |
 | Prompt | 20–8000 | zod + Python |
-| Инструментов | 1–6 | zod + Python |
-| Стартеров | 0–4, каждый 3–120 | zod |
-| `message` | 1–4000 | уже есть |
+| Tools | 1–6 | zod + Python |
+| Starters | 0–4, each 3–120 | zod |
+| `message` | 1–4000 | already exists |
 
-Лимиты держать в `backend/user-agent-store.ts` и импортировать в роут, чтобы не
-расходились. Python-лимиты — независимые константы в `agents.py`.
+Keep the limits in `backend/user-agent-store.ts` and import them into the route so
+they do not diverge. Python limits are independent constants in `agents.py`.
 
 ---
 
-## 11. Краевые случаи
+## 11. Edge cases
 
-| Случай | Поведение |
+| Case | Behavior |
 | --- | --- |
-| Агент архивирован | Из маркетплейса исчезает; старые ветки работают; новая ветка с его id → 400 |
-| Агент отредактирован | Следующее сообщение в любой ветке идёт с новым промптом |
-| Чужой id в `?agent=` | Игнорируется, чат открывается как общий |
-| Чужой id в API | 404, не 403 (не раскрываем существование) |
-| `documents` без проекта | Тул не подключён, агент честно говорит, что файлов нет |
-| `documents` в проекте с пустыми файлами | То же |
-| Mock-режим | Заглушка с именем агента, без тулов |
-| Бюджет превышен | 402 до создания ветки, как сейчас |
-| Share-страница | Имя агента из `agentName` в ответе `/api/shared/:token` |
-| Regenerate | Конфиг тот же, история не дублируется |
-| Удаление пользователя | `user_agents` живут отдельно; при желании — каскад позже |
+| Agent archived | Disappears from the marketplace; old threads work; a new thread with its id → 400 |
+| Agent edited | The next message in any thread uses the new prompt |
+| Someone else's id in `?agent=` | Ignored, the chat opens as a general one |
+| Someone else's id in the API | 404, not 403 (do not reveal existence) |
+| `documents` without a project | The tool is not attached, the agent honestly says there are no files |
+| `documents` in a project with empty files | Same |
+| Mock mode | A stub with the agent name, without tools |
+| Budget exceeded | 402 before creating a thread, as now |
+| Share page | The agent name from `agentName` in the `/api/shared/:token` response |
+| Regenerate | The config is the same, history is not duplicated |
+| User deletion | `user_agents` live separately; a cascade can be added later if desired |
 
 ---
 
-## 12. Безопасность
+## 12. Security
 
-- Инструменты выбираются только по allowlist id; тело запроса не содержит имён
-  функций, схем или кода.
-- Владелец проверяется на каждом run по сессии, а не по телу запроса.
-- `sql` остаётся read-only: `mode=ro`, `PRAGMA query_only`, один `SELECT`/`WITH`.
-- `documents` по-прежнему требует `ownsProject` и лимиты `AGENT_KNOWLEDGE_*`.
-- Промпт пользователя — данные, не код; в HTML не рендерится, только через
-  существующий Markdown-рендер.
-- Внешний вызов Python-сервиса закрыт `AGENT_SERVICE_TOKEN` / loopback.
-- Секреты и `user_id` не попадают в ответы API и в промпт.
-- Длины ограничены до отправки в модель — защита от раздувания стоимости.
+- Tools are selected only by allowlist id; the request body contains no function
+  names, schemas or code.
+- The owner is checked on every run from the session, not from the request body.
+- `sql` remains read-only: `mode=ro`, `PRAGMA query_only`, one `SELECT`/`WITH`.
+- `documents` still requires `ownsProject` and the `AGENT_KNOWLEDGE_*` limits.
+- The user prompt is data, not code; it is not rendered as HTML, only through
+  the existing Markdown renderer.
+- External calls to the Python service are closed by `AGENT_SERVICE_TOKEN` / loopback.
+- Secrets and `user_id` do not appear in API responses or in the prompt.
+- Lengths are limited before sending to the model — protection against cost inflation.
 
 ---
 
-## 13. Тестирование
+## 13. Testing
 
-Автотестов в проекте нет, поэтому чек-лист ручной + `npm run lint` и
-`npm run build`.
+There are no automated tests in the project, so the checklist is manual plus
+`npm run lint` and `npm run build`.
 
-Создание и права:
-- [ ] создать агента, увидеть в Your agents, открыть чат;
-- [ ] пустое имя / имя 41 символ / 0 тулов / 7 тулов → ошибки;
-- [ ] 13-й агент → 409;
-- [ ] дубль имени → 409;
-- [ ] чужой агент по прямому id → 404;
-- [ ] archive скрывает карточку, старая ветка открывается и отвечает.
+Creation and permissions:
+- [ ] create an agent, see it in Your agents, open the chat;
+- [ ] empty name / 41-character name / 0 tools / 7 tools → errors;
+- [ ] 13th agent → 409;
+- [ ] duplicate name → 409;
+- [ ] someone else's agent by direct id → 404;
+- [ ] archive hides the card, an old thread opens and replies.
 
-Работа агента (live):
-- [ ] кастомный с `web_search` реально ищет, статус `searching`;
-- [ ] `sql` реально выполняет запрос, статус `querying`, график рисуется;
-- [ ] `documents` в проекте цитирует `[file.md, part N]`;
-- [ ] `documents` вне проекта не выдумывает цитаты;
-- [ ] `charts` без `calculate` не даёт непроверенных чисел;
-- [ ] `calculate` считает;
-- [ ] стрим, отмена, regenerate, сохранение и перезагрузка ветки;
-- [ ] mock-режим отвечает и не тратит токены.
+Agent behavior (live):
+- [ ] a custom agent with `web_search` actually searches, `searching` status;
+- [ ] `sql` actually runs a query, `querying` status, a chart is drawn;
+- [ ] `documents` in a project cites `[file.md, part N]`;
+- [ ] `documents` outside a project does not invent citations;
+- [ ] `charts` without `calculate` does not produce unchecked numbers;
+- [ ] `calculate` computes;
+- [ ] streaming, cancellation, regenerate, saving and reloading a thread;
+- [ ] mock mode replies and does not spend tokens.
 
 UI:
-- [ ] мобильный диалог на весь экран, поля не срезаны;
-- [ ] клавиатура: Tab по шагам, Enter не отправляет форму случайно;
-- [ ] `prefers-reduced-motion` не ломает появление карточек;
-- [ ] тёмная тема: чипы, превью, ошибки читаемы;
-- [ ] share-страница показывает имя агента.
+- [ ] the mobile dialog is full screen, fields are not clipped;
+- [ ] keyboard: Tab through the steps, Enter does not submit the form accidentally;
+- [ ] `prefers-reduced-motion` does not break card appearance;
+- [ ] dark theme: chips, preview, errors are readable;
+- [ ] the share page shows the agent name.
 
 ---
 
-## 14. Этапы
+## 14. Stages
 
-| Этап | Работа | Оценка |
+| Stage | Work | Estimate |
 | --- | --- | --- |
-| 1 | `user-agent-store.ts`, схема, CRUD, лимиты, `routes/agents.ts`, монтаж | 0.5–1 день |
-| 2 | Python: `agentConfig`, реестр тулов, сборка промпта, валидация | 0.5–1 день |
-| 3 | `chat.ts` + `agent.ts` + `agent-client.ts`: загрузка конфига, мок, ошибки | 0.5 дня |
-| 4 | Маркетплейс: разделы, кнопка, карточка с меню, пустое состояние | 0.5–1 день |
-| 5 | Редактор: Stepper, форма, иконки, тулы, стартеры, превью | 1–2 дня |
-| 6 | Чат: имя, стартеры, deep link, share; `agentName` в ответах | 0.5–1 день |
-| 7 | Полировка, документация, чек-лист | 0.5 дня |
+| 1 | `user-agent-store.ts`, schema, CRUD, limits, `routes/agents.ts`, mounting | 0.5–1 day |
+| 2 | Python: `agentConfig`, tool registry, prompt assembly, validation | 0.5–1 day |
+| 3 | `chat.ts` + `agent.ts` + `agent-client.ts`: config loading, mock, errors | 0.5 day |
+| 4 | Marketplace: sections, button, card with menu, empty state | 0.5–1 day |
+| 5 | Editor: Stepper, form, icons, tools, starters, preview | 1–2 days |
+| 6 | Chat: name, starters, deep link, share; `agentName` in responses | 0.5–1 day |
+| 7 | Polish, documentation, checklist | 0.5 day |
 
-Итого: ~4–6 рабочих дней.
+Total: ~4–6 working days.
 
-Порядок важен: 1–3 дают рабочий API, который можно проверить curl-ом до UI.
+Order matters: 1–3 give a working API that can be checked with curl before the UI.
 
 ---
 
-## 15. Что не входит
+## 15. Out of scope
 
-- Публичные и шаринг агентов между пользователями.
-- Версионирование промпта и откат.
-- Выбор модели на агента (сейчас `AGENT_MODEL` общий).
-- Параметры тулов и кастомные HTTP-тулы.
-- Совместное редактирование и командные агенты.
-- Restore архивного агента (можно добавить позже одним роутом).
+- Public agents and sharing agents between users.
+- Prompt versioning and rollback.
+- Model selection per agent (`AGENT_MODEL` is currently shared).
+- Tool parameters and custom HTTP tools.
+- Collaborative editing and team agents.
+- Restoring an archived agent (can be added later with one route).
 
 ---
 
 ## 16. Definition of done
 
-- Пользователь создаёт агента из UI без перезагрузки страницы.
-- Агент появляется в маркетплейсе и открывается в чате по `?agent=`.
-- В чате работают выбранные тулы, статусы, графики и сохранение истории.
-- Встроенные агенты, старые ветки, share и экспорт не сломаны.
-- Чужой агент недоступен; лимиты и длины соблюдаются на обеих сторонах.
-- `npm run lint` и `npm run build` проходят.
-- README и `agent.md` описывают новую фичу.
+- The user creates an agent from the UI without reloading the page.
+- The agent appears in the marketplace and opens in chat via `?agent=`.
+- The selected tools, statuses, charts and history saving work in the chat.
+- Built-in agents, old threads, share and export are not broken.
+- Someone else's agent is inaccessible; limits and lengths are enforced on both sides.
+- `npm run lint` and `npm run build` pass.
+- README and `agent.md` describe the new feature.

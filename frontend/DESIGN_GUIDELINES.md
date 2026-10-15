@@ -1,255 +1,255 @@
-# Mira (demo1) — гайдлайны интерфейса
+# Mira (demo1) — interface guidelines
 
-Гайдлайны для `frontend/src`. Основа — существующая тема (`theme.ts`) и модуль движения (`lib/motion.ts`); ниже правила их применения и список найденных нарушений.
+Guidelines for `frontend/src`. The basis is the existing theme (`theme.ts`) and the motion module (`lib/motion.ts`); below are the rules for applying them and a list of violations found.
 
-Проект проверен по коду (все файлы `frontend/src`) и по скриншотам в светлой и тёмной теме, на 1440 и 390 px. Код не менялся.
-
----
-
-## 1. Принципы
-
-1. **Один источник значений.** Цвета, отступы, длительности и радиусы берутся из `theme.ts` и `lib/motion.ts`. Литералы в `sx` не допускаются, кроме размеров самой конкретной сущности (ширина сайдбара, высота графика).
-2. **Ничего лишнего на экране.** Каждый текст, логотип, подпись и сноска должны быть нужны для действия. Если элемент можно убрать без потери смысла — его убирают.
-3. **Движение объясняет изменение, а не украшает.** Анимируется только то, что сменяет другое содержимое. Постоянные части интерфейса не анимируются.
-4. **Одно отношение — одно значение.** Если два места означают одно и то же (заголовок карточки, отступ заголовка от содержимого), значения в них совпадают.
+The project was reviewed against the code (all `frontend/src` files) and screenshots in light and dark themes, at 1440 and 390 px. The code was not changed.
 
 ---
 
-## 2. Токены
+## 1. Principles
 
-### 2.1. Цвета
+1. **A single source of values.** Colors, spacing, durations and radii come from `theme.ts` and `lib/motion.ts`. Literals in `sx` are not allowed, except for the size of a specific entity (sidebar width, chart height).
+2. **Nothing extra on screen.** Every text, logo, label and footnote must be needed for an action. If an element can be removed without losing meaning, it is removed.
+3. **Motion explains a change, it does not decorate.** Only things that replace other content are animated. Persistent interface parts are not animated.
+4. **One relationship — one value.** If two places mean the same thing (a card heading, the gap between a heading and content), their values match.
 
-- Использовать роли темы: `text.primary`, `text.secondary`, `divider`, `action.hover`, `action.selected`, `primary.main` и производные `textAlpha(mode, a)`, `accentAlpha(mode, a)` из `theme.ts`.
-- Запрещены: `alpha(theme.palette.error.main, 0.12)` и другие альфы поверх ролей, hex и rgba вне `theme.ts`, синий `#0969da` как fallback в `index.css`.
-- Проверять контраст в тёмной теме: сейчас чип «+100%» на тёмном фоне не читается (`Usage.tsx`, `StatCard`), потому что для ошибочного состояния взят `alpha(error, 0.12)`.
+---
 
-### 2.2. Отступы
+## 2. Tokens
 
-Сетка кратна 4 px, базовые значения кратны 8 px (MUI-спейсинг: `1` = 8 px, `0.5` = 4 px).
+### 2.1. Colors
 
-| Отношение | Значение | MUI |
+- Use theme roles: `text.primary`, `text.secondary`, `divider`, `action.hover`, `action.selected`, `primary.main` and the derived `textAlpha(mode, a)`, `accentAlpha(mode, a)` from `theme.ts`.
+- Forbidden: `alpha(theme.palette.error.main, 0.12)` and other alphas over roles, hex and rgba outside `theme.ts`, the blue `#0969da` fallback in `index.css`.
+- Check contrast in dark mode: the "+100%" chip on a dark background is currently unreadable (`Usage.tsx`, `StatCard`) because `alpha(error, 0.12)` is used for the error state.
+
+### 2.2. Spacing
+
+The grid is a multiple of 4 px, base values are multiples of 8 px (MUI spacing: `1` = 8 px, `0.5` = 4 px).
+
+| Relationship | Value | MUI |
 | --- | --- | --- |
-| Иконка и её подпись, подпись под заголовком | 4 px | `0.5` |
-| Элементы одной строки, кнопки в ряду | 8 px | `1` |
-| Заголовок блока и его содержимое | 16 px | `2` |
-| Строки внутри карточки, поля формы | 16 px | `2` |
-| Между карточками, между разделами страницы | 24 px | `3` |
-| Заголовок страницы и её содержимое | 24 / 32 px | `{ xs: 3, md: 4 }` |
-| Внутренние отступы страницы и карточки | 24 / 32 px | `{ xs: 3, md: 4 }` |
-| Компактная карточка (KPI, карточка сетки) | 20 / 24 px | `{ xs: 2.5, md: 3 }` |
+| Icon and its label, label under a heading | 4 px | `0.5` |
+| Items on one row, buttons in a row | 8 px | `1` |
+| Block heading and its content | 16 px | `2` |
+| Rows inside a card, form fields | 16 px | `2` |
+| Between cards, between page sections | 24 px | `3` |
+| Page heading and its content | 24 / 32 px | `{ xs: 3, md: 4 }` |
+| Inner page and card padding | 24 / 32 px | `{ xs: 3, md: 4 }` |
+| Compact card (KPI, grid card) | 20 / 24 px | `{ xs: 2.5, md: 3 }` |
 
-Правила:
+Rules:
 
-- Значения `1.25`, `1.75`, `0.75`, `0.125` не используются. Исключение — оптическая поправка до 2 px с комментарием.
-- В одном контейнере отступ задаётся одним способом: либо `gap` / `spacing`, либо `mt` у детей. Смешивать нельзя.
-- `mb` у каждого ребёнка не используется, если родитель — `Stack` или grid с `gap`.
-- Отступы страницы одинаковые на всех страницах: `py: { xs: 3, md: 4 }` (сейчас `Dashboard.tsx` использует `xs: 2`).
-- Одинаковые сущности на соседних страницах имеют одинаковые отступы: карточка проекта и карточка агента, сетка проектов и сетка агентов.
+- The values `1.25`, `1.75`, `0.75`, `0.125` are not used. The exception is an optical correction of up to 2 px with a comment.
+- In one container spacing is set in one way: either `gap` / `spacing` or `mt` on children. Mixing is not allowed.
+- `mb` on every child is not used when the parent is a `Stack` or a grid with `gap`.
+- Page padding is the same on all pages: `py: { xs: 3, md: 4 }` (`Dashboard.tsx` currently uses `xs: 2`).
+- The same entities on neighboring pages have the same spacing: a project card and an agent card, a project grid and an agent grid.
 
-### 2.3. Типографика
+### 2.3. Typography
 
-| Роль | Вариант | Размер / вес |
+| Role | Variant | Size / weight |
 | --- | --- | --- |
-| Заголовок лендинга | `h1`, `h2` | по теме |
-| Заголовок страницы | `h3` | 1.375rem / 600 |
-| Заголовок карточки, диалога | `h4` | 1.125rem / 600 (добавить в тему) |
-| Заголовок элемента (карточка агента, строка панели) | `h5` | 1.0625rem / 600 (добавить в тему) |
-| Основной текст | `body1`, `body2` | по теме |
-| Надзаголовок | `overline` | по теме |
-| Второстепенная подпись | `caption` | по теме |
+| Landing heading | `h1`, `h2` | per theme |
+| Page heading | `h3` | 1.375rem / 600 |
+| Card, dialog heading | `h4` | 1.125rem / 600 (add to theme) |
+| Item heading (agent card, panel row) | `h5` | 1.0625rem / 600 (add to theme) |
+| Main text | `body1`, `body2` | per theme |
+| Overline | `overline` | per theme |
+| Secondary label | `caption` | per theme |
 
-- Запрещено писать `variant="h3"` вместе с `sx={{ fontSize: '1.125rem' }}`. Так делают 9 мест; после добавления `h4` и `h5` их заменяют на варианты.
-- Литералы `'0.9375rem'`, `'0.8125rem'`, `'1.75rem'` в `sx` заменяются вариантами. Для больших чисел KPI добавляется вариант `metric` (1.75rem / 600, табличные цифры).
-- Числа, которые сравнивают глазами, получают `fontVariantNumeric: 'tabular-nums'`.
+- It is forbidden to write `variant="h3"` together with `sx={{ fontSize: '1.125rem' }}`. Nine places do this; after adding `h4` and `h5` they are replaced with variants.
+- The literals `'0.9375rem'`, `'0.8125rem'`, `'1.75rem'` in `sx` are replaced with variants. For large KPI numbers a `metric` variant is added (1.75rem / 600, tabular figures).
+- Numbers that are compared by eye get `fontVariantNumeric: 'tabular-nums'`.
 
-### 2.4. Радиусы, тени, поверхности
+### 2.4. Radii, shadows, surfaces
 
-- Радиусы только из `radii` (`subtle`, `control`, `surface`, `panel`).
-- Тени только из `cardShadow`, `popShadow`, `floatShadow`.
-- Стандартная карточка: `border: 1px solid divider`, `borderRadius: radii.surface`, `backgroundColor: background.paper`, `boxShadow: cardShadow(mode)`. Это один общий стиль (см. раздел 6), а не семь копий.
-
----
-
-## 3. Раскладка
-
-- **Шапка страницы**: надзаголовок, `h1`, действия справа. Описание под заголовком необязательно; если есть — одна строка.
-- **Сетки**: KPI — 1 / 2 / 4 колонки; карточки — 1 / 2 / 3; графики — 8 + 4 колонок из 12. Одинаковые сетки на разных страницах описываются одним стилем.
-- **Графики**: одинаковые типы имеют одинаковую высоту на всех страницах (столбцы 300, линия 260, пончик 200); в чате — компактные значения из `MessageChart`.
-- **Панели страницы проекта**: не делить высоту поровну, если одна панель пуста. Панель файлов ограничивается по содержимому.
-- **Строка «подпись — переключатель»**: переключатель стоит рядом с подписью, а не у противоположного края карточки шириной 800 px. Ширина строки ограничивается (около 520 px) или подпись и переключатель идут в две колонки с фиксированным шагом.
-- **Списки и навигация**: высота строки 44 px, радиус `radii.control`, одинаковые состояния `selected` и `hover` у навигации, недавних диалогов и строк проекта.
-- **Лендинг**: все секции с двумя колонками используют одну сетку `4fr / 8fr` и один отступ между колонками; сейчас у FAQ `4fr / 7fr`, и край контента сдвигается на 30 px.
-- **Диалоги**: одинаковые поля (сейчас где-то `size="small"`, где-то нет), одинаковые отступы подвала (задать в теме `MuiDialogActions: { px: 3, pb: 2 }` и убрать локальные переопределения).
+- Radii only from `radii` (`subtle`, `control`, `surface`, `panel`).
+- Shadows only from `cardShadow`, `popShadow`, `floatShadow`.
+- Standard card: `border: 1px solid divider`, `borderRadius: radii.surface`, `backgroundColor: background.paper`, `boxShadow: cardShadow(mode)`. This is one shared style (see section 6), not seven copies.
 
 ---
 
-## 4. Тексты
+## 3. Layout
 
-### 4.1. Правила
-
-1. **Не описывать внутренности.** Пользователю не важно, откуда приходит ответ, где хранится история и как считает цена. Примеры на удаление: «Replies stream in as the API sends them», «Replies come from the agent», «Tokens are reported by the model with each reply; the price is the model's rate per million tokens».
-2. **Не повторять подпись.** Helper-текст поля не пересказывает его label; подпись переключателя не повторяет название строки; счётчик над списком не дублируется пустым состоянием («0 chats» над «No chats yet»).
-3. **Одна мысль — одно место.** Если правило уже объяснено в диалоге, оно не повторяется в карточке. Если кнопка есть в шапке страницы, пустое состояние её не дублирует.
-4. **Пустое состояние**: заголовок, одна строка пояснения, не более одного действия. Без списка из трёх преимуществ.
-5. **Сноски внизу страницы** не используются. Источник данных, если он важен, — в `title` у конкретного элемента или в бейдже («Sample data») рядом с заголовком.
-6. **Вводный абзац страницы** не пересказывает заголовок. «Manage the details of your Mira account» после «Settings» удаляется.
-7. **Служебные пометки** («demo project», «demo1») не показываются пользователям.
-8. **Описания не обрезаются многоточием.** Текст карточки пишется под доступные две строки; иначе карточка ломается («…with…», «…suppo…»).
-9. **Числа и единицы**: множественное число согласуется («1 tool», «1 chat»); у дельты есть единица («+3 days», «+0.2 msgs»); нулевая дельта рисуется нейтральным «0%» без стрелки.
-10. **Деньги**: в итогах два знака, суммы меньше цента — «<$0.01». Четыре знака — только в строках разбивки по моделям.
-
-### 4.2. Что сократить (по файлам)
-
-- `components/chat/ChatThread.tsx`: удалить предложение под «Ready when you are»; под композером оставить только «Type / for commands».
-- `components/chat/ChatThreadActions.tsx`: «Anyone with this link can read the conversation.» вместо двух предложений.
-- `pages/Usage.tsx`: удалить «vs. previous period» под каждой KPI (перенести в `title` чипа), обе сноски внизу и в карточке «Spending», предупреждение о 80% бюджета (повторяет чип и процент), повтор «Active days» и «Last activity» в карточке «Activity»; пустое состояние оставить одно.
-- `pages/Analytics.tsx`: «Sample data» — бейджем в шапке; удалить сноску внизу.
-- `pages/Settings.tsx`: удалить вводные предложения карточек «Appearance», «Agent», «Session», helper «Used in the workspace and in your account menu», подписи «Mock» и «Agent» у переключателей (они повторяют название строки), двойное пояснение выхода.
-- `pages/documents/AgentsPage.tsx`: вводная — одно предложение; пустое состояние «Your agents» — без кнопки (она уже в шапке) и без списка.
-- `components/documents/AgentCard.tsx`: убрать счётчик «N tools» над названием — список инструментов прямо под ним; «Read-only» не является инструментом.
-- `pages/documents/ProjectPage.tsx`: пустые состояния без пересказа кнопок и без списка расширений.
-- `components/documents/AgentToolPicker.tsx`, `AgentCreateDialog.tsx`, `AgentSettingsDialog.tsx`: удалить вводные абзацы, которые повторяют подпись поля.
-- `components/LandingFooter.tsx`, `pages/auth/AuthPageLayout.tsx`: удалить «demo project».
-- `sections/CtaBand.tsx`: убрать «Early access» и второе упоминание «free»; на лендинге «бесплатно» встречается пять раз.
-- `sections/HowItWorks.tsx`: шаг 01 «Sign in» обещает вход без регистрации, а по факту нужна учётная запись.
+- **Page header**: overline, `h1`, actions on the right. A description under the heading is optional; if present — one line.
+- **Grids**: KPI — 1 / 2 / 4 columns; cards — 1 / 2 / 3; charts — 8 + 4 of 12 columns. The same grids on different pages are described by one style.
+- **Charts**: the same types have the same height on all pages (bars 300, line 260, donut 200); in chat — compact values from `MessageChart`.
+- **Project page panels**: do not split the height equally when one panel is empty. The files panel is limited by its content.
+- **The "label — switch" row**: the switch sits next to the label, not at the opposite edge of an 800 px card. The row width is limited (about 520 px), or the label and switch go in two columns with a fixed step.
+- **Lists and navigation**: row height 44 px, `radii.control`, the same `selected` and `hover` states for navigation, recent conversations and project rows.
+- **Landing page**: all two-column sections use one `4fr / 8fr` grid and one gap between columns; FAQ currently uses `4fr / 7fr`, and the content edge shifts by 30 px.
+- **Dialogs**: the same fields (`size="small"` in some places, not in others), the same footer padding (set `MuiDialogActions: { px: 3, pb: 2 }` in the theme and remove local overrides).
 
 ---
 
-## 5. Анимация
+## 4. Copy
 
-### 5.1. Длительности
+### 4.1. Rules
 
-Задать в `lib/motion.ts` один объект `durations` и использовать только его:
+1. **Do not describe internals.** The user does not care where a reply comes from, where history is stored or how the price is calculated. Examples to remove: "Replies stream in as the API sends them", "Replies come from the agent", "Tokens are reported by the model with each reply; the price is the model's rate per million tokens".
+2. **Do not repeat the label.** A field's helper text does not retell its label; a switch label does not repeat the row name; a counter above a list is not duplicated by the empty state ("0 chats" above "No chats yet").
+3. **One thought — one place.** If a rule is already explained in a dialog, it is not repeated in the card. If a button is in the page header, the empty state does not duplicate it.
+4. **Empty state**: heading, one explanatory line, at most one action. No list of three benefits.
+5. **Footnotes at the bottom of a page** are not used. The data source, if important, goes in the `title` of a specific element or in a badge ("Sample data") next to the heading.
+6. **A page's intro paragraph** does not retell the heading. "Manage the details of your Mira account" after "Settings" is removed.
+7. **Service notes** ("demo project", "demo1") are not shown to users.
+8. **Descriptions are not truncated with an ellipsis.** Card text is written for the available two lines; otherwise the card breaks ("…with…", "…suppo…").
+9. **Numbers and units**: plural agreement ("1 tool", "1 chat"); deltas have a unit ("+3 days", "+0.2 msgs"); a zero delta is drawn as a neutral "0%" without an arrow.
+10. **Money**: two decimals in totals, amounts below a cent — "<$0.01". Four decimals — only in per-model breakdown rows.
 
-| Роль | мс | Где сейчас другие значения |
+### 4.2. What to cut (by file)
+
+- `components/chat/ChatThread.tsx`: remove the sentence under "Ready when you are"; leave only "Type / for commands" under the composer.
+- `components/chat/ChatThreadActions.tsx`: "Anyone with this link can read the conversation." instead of two sentences.
+- `pages/Usage.tsx`: remove "vs. previous period" under each KPI (move to the chip's `title`), both footnotes at the bottom and in the "Spending" card, the 80% budget warning (it repeats the chip and the percentage), the repetition of "Active days" and "Last activity" in the "Activity" card; leave one empty state.
+- `pages/Analytics.tsx`: "Sample data" — as a badge in the header; remove the footnote at the bottom.
+- `pages/Settings.tsx`: remove the intro sentences of the "Appearance", "Agent", "Session" cards, the helper "Used in the workspace and in your account menu", the "Mock" and "Agent" labels next to switches (they repeat the row name), the double sign-out explanation.
+- `pages/documents/AgentsPage.tsx`: the intro — one sentence; the "Your agents" empty state — without a button (it is already in the header) and without a list.
+- `components/documents/AgentCard.tsx`: remove the "N tools" counter above the name — the tool list is right below it; "Read-only" is not a tool.
+- `pages/documents/ProjectPage.tsx`: empty states without retelling buttons and without a list of extensions.
+- `components/documents/AgentToolPicker.tsx`, `AgentCreateDialog.tsx`, `AgentSettingsDialog.tsx`: remove intro paragraphs that repeat the field label.
+- `components/LandingFooter.tsx`, `pages/auth/AuthPageLayout.tsx`: remove "demo project".
+- `sections/CtaBand.tsx`: remove "Early access" and the second mention of "free"; on the landing page "free" appears five times.
+- `sections/HowItWorks.tsx`: step 01 "Sign in" promises sign-in without registration, but an account is actually required.
+
+---
+
+## 5. Animation
+
+### 5.1. Durations
+
+Define one `durations` object in `lib/motion.ts` and use only it:
+
+| Role | ms | Where other values currently are |
 | --- | --- | --- |
-| Нажатие | 120 | `theme.ts` |
-| Кроссфейд, hover | 160–200 → свести к 200 | `DashboardNav` 160, `theme.ts` 200 |
-| Появление содержимого | 320 | `RecentChatList` 280, `Faq` 280 |
-| Смена темы | 520 | `index.css` |
+| Press | 120 | `theme.ts` |
+| Crossfade, hover | 160–200 → reduce to 200 | `DashboardNav` 160, `theme.ts` 200 |
+| Content appearance | 320 | `RecentChatList` 280, `Faq` 280 |
+| Theme switch | 520 | `index.css` |
 
-### 5.2. Правила
+### 5.2. Rules
 
-1. **Постоянные части не анимируются.** Сайдбар, навигация, шапка, строки недавних диалогов не должны въезжать и проявляться. Сейчас строки недавних диалогов делают staggered fade при каждой загрузке и при каждом открытии мобильного меню (`RecentChatList.tsx`, `useEnterMotion` у строки).
-2. **Анимация появления — только для того, что сменяет другое содержимое**: заголовок диалога в шапке чата, новые блоки графиков в стриме. Сохранённые при загрузке ответы не анимируются: сейчас `MessageChart` проигрывает появление у каждого графика при открытии диалога, и блоки на 260 мс × номер остаются невидимыми.
-3. **Web Animations API без «залипания».** Нельзя оставлять `element.style.opacity = '0'` вместе с `fill: 'forwards'`: при отмене эффект остаётся невидимым. После завершения вызывать `commitStyles()` и `cancel()`, либо использовать `fill: 'backwards'` без inline-стиля. Сейчас это есть в `useEnterMotion`, `ColorModeToggle` (эффекты накапливаются при каждом наведении), шевроне «Show all».
-4. **`prefers-reduced-motion` обязателен** для каждой анимации: skeleton, графики MUI X (`skipAnimation`), счётчик токенов, круговая смена темы (нужен CSS-guard в `index.css`), нажатие кнопки (`scale(0.96)`).
-5. **Ложная загрузка запрещена.** `TopProgress` показывается на 450 мс при каждой смене маршрута, хотя страница уже отрисована, и держит бесконечную анимацию в скрытом состоянии. Полоса — только для реальных запросов, и монтируется только пока активна.
-6. **Переходы только по `transform` и `opacity`** (и цвету). Не анимировать `height` без необходимости; для раскрытия списка — `Collapse` из MUI либо текущий приём с фиксацией `height: auto` после завершения.
-7. **Зацикленные анимации** должны сохранять сдвиг фазы: в `TypingDot` сдвиг трёх точек теряется после первой итерации (`delay` в WAAPI действует один раз; нужен `iterationStart`).
+1. **Persistent parts are not animated.** The sidebar, navigation, header and recent conversation rows must not slide in or fade. Currently recent conversation rows do a staggered fade on every load and every time the mobile menu opens (`RecentChatList.tsx`, `useEnterMotion` on the row).
+2. **Appearance animation is only for things that replace other content**: the conversation title in the chat header, new chart blocks in the stream. Replies saved on load are not animated: currently `MessageChart` plays an appearance for every chart when a conversation opens, and blocks stay invisible for 260 ms × number.
+3. **Web Animations API without "sticking".** Do not leave `element.style.opacity = '0'` together with `fill: 'forwards'`: after cancellation the effect remains invisible. After completion call `commitStyles()` and `cancel()`, or use `fill: 'backwards'` without an inline style. This currently happens in `useEnterMotion`, `ColorModeToggle` (effects accumulate on every hover) and the "Show all" chevron.
+4. **`prefers-reduced-motion` is mandatory** for every animation: skeleton, MUI X charts (`skipAnimation`), token counter, circular theme switch (needs a CSS guard in `index.css`), button press (`scale(0.96)`).
+5. **False loading is forbidden.** `TopProgress` is shown for 450 ms on every route change even though the page is already rendered, and it keeps an infinite animation in a hidden state. The bar is only for real requests and is mounted only while active.
+6. **Transitions only by `transform` and `opacity`** (and color). Do not animate `height` unnecessarily; to expand a list use MUI `Collapse` or the current technique of fixing `height: auto` after completion.
+7. **Looping animations** must preserve phase offset: in `TypingDot` the offset of the three dots is lost after the first iteration (`delay` in WAAPI applies once; `iterationStart` is needed).
 
 ---
 
-## 6. Общие компоненты
+## 6. Shared components
 
-Эти куски сейчас скопированы в 3–15 мест. Их выносят в `components/common/` (или в тему) и удаляют локальные копии.
+These pieces are currently copied in 3–15 places. Move them to `components/common/` (or the theme) and remove the local copies.
 
-| Компонент | Что заменяет |
+| Component | What it replaces |
 | --- | --- |
-| `PageHeader` | надзаголовок + `h1` + действия: `DocumentsShell`, `Settings`, `Usage`, `Analytics`, `AuthPageLayout` |
-| `SurfaceCard` (`Paper` + стандартная поверхность, проп `hover`) | `cardSx` в `Usage`, `Analytics`, `Settings`, `ProjectsPage`, `DocumentsShell`, `AgentCard`, `MessageChart`, `ProjectPage`, `Dashboard` |
-| `IconSquare` | квадрат с иконкой 36–40 px — 15 копий |
-| `AvatarSquare` / настройки `MuiAvatar` в теме | аватар 32 px в чате, сайдбаре, `SharedChat`, `Settings` |
-| `StatCard` | `Usage` и `Analytics` (сейчас две копии) |
+| `PageHeader` | overline + `h1` + actions: `DocumentsShell`, `Settings`, `Usage`, `Analytics`, `AuthPageLayout` |
+| `SurfaceCard` (`Paper` + standard surface, `hover` prop) | `cardSx` in `Usage`, `Analytics`, `Settings`, `ProjectsPage`, `DocumentsShell`, `AgentCard`, `MessageChart`, `ProjectPage`, `Dashboard` |
+| `IconSquare` | 36–40 px square with an icon — 15 copies |
+| `AvatarSquare` / `MuiAvatar` theme settings | 32 px avatar in chat, sidebar, `SharedChat`, `Settings` |
+| `StatCard` | `Usage` and `Analytics` (currently two copies) |
 | `ChartHeading`, `LegendDot`, `LabelValueRow` | `Usage`, `Analytics`, `MessageChart` |
-| `PeriodToggle` (`ToggleButtonGroup` периода) | `Usage`, `Analytics`, `Settings` (у Settings другой вид выбранного состояния) |
+| `PeriodToggle` (period `ToggleButtonGroup`) | `Usage`, `Analytics`, `Settings` (Settings has a different selected-state look) |
 | `chartSx` | `Usage`, `Analytics`, `MessageChart` |
-| `cardGrid`, `statGrid`, `chartGrid` | сетки в `Usage`, `Analytics`, `AgentsPage`, `ProjectsPage` |
-| `ToolChip` | три варианта чипа в `AgentCard`, `AgentSettingsDialog`, `AgentToolPicker` |
-| `DialogHeader` / `DialogFooter` | пять диалогов с разной геометрией |
-| `NavRow` (стиль строки навигации) | `DashboardNav`, `RecentChatList`, `DashboardSidebar`, `ProjectPage` |
-| `GlassBar` (прозрачная шапка с `blur`) | `LandingHeader`, `DashboardHeader`, `SharedChat` |
-| `SrOnly` | самописный блок в `RecentChatList` (заменить на `visuallyHidden` из MUI) |
-| `formatNumber`, `formatCost` в `lib/format.ts` | `numberFormat` объявлен три раза |
+| `cardGrid`, `statGrid`, `chartGrid` | grids in `Usage`, `Analytics`, `AgentsPage`, `ProjectsPage` |
+| `ToolChip` | three chip variants in `AgentCard`, `AgentSettingsDialog`, `AgentToolPicker` |
+| `DialogHeader` / `DialogFooter` | five dialogs with different geometry |
+| `NavRow` (navigation row style) | `DashboardNav`, `RecentChatList`, `DashboardSidebar`, `ProjectPage` |
+| `GlassBar` (transparent header with `blur`) | `LandingHeader`, `DashboardHeader`, `SharedChat` |
+| `SrOnly` | custom block in `RecentChatList` (replace with `visuallyHidden` from MUI) |
+| `formatNumber`, `formatCost` in `lib/format.ts` | `numberFormat` is declared three times |
 
-Настройки по умолчанию, которые стоит добавить в тему, чтобы убрать ручные стили: `MuiIconButton` (44 px зона нажатия), `MuiToggleButtonGroup`, `MuiListItemButton`, `MuiLinearProgress`, `MuiSkeleton`, `MuiSnackbar` (`autoHideDuration`), `MuiDialogActions`, `MuiButton.sizeLarge` (52 px), `focusVisible`.
+Default settings worth adding to the theme to remove manual styles: `MuiIconButton` (44 px hit area), `MuiToggleButtonGroup`, `MuiListItemButton`, `MuiLinearProgress`, `MuiSkeleton`, `MuiSnackbar` (`autoHideDuration`), `MuiDialogActions`, `MuiButton.sizeLarge` (52 px), `focusVisible`.
 
-`pages/documents/DocumentsPage.tsx` нигде не импортируется — удалить.
-
----
-
-## 7. Доступность
-
-- Каждая иконка-кнопка имеет `aria-label`, совпадающий с видимым текстом, если текст есть. У карточки агента `aria-label="Open {name}"` заменяет видимый текст «Open agent» — лучше сделать видимый текст «Open {name}».
-- Зона нажатия не меньше 44 px. Сейчас меньше: кнопки `size="small"` в форме редактирования сообщения, три кнопки строк файлов, кнопка меню карточки агента.
-- `outline: 'none'` у textarea композера снимает глобальный focus-ring; у поля редактирования сообщения видимого фокуса нет вовсе.
-- Подтверждение удаления файла — родной `window.confirm`, хотя архивирование агента идёт через диалог MUI. Использовать один способ (`Dialog`, `role="alertdialog"`).
-- У строк стартера в настройках агента `key={index}`: при удалении средней строки значения в полях перепутываются. Ключ — стабильный id.
-- Навигация лендинга скрыта ниже `md` без кнопки меню.
-- Убрать `MenuItem disabled` с именем пользователя в меню шапки — заменить на незаменяемый заголовок.
+`pages/documents/DocumentsPage.tsx` is not imported anywhere — delete it.
 
 ---
 
-## 8. Чек-лист перед мержем
+## 7. Accessibility
 
-- [ ] Нет литералов цветов, отступов вне сетки, длительностей и радиусов вне `theme.ts` / `motion.ts`.
-- [ ] Нет `variant="h3"` с переопределением `fontSize`.
-- [ ] В контейнере один способ задания отступа.
-- [ ] Каждый текст проверен: не пересказывает label, не описывает внутренности, не повторяет другой элемент экрана.
-- [ ] Пустое состояние: заголовок + одна строка + не более одного действия.
-- [ ] Новая анимация: не на постоянной части интерфейса, есть reduced-motion, эффект не остаётся после отмены.
-- [ ] Скриншоты в светлой и тёмной теме, на 1440 и 390 px.
-- [ ] `npm run build` и `npm run lint` проходят.
+- Every icon button has an `aria-label` matching the visible text, if there is text. On the agent card `aria-label="Open {name}"` replaces the visible text "Open agent" — better to make the visible text "Open {name}".
+- The hit area is at least 44 px. Currently smaller: `size="small"` buttons in the message edit form, three file row buttons, the agent card menu button.
+- `outline: 'none'` on the composer textarea removes the global focus ring; the message edit field has no visible focus at all.
+- File deletion confirmation is the native `window.confirm`, although agent archiving goes through an MUI dialog. Use one method (`Dialog`, `role="alertdialog"`).
+- Starter rows in agent settings use `key={index}`: when a middle row is deleted, field values get mixed up. The key should be a stable id.
+- Landing navigation is hidden below `md` with no menu button.
+- Remove `MenuItem disabled` with the user name in the header menu — replace it with a non-interactive heading.
 
 ---
 
-## Приложение. Найденные нарушения
+## 8. Pre-merge checklist
 
-Приоритет: **P1** — заметная поломка, **P2** — несогласованность или лишний текст, **P3** — полировка. Номера строк — по текущему состоянию рабочих файлов.
+- [ ] No color literals, off-grid spacing, durations or radii outside `theme.ts` / `motion.ts`.
+- [ ] No `variant="h3"` with a `fontSize` override.
+- [ ] One way of setting spacing per container.
+- [ ] Every text checked: it does not retell a label, describe internals or repeat another screen element.
+- [ ] Empty state: heading + one line + at most one action.
+- [ ] New animation: not on a persistent interface part, has reduced-motion, the effect does not remain after cancellation.
+- [ ] Screenshots in light and dark themes, at 1440 and 390 px.
+- [ ] `npm run build` and `npm run lint` pass.
+
+---
+
+## Appendix. Violations found
+
+Priority: **P1** — a noticeable breakage, **P2** — inconsistency or extra text, **P3** — polish. Line numbers refer to the current state of the working files.
 
 ### P1
 
-| Файл | Проблема |
+| File | Problem |
 | --- | --- |
-| `components/chat/ChatThread.tsx:318` | Пузырь ответа зафиксирован на 82% ширины: «Hello.» лежит в широкой пустой полосе. При первом токене ширина скачет. Решение: `width: 'fit-content'` при `maxWidth: '82%'` и `textWrap: 'stable'`. |
-| `components/chat/MessageActions.tsx:398` | Ряд действий монтируется после завершения ответа и добавляет 38 px внизу каждого сообщения. Реальные отступы между сообщениями — 46 и 62 px вместо задуманных 8 и 24. |
-| `components/dashboard/RecentChatList.tsx:258` | Staggered fade строк сайдбара, до 200 мс невидимости. Убрать. |
-| `components/chat/MessageChart.tsx:220` | Анимация появления проигрывается у сохранённых графиков; блоки невидимы по 260 мс × номер. |
-| `components/TypingDot.tsx:37` | Сдвиг фазы точек теряется после первой итерации. |
-| `components/ColorModeToggle.tsx:185` | WAAPI-эффекты с `fill: 'forwards'` не отменяются и накапливаются. |
-| `components/TopProgress.tsx:24` | Ложная полоса на 450 мс при каждой смене маршрута; cleanup вызывает лишний `stop()` и крадёт счётчик чужого запроса; `LinearProgress` анимируется всегда, даже скрытый. |
-| `pages/Usage.tsx:1066`, `pages/Analytics.tsx:455` | Нулевая дельта рисуется стрелкой вниз. |
-| `pages/Usage.tsx:522` | «+100%», когда прошлый период был пустым (бэкенд отдаёт 100 при `previous === 0`, `backend/chat-store.ts:383`). |
-| `pages/documents/AgentCard.tsx:93`, `AgentSettingsDialog.tsx:477` | «1 tools» — счётчик не склоняется. |
-| `pages/documents/ProjectPage.tsx:435` | Родной `window.confirm` вместо диалога. |
-| `pages/documents/AgentSettingsDialog.tsx:292` | `key={index}` у редактируемых строк стартеров. |
-| `pages/documents/AgentsPage.tsx:249` | Во время загрузки «Your agents» пустые, затем страница прыгает. |
-| `components/auth/AuthForm.tsx:114` | «Or use demo access» стоит над полями, «Or» ни к чему не относится. Перенести под кнопку входа. |
-| `pages/auth/LoginPage.tsx:9`, `SignUpPage.tsx:9` | Форма с `autoFocus` мигает перед редиректом уже вошедшего пользователя. |
+| `components/chat/ChatThread.tsx:318` | The reply bubble is fixed at 82% width: "Hello." sits in a wide empty band. The width jumps on the first token. Solution: `width: 'fit-content'` with `maxWidth: '82%'` and `textWrap: 'stable'`. |
+| `components/chat/MessageActions.tsx:398` | The action row mounts after the reply finishes and adds 38 px at the bottom of each message. The real spacing between messages is 46 and 62 px instead of the intended 8 and 24. |
+| `components/dashboard/RecentChatList.tsx:258` | Staggered fade of sidebar rows, up to 200 ms of invisibility. Remove. |
+| `components/chat/MessageChart.tsx:220` | The appearance animation plays for saved charts; blocks are invisible for 260 ms × number. |
+| `components/TypingDot.tsx:37` | The dots' phase offset is lost after the first iteration. |
+| `components/ColorModeToggle.tsx:185` | WAAPI effects with `fill: 'forwards'` are not cancelled and accumulate. |
+| `components/TopProgress.tsx:24` | False bar for 450 ms on every route change; cleanup calls an extra `stop()` and steals another request's counter; `LinearProgress` animates always, even when hidden. |
+| `pages/Usage.tsx:1066`, `pages/Analytics.tsx:455` | A zero delta is drawn with a down arrow. |
+| `pages/Usage.tsx:522` | "+100%" when the previous period was empty (the backend returns 100 when `previous === 0`, `backend/chat-store.ts:383`). |
+| `pages/documents/AgentCard.tsx:93`, `AgentSettingsDialog.tsx:477` | "1 tools" — the counter is not pluralized. |
+| `pages/documents/ProjectPage.tsx:435` | Native `window.confirm` instead of a dialog. |
+| `pages/documents/AgentSettingsDialog.tsx:292` | `key={index}` on editable starter rows. |
+| `pages/documents/AgentsPage.tsx:249` | While loading, "Your agents" is empty, then the page jumps. |
+| `components/auth/AuthForm.tsx:114` | "Or use demo access" sits above the fields, and "Or" refers to nothing. Move it below the sign-in button. |
+| `pages/auth/LoginPage.tsx:9`, `SignUpPage.tsx:9` | The form with `autoFocus` flashes before redirecting an already signed-in user. |
 
 ### P2
 
-| Область | Проблема |
+| Area | Problem |
 | --- | --- |
-| `pages/Usage.tsx`, `Analytics.tsx`, `Settings.tsx` | Дубли: `cardSx`, `chartSx`, `StatCard`, `ChartHeading`, `LegendDot`, период-переключатель, шапка страницы, `numberFormat`, `usagePeriods`. |
-| `Usage.tsx:519–546` | Подписи серий («Sent» / «Received») не совпадают с легендой («Sent by you» / «Reply from Mira»). |
-| `Usage.tsx:740–798` | Карточка «Activity» повторяет «Active days» и дату последней активности. |
-| `Usage.tsx:619` | При нулевых затратах пончик пустой — оставить одно пустое состояние. |
-| `Usage.tsx:69` | `$0.0001` в итогах. |
-| `Analytics.tsx:69` | Период по умолчанию `90d` против `30d` в Usage. |
-| `Settings.tsx:280`, `:315` | Подписи «Mock» и «Agent» у переключателей дублируют названия строк. |
-| `Settings.tsx:287` | Переключатели на миг блокируются, пока грузится конфиг. |
-| `pages/Dashboard.tsx:286` | Логотип в шапке чата: третий «mira.» на экране (сайдбар, шапка панели, пустое состояние). Убрать из шапки панели. |
-| `components/chat/TokenUsage.tsx:83` | На мобильном от подписи остаётся «0» без «Tokens used». |
-| `pages/documents/ProjectPage.tsx:64` | Пустая панель файлов занимает половину экрана. |
-| `pages/documents/ProjectPage.tsx:177–198` | У состояний ошибки и загрузки другая ширина шапки, чем у загруженной страницы. |
-| `pages/documents/ProjectsPage.tsx:66` | Ошибка — простой текст без повтора, тогда как в AgentsPage — `Alert`. |
-| `AgentCard.tsx:123` | Описания обрезаются: «…with…», «…suppo…». |
-| `AgentsPage.tsx:142` | Заголовок «Built-in agents» в 48–56 px от вводной и в 12 px от сетки. |
-| `AgentSettingsDialog.tsx:455` | «Card preview» — вторая копия шапки карточки с другими размерами. |
-| `sections/Features.tsx:47` | Сетки секций `4fr/8fr` и `4fr/7fr` — край контента скачет. |
-| `components/LandingHeader.tsx:81` | Нет навигации на мобильном. |
-| `components/LandingFooter.tsx:82` | «demo project» показан пользователям. |
-| `pages/documents/DocumentsPage.tsx` | Мёртвый код. |
+| `pages/Usage.tsx`, `Analytics.tsx`, `Settings.tsx` | Duplicates: `cardSx`, `chartSx`, `StatCard`, `ChartHeading`, `LegendDot`, period switch, page header, `numberFormat`, `usagePeriods`. |
+| `Usage.tsx:519–546` | Series labels ("Sent" / "Received") do not match the legend ("Sent by you" / "Reply from Mira"). |
+| `Usage.tsx:740–798` | The "Activity" card repeats "Active days" and the last activity date. |
+| `Usage.tsx:619` | With zero spend the donut is empty — leave one empty state. |
+| `Usage.tsx:69` | `$0.0001` in totals. |
+| `Analytics.tsx:69` | The default period is `90d` versus `30d` in Usage. |
+| `Settings.tsx:280`, `:315` | The "Mock" and "Agent" labels next to switches duplicate the row names. |
+| `Settings.tsx:287` | Switches are blocked for a moment while config loads. |
+| `pages/Dashboard.tsx:286` | The logo in the chat header is the third "mira." on screen (sidebar, panel header, empty state). Remove it from the panel header. |
+| `components/chat/TokenUsage.tsx:83` | On mobile the label leaves only "0" without "Tokens used". |
+| `pages/documents/ProjectPage.tsx:64` | The empty files panel takes half the screen. |
+| `pages/documents/ProjectPage.tsx:177–198` | Error and loading states have a different header width than the loaded page. |
+| `pages/documents/ProjectsPage.tsx:66` | The error is plain text without a retry, while AgentsPage uses `Alert`. |
+| `AgentCard.tsx:123` | Descriptions are truncated: "…with…", "…suppo…". |
+| `AgentsPage.tsx:142` | The "Built-in agents" heading is 48–56 px from the intro and 12 px from the grid. |
+| `AgentSettingsDialog.tsx:455` | "Card preview" is a second copy of the card header at different sizes. |
+| `sections/Features.tsx:47` | Section grids `4fr/8fr` and `4fr/7fr` — the content edge jumps. |
+| `components/LandingHeader.tsx:81` | No navigation on mobile. |
+| `components/LandingFooter.tsx:82` | "demo project" is shown to users. |
+| `pages/documents/DocumentsPage.tsx` | Dead code. |
 
 ### P3
 
-- Значения вне сетки: `ChatThread.tsx:131`, `:367`; `MarkdownText.tsx:27`, `:64`; `MessageChart.tsx:46`, `:139`; `AgentCard.tsx:64`, `:120`; `AgentIconPicker.tsx:31`; `AgentToolPicker.tsx:58`; `DashboardSidebar.tsx:163`; `Usage.tsx:470`, `:1072`; `Analytics.tsx:247`; `Settings.tsx:49`.
-- Длительности вне общего набора: `AgentStatus` 850 мс, `TypingDot` 1400 мс, `Faq` 280 мс, строки навигации 160 мс, `Snackbar` 3200 и 4000 мс.
-- `theme.ts:321–334`: CSS-переменные `--mira-accent` заданы дважды (`:root` и `html`).
-- `theme.ts:371`: `minHeight: 44` у кнопки недостижим из-за padding; реальная высота около 49 px, на лендинге вручную задано 52.
-- `index.css:23–27`: `:focus-visible` меняет радиус самого элемента.
-- `MarkdownText.tsx:103`: мёртвый блок стилей для `img`.
-- `MessageActions.tsx:328`: `createPortal` вокруг `Snackbar`, который и так порталится; диалог и snackbar монтируются на каждое сообщение.
-- `RecentChatList.tsx:159`: «Show all (7)» показывает общее число, а не число скрытых.
-- `lib/usage-demo.ts:90`, `:132`: одна неделя имеет разные значения в наборах 30 и 90 дней.
+- Off-grid values: `ChatThread.tsx:131`, `:367`; `MarkdownText.tsx:27`, `:64`; `MessageChart.tsx:46`, `:139`; `AgentCard.tsx:64`, `:120`; `AgentIconPicker.tsx:31`; `AgentToolPicker.tsx:58`; `DashboardSidebar.tsx:163`; `Usage.tsx:470`, `:1072`; `Analytics.tsx:247`; `Settings.tsx:49`.
+- Durations outside the shared set: `AgentStatus` 850 ms, `TypingDot` 1400 ms, `Faq` 280 ms, navigation rows 160 ms, `Snackbar` 3200 and 4000 ms.
+- `theme.ts:321–334`: the `--mira-accent` CSS variables are declared twice (`:root` and `html`).
+- `theme.ts:371`: `minHeight: 44` on the button is unreachable because of padding; the real height is about 49 px, and on the landing page 52 is set manually.
+- `index.css:23–27`: `:focus-visible` changes the element's own radius.
+- `MarkdownText.tsx:103`: dead style block for `img`.
+- `MessageActions.tsx:328`: `createPortal` around a `Snackbar` that is already portaled; the dialog and snackbar mount on every message.
+- `RecentChatList.tsx:159`: "Show all (7)" shows the total number, not the number of hidden items.
+- `lib/usage-demo.ts:90`, `:132`: one week has different values in the 30 and 90 day sets.
