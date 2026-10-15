@@ -32,3 +32,9 @@ data/
 *.njsproj
 *.sln
 *.sw?
+
+# Python agent service
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
