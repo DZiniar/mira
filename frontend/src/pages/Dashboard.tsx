@@ -238,7 +238,10 @@ export function Dashboard() {
           display: 'flex',
           flexDirection: 'column',
           minWidth: 0,
-          minHeight: { xs: 480, md: 0 },
+          // Fill whatever height the frame has left. A fixed mobile minimum
+          // would push the composer past the viewport when the on-screen
+          // keyboard or landscape shrinks the visible area.
+          minHeight: 0,
           overflow: 'hidden',
           p: 0,
         }}
