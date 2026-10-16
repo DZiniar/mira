@@ -8,7 +8,11 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { SendRounded, StopRounded } from '@mui/icons-material'
+import {
+  KeyboardArrowDownRounded,
+  SendRounded,
+  StopRounded,
+} from '@mui/icons-material'
 import {
   AuiIf,
   ComposerPrimitive,
@@ -834,6 +838,9 @@ function ThreadSkeleton() {
   )
 }
 
+/** Distance from the bottom, in pixels, that brings the "latest" control back into view. */
+const JUMP_DISTANCE = 160
+
 /** Chat panel body: message list plus composer, built from assistant-ui primitives. */
 export function ChatThread({
   onNewConversation,
@@ -851,44 +858,95 @@ export function ChatThread({
   /** User-built agent starters; omitted for built-in agents. */
   starters?: readonly StarterPrompt[] | undefined
 }) {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  // Only a deliberate scroll up reveals the control; a stray pixel does not.
+  const [awayFromBottom, setAwayFromBottom] = useState(false)
+
+  const handleViewportScroll = () => {
+    const node = viewportRef.current
+    if (!node) return
+    setAwayFromBottom(
+      node.scrollHeight - node.scrollTop - node.clientHeight > JUMP_DISTANCE,
+    )
+  }
+
   return (
     <Box sx={{ flex: 1, minHeight: 0 }}>
       <ThreadPrimitive.Root
         style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
       >
-        <ThreadPrimitive.Viewport
-          autoScroll
-          style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}
+        <Box
+          sx={{
+            position: 'relative',
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
         >
-          <Box
-            sx={{
-              minHeight: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              px: { xs: 2, md: 3 },
-              pt: { xs: 3, md: 4 },
-            }}
+          <ThreadPrimitive.Viewport
+            ref={viewportRef}
+            onScroll={handleViewportScroll}
+            autoScroll
+            style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}
           >
-            {loading ? (
-              <ThreadSkeleton />
-            ) : (
-              <>
-                <EmptyThread agentId={agentId} starters={starters} />
-                <Stack spacing={1}>
-                  <ThreadPrimitive.Messages>
-                    {({ message }) =>
-                      message.role === 'user' ? (
-                        <UserMessage />
-                      ) : (
-                        <AssistantMessage agentName={agentName} />
-                      )
-                    }
-                  </ThreadPrimitive.Messages>
-                </Stack>
-              </>
-            )}
-          </Box>
-        </ThreadPrimitive.Viewport>
+            <Box
+              sx={{
+                minHeight: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                px: { xs: 2, md: 3 },
+                pt: { xs: 3, md: 4 },
+              }}
+            >
+              {loading ? (
+                <ThreadSkeleton />
+              ) : (
+                <>
+                  <EmptyThread agentId={agentId} starters={starters} />
+                  <Stack spacing={1}>
+                    <ThreadPrimitive.Messages>
+                      {({ message }) =>
+                        message.role === 'user' ? (
+                          <UserMessage />
+                        ) : (
+                          <AssistantMessage agentName={agentName} />
+                        )
+                      }
+                    </ThreadPrimitive.Messages>
+                  </Stack>
+                </>
+              )}
+            </Box>
+          </ThreadPrimitive.Viewport>
+          {awayFromBottom && (
+            <ThreadPrimitive.ScrollToBottom
+              behavior="smooth"
+              render={
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<KeyboardArrowDownRounded />}
+                  aria-label="Jump to the latest message"
+                  sx={{
+                    position: 'absolute',
+                    bottom: 12,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    borderRadius: 999,
+                    textTransform: 'none',
+                    boxShadow: (theme) => popShadow(theme.palette.mode),
+                    backgroundColor: 'background.paper',
+                    color: 'text.primary',
+                    '&:hover': { backgroundColor: 'action.hover' },
+                  }}
+                >
+                  Latest
+                </Button>
+              }
+            />
+          )}
+        </Box>
         <Composer onNewConversation={onNewConversation} disabled={loading} />
       </ThreadPrimitive.Root>
     </Box>
