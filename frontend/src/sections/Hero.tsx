@@ -2,7 +2,6 @@ import { Box, Button, Container, Link, Stack, Typography } from '@mui/material'
 import { ArrowForwardRounded, CheckRounded } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
 import { ChatPreview } from '../components/ChatPreview'
-import { pageWash } from '../theme'
 
 type HeroProps = {
   onStart: () => void
@@ -16,7 +15,6 @@ export function Hero({ onStart }: HeroProps) {
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        backgroundImage: (theme) => pageWash(theme.palette.mode),
       }}
     >
       <Container maxWidth="lg" sx={{ pt: { xs: 5, md: 8 }, pb: { xs: 5, md: 8 } }}>

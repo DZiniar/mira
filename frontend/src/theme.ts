@@ -126,21 +126,6 @@ export const textAlpha = (mode: ColorMode, alpha: number) =>
 export const accentAlpha = (mode: ColorMode, alpha: number) =>
   `rgba(${brand[mode].accentRgb}, ${alpha})`
 
-/** Builds a done-tinted glow used by hero and CTA gradients. */
-export const doneAlpha = (mode: ColorMode, alpha: number) =>
-  `rgba(${brand[mode].doneRgb}, ${alpha})`
-
-/**
- * Soft page wash behind the landing hero and the auth card. Dark mode uses a
- * stronger alpha because the same tint disappears on a near-black canvas.
- */
-export const pageWash = (mode: ColorMode) =>
-  `radial-gradient(60% 55% at 88% 0%, ${doneAlpha(mode, mode === 'dark' ? 0.22 : 0.12)}, transparent 70%), radial-gradient(50% 50% at 0% 25%, ${accentAlpha(mode, mode === 'dark' ? 0.16 : 0.09)}, transparent 70%)`
-
-/** Slightly flatter wash for the workspace frame. */
-export const workspaceWash = (mode: ColorMode) =>
-  `radial-gradient(60% 45% at 90% 0%, ${doneAlpha(mode, mode === 'dark' ? 0.18 : 0.1)}, transparent 70%), radial-gradient(50% 50% at 0% 30%, ${accentAlpha(mode, mode === 'dark' ? 0.14 : 0.08)}, transparent 70%)`
-
 /** Resting card elevation. Dark mode leans on black instead of grey ink. */
 export const cardShadow = (mode: ColorMode) =>
   mode === 'dark'
