@@ -4,7 +4,7 @@ import { ArrowBackRounded } from '@mui/icons-material'
 import { Link as RouterLink } from 'react-router-dom'
 import { Logo } from '../../components/Logo'
 import { ColorModeToggle } from '../../components/ColorModeToggle'
-import { cardShadow, pageWash, radii } from '../../theme'
+import { cardShadow, radii } from '../../theme'
 
 type AuthPageLayoutProps = {
   title: string
@@ -25,7 +25,6 @@ export function AuthPageLayout({
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        backgroundImage: (theme) => pageWash(theme.palette.mode),
       }}
     >
       <Container maxWidth="lg" sx={{ flexShrink: 0 }}>

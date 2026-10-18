@@ -1,7 +1,7 @@
 import { Box, Button, Container, Typography } from '@mui/material'
 import { ArrowForwardRounded } from '@mui/icons-material'
 import { alpha } from '@mui/material/styles'
-import { doneAlpha, radii } from '../theme'
+import { radii } from '../theme'
 
 type CtaBandProps = {
   onStart: () => void
@@ -21,8 +21,6 @@ export function CtaBand({ onStart }: CtaBandProps) {
             overflow: 'hidden',
             borderRadius: { xs: `${radii.surface}px`, md: `${radii.panel}px` },
             backgroundColor: 'primary.main',
-            backgroundImage: (theme) =>
-              `radial-gradient(70% 120% at 85% 10%, ${doneAlpha(theme.palette.mode, 0.35)}, transparent 60%), radial-gradient(60% 100% at 0% 100%, ${alpha(theme.palette.common.white, 0.08)}, transparent 60%)`,
             color: 'primary.contrastText',
             px: { xs: 3, sm: 6, md: 8 },
             py: { xs: 5, md: 6 },

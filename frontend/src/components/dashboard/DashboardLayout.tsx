@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Box } from '@mui/material'
 import { Outlet } from 'react-router-dom'
 import { prefetchUsage } from '../../lib/usage-stats'
-import { workspaceWash } from '../../theme'
 import { DashboardHeader } from './DashboardHeader'
 import { DashboardSidebar } from './DashboardSidebar'
 
@@ -26,7 +25,6 @@ export function DashboardLayout() {
       sx={{
         height: '100dvh',
         display: 'flex',
-        backgroundImage: (theme) => workspaceWash(theme.palette.mode),
       }}
     >
       <DashboardSidebar
