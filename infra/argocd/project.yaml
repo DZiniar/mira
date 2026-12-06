@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: mira
+  namespace: argocd
+spec:
+  description: Mira workloads
+  sourceRepos:
+    - https://github.com/DZiniar/mira.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: mira
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
