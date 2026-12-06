@@ -61,7 +61,7 @@ Raft storage in the `openbao-data` volume and publishes the API on
 1. starts `openbao` and waits for the API,
 2. initialises the store on first run (`1` key share, `1` threshold) and keeps
    the unseal key and root token in `.openbao/init.json`,
-3. unseals the store on every boot,
+3. unseals the store whenever it is sealed (for example after a host reboot),
 4. enables KV v2 at `secret/`, writes the `mira-deploy` policy from
    [`deploy/openbao-policy.hcl`](../deploy/openbao-policy.hcl) and stores a
    scoped token in `.openbao/deploy-token`,
