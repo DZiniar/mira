@@ -91,7 +91,9 @@ init_openbao() {
   mkdir -p "$OPENBAO_STATE_DIR"
   chmod 700 "$OPENBAO_STATE_DIR"
 
-  if ! bao_status | grep -q '"initialized": true'; then
+  local status
+  status="$(bao_status)"
+  if ! grep -q '"initialized": true' <<<"$status"; then
     if [ -f "$init_file" ]; then
       echo "deploy: OpenBao has no data but $init_file exists, re-initialising" >&2
       mv "$init_file" "$init_file.stale.$(date +%s)"
@@ -109,7 +111,7 @@ init_openbao() {
   UNSEAL_KEY="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["unseal_keys_b64"][0])' "$init_file")"
   ROOT_TOKEN="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["root_token"])' "$init_file")"
 
-  if ! bao_status | grep -q '"sealed": false'; then
+  if ! grep -q '"sealed": false' <<<"$(bao_status)"; then
     echo "deploy: unsealing OpenBao"
     bao_anon operator unseal "$UNSEAL_KEY" >/dev/null
   fi
@@ -118,9 +120,10 @@ init_openbao() {
 # Make sure KV v2 is mounted, the deploy policy exists and .openbao/deploy-token
 # holds a working token. The token only reaches secret/mira.
 setup_openbao_access() {
-  local token_file="$OPENBAO_STATE_DIR/deploy-token"
+  local token_file="$OPENBAO_STATE_DIR/deploy-token" mounts
 
-  if ! bao "$ROOT_TOKEN" secrets list -format=json | grep -q '"secret/"'; then
+  mounts="$(bao "$ROOT_TOKEN" secrets list -format=json)"
+  if ! grep -q '"secret/"' <<<"$mounts"; then
     bao "$ROOT_TOKEN" secrets enable -path=secret kv-v2 >/dev/null
   fi
   bao "$ROOT_TOKEN" policy write mira-deploy - <deploy/openbao-policy.hcl >/dev/null
