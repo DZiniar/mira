@@ -30,7 +30,7 @@ npm run dev:server         # API only
 npm run dev:agent          # Python agent service only (:8000, uv syncs on start)
 npm run build              # type-check + production build
 npm run lint               # oxlint
-npm test                   # vitest (backend contracts and pricing)
+npm test                   # vitest (contracts, pricing, formatting, commands)
 npm run test:watch         # vitest in watch mode
 npm run preview            # preview production build
 ```
