@@ -1,0 +1,13 @@
+# Mira site on the shared VPS Caddy. Install as /etc/caddy/apps/mira.caddy and
+# reload Caddy. The domain can be overridden with MIRA_DOMAIN in Caddy's env.
+{$MIRA_DOMAIN:mira.dziniar.dev} {
+	encode zstd gzip
+
+	reverse_proxy 127.0.0.1:18080
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}

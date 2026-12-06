@@ -6,6 +6,10 @@ ArgoCD, Prometheus, Grafana, Loki, Tempo, Alertmanager.
 Это заготовка: конфиги валидны и запускаются, но приложение Mira здесь ещё не
 развёрнуто, секретов нет, TLS-домены и бэкапы не настроены.
 
+Приложение на VPS разворачивается отдельно из корневого `docker-compose.yml`
+через `docs/deployment.md`; этот каталог — будущая инфраструктура (Redis,
+мониторинг, k3s, ArgoCD).
+
 ```
 infra/
   docker-compose.yml        локальный стек: Traefik + Redis + мониторинг

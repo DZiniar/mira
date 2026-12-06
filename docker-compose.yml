@@ -1,0 +1,80 @@
+# VPS deployment: three application containers behind the host reverse proxy.
+# The proxy (Caddy) terminates TLS and forwards to web on 127.0.0.1:18080.
+# Redis and the monitoring stack live in `infra/` and are added later.
+name: mira
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      BETTER_AUTH_URL: ${PUBLIC_APP_URL:-https://mira.dziniar.dev}
+      APP_ORIGINS: ${PUBLIC_APP_URL:-https://mira.dziniar.dev}
+      AUTH_DB_PATH: /app/data/auth.db
+      UPLOAD_DIR: /app/data/uploads
+      DEMO_DB_DIR: /app/data/demo
+      AGENT_SERVICE_URL: http://agent:8000
+    volumes:
+      - mira-data:/app/data
+    depends_on:
+      agent:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  agent:
+    build:
+      context: ./agent-service
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DEMO_DB_DIR: /app/data/demo
+    volumes:
+      - mira-data:/app/data:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  mira-data:
