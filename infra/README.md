@@ -12,10 +12,11 @@ ArgoCD, Prometheus, Grafana, Loki, Tempo, Alertmanager.
 
 ```
 infra/
-  docker-compose.yml        локальный стек: Traefik + Redis + мониторинг
+  docker-compose.yml        локальный стек: Traefik + Redis + OpenBao + мониторинг
   .env.example              переменные для локального стека
   traefik/                  статический конфиг и file-provider
   redis/                    redis.conf
+  openbao/                  single-node OpenBao, Raft storage
   monitoring/
     prometheus/             scrape-конфиг и базовые алерты
     alertmanager/           маршрут получателей (пустой)
@@ -44,6 +45,12 @@ docker compose up -d
 - Loki: <http://localhost:3100>
 - Tempo: <http://localhost:3200>, OTLP на `:4317`/`:4318` внутри сети
 - Redis: `redis:6379` внутри сети, пароль из `REDIS_PASSWORD`
+- OpenBao: `127.0.0.1:8200`, UI и API; данные в томе `openbao-data`
+
+OpenBao — форк Vault под MPL-2.0, поэтому не требует лицензии Vault (BUSL).
+Первый запуск: контейнер поднимается sealed, его нужно инициализировать и
+распечатать (unseal) ключом. В production-деплое приложения это делает
+`scripts/deploy.sh`; здесь это ручной шаг.
 
 Grafana сама подключает Prometheus, Loki и Tempo из provisioning. Дашбордов пока
 нет — каталог `monitoring/grafana/dashboards/` пуст.
@@ -85,7 +92,8 @@ kubectl apply -f argocd/application.yaml
 ## Что намеренно не сделано
 
 - Dockerfile и деплой приложения (frontend, API, agent-service)
-- Kubernetes-манифесты приложения, ingress, cert-manager, secrets
+- Kubernetes-манифесты приложения, ingress, cert-manager
+- Хранение секретов приложения в OpenBao (сделано только в корневом деплое)
 - Redis exporter, node-exporter, kube-state-metrics, сбор логов приложений
 - Дашборды Grafana, конкретные маршруты Alertmanager
 - Домены, DNS, TLS SAN, бэкапы и retention-политики

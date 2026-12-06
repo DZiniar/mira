@@ -4,6 +4,31 @@
 name: mira
 
 services:
+  # Secrets live in OpenBao; scripts/deploy.sh renders .env from it before the
+  # app starts. The API is published on loopback only and never exposed
+  # publicly; 18200 avoids the 8200 used by other local stacks.
+  openbao:
+    image: openbao/openbao:2.7.3
+    restart: unless-stopped
+    command: ["server"]
+    ports:
+      - "127.0.0.1:18200:8200"
+    volumes:
+      - ./deploy/openbao.hcl:/openbao/config/openbao.hcl:ro
+      - openbao-data:/openbao/file
+    healthcheck:
+      # 200 while sealed or uninitialised too: the container is healthy as long
+      # as the API answers. scripts/deploy.sh handles init and unseal.
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O /dev/null 'http://127.0.0.1:8200/v1/sys/health?uninitcode=200&sealedcode=200&standbycode=200'",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+
   web:
     build:
       context: .
@@ -78,3 +103,4 @@ services:
 
 volumes:
   mira-data:
+  openbao-data:
