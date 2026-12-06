@@ -45,6 +45,10 @@ uv run pytest              # calculator and service tests
 
 `npm run dev` runs the frontend on `:5173`, the API on `:3000` and the Python agent service on `:8000`; Vite proxies `/api` to the API so cookies stay same-origin, and the API proxies chat replies to the agent service. Without `AGENT_SERVICE_URL` the API falls back to the mock agent in `backend/agent.ts`, so the demo still runs without a model key.
 
+## Deploy
+
+Production runs `web`, `api` and `agent` from `docker-compose.yml` on the VPS behind the shared host Caddy; `main` deploys after CI passes. Host setup, secrets and rollback are in [`docs/deployment.md`](./docs/deployment.md).
+
 ## Tests and CI
 
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request:

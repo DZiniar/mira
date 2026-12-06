@@ -17,6 +17,10 @@ Web chat application with an AI agent: auth, saved conversations, streaming repl
 ## Structure
 
 ```
+docker-compose.yml      VPS deploy: web + api + agent behind host Caddy
+deploy/Caddyfile        host Caddy site for the VPS
+scripts/deploy.sh       build, start and health-check on the host
+docs/deployment.md      pipeline, secrets, host setup, rollback
 infra/                  deployment skeleton: compose stack, Traefik, Redis, monitoring, Terraform, Ansible, k3s, ArgoCD
 agent-service/          FastAPI + LangGraph (own pyproject/uv.lock)
   mira_agent/app.py       /health, NDJSON POST /run
