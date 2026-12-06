@@ -1,6 +1,14 @@
 # Mira site on the shared VPS Caddy. Install as /etc/caddy/apps/mira.caddy and
-# reload Caddy. The domain can be overridden with MIRA_DOMAIN in Caddy's env.
-{$MIRA_DOMAIN:mira.dziniar.dev} {
+# reload Caddy. Public 443 belongs to HAProxy, so Caddy listens on loopback
+# 8443 with the proxy protocol, like rig.dziniar.dev. The HAProxy frontend must
+# route the mira.dziniar.dev SNI to the caddy_site backend.
+{$MIRA_DOMAIN:mira.dziniar.dev}:8443 {
+	bind 127.0.0.1
+
+	tls {
+		issuer acme
+	}
+
 	encode zstd gzip
 
 	reverse_proxy 127.0.0.1:18080
@@ -10,4 +18,8 @@
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 	}
+}
+
+http://{$MIRA_DOMAIN:mira.dziniar.dev} {
+	redir https://{host}{uri} permanent
 }
