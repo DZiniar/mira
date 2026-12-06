@@ -21,7 +21,8 @@ compose file yet; their skeleton lives in [`infra/`](../infra/).
    installs the Caddy site when possible, builds the images, starts the services
    and waits for all three health checks.
 
-`Deploy` can also be dispatched by hand from the Actions tab.
+`Deploy` can also be dispatched by hand from the Actions tab. It applies the
+Terraform DNS record first, then deploys the application.
 
 ## GitHub configuration
 
@@ -98,18 +99,32 @@ Firewall: keep `18080` on loopback only; open `80` and `443` for HAProxy/Caddy.
 ## Terraform and DNS
 
 [`infra/terraform`](../infra/terraform) declares the Cloudflare `A` record for
-`mira.dziniar.dev`. State is local; apply it once from a trusted machine:
+`mira.dziniar.dev`. The Deploy workflow applies it before the app containers:
+
+1. finds the zone by name (or uses `CLOUDFLARE_ZONE_ID`),
+2. imports the existing record if there is one,
+3. plans and applies.
+
+State is not persisted between runners, so the import step makes every run
+idempotent. Add a remote backend before the config grows beyond one record.
+
+GitHub configuration for this job:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | secret | token with Zone Read + DNS Edit |
+| `CLOUDFLARE_ZONE_ID` | secret, optional | skips the zone lookup |
+| `VPS_IPV4` | variable | public IPv4 of the VPS |
+
+To apply from a laptop instead:
 
 ```sh
 cd infra/terraform
 cp terraform.tfvars.example terraform.tfvars   # zone id and VPS IPv4
-export CLOUDFLARE_API_TOKEN=...                # Zone.DNS Edit
+export CLOUDFLARE_API_TOKEN=...                # Zone Read + DNS Edit
 terraform init
 terraform apply
 ```
-
-CI validates formatting and the configuration, but never applies it: that needs
-the Cloudflare token and durable state.
 
 ## Manual deploy and rollback
 
