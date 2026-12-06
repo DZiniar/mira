@@ -17,8 +17,9 @@ compose file yet; their skeleton lives in [`infra/`](../infra/).
 2. When CI succeeds, [Deploy](../.github/workflows/deploy.yml) opens an SSH
    session to the host.
 3. The host fetches and resets its checkout to the exact commit CI passed.
-4. [scripts/deploy.sh](../scripts/deploy.sh) builds the images, starts the
-   services and waits for all three health checks.
+4. [scripts/deploy.sh](../scripts/deploy.sh) creates `.env` on first run,
+   installs the Caddy site when possible, builds the images, starts the services
+   and waits for all three health checks.
 
 `Deploy` can also be dispatched by hand from the Actions tab.
 
@@ -43,18 +44,23 @@ environment, which is where approvals or protection rules belong.
 ```sh
 git clone https://github.com/DZiniar/mira.git ~/mira
 cd ~/mira
-cp .env.example .env
 ```
 
-Fill `.env` on the host. Required for production:
+The first deploy creates `.env` from
+[`deploy/env.production.example`](../deploy/env.production.example) and fills
+`BETTER_AUTH_SECRET` and `AGENT_SERVICE_TOKEN` with random values. It never
+overwrites an existing `.env`. After the first run, add `OPENCODE_API_KEY` on
+the host for live model replies; without it chat uses the mock.
+
+Required values:
 
 | Variable | Value |
 | --- | --- |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `AGENT_SERVICE_TOKEN` | `openssl rand -base64 32` |
-| `OPENCODE_API_KEY` | OpenCode Go key, or leave empty for mock replies |
-| `DEMO_ACCESS` | `true` only if the shared demo account is intended |
 | `PUBLIC_APP_URL` | `https://mira.dziniar.dev` (read by compose) |
+| `BETTER_AUTH_SECRET` | generated on first deploy |
+| `AGENT_SERVICE_TOKEN` | generated on first deploy |
+| `OPENCODE_API_KEY` | OpenCode Go key, added by hand |
+| `DEMO_ACCESS` | `false`; `true` only if the shared demo account is intended |
 
 `BETTER_AUTH_URL` and `APP_ORIGINS` are set from `PUBLIC_APP_URL` by compose;
 `.env` values are overridden there.
@@ -62,7 +68,10 @@ Fill `.env` on the host. Required for production:
 The API container runs migrations and seeds the three demo databases on first
 start. SQLite, uploads and demo databases share the `mira-data` volume.
 
-Caddy: copy the site file and reload.
+Caddy: the deploy script installs `deploy/Caddyfile` as
+`/etc/caddy/apps/mira.caddy`, validates the full config and reloads Caddy when
+the file changed. This needs passwordless sudo for the deploy user; without it
+the step is skipped with a warning. Install it once by hand if needed:
 
 ```sh
 sudo cp deploy/Caddyfile /etc/caddy/apps/mira.caddy
@@ -70,10 +79,31 @@ sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-Point a DNS `A`/`AAAA` record for `mira.dziniar.dev` at the host. To use another
-domain, set `MIRA_DOMAIN` for Caddy and `PUBLIC_APP_URL` for compose.
+Point a DNS `A`/`AAAA` record for `mira.dziniar.dev` at the host through
+Terraform (see below). To use another domain, set `MIRA_DOMAIN` for Caddy and
+`PUBLIC_APP_URL` for compose.
 
 Firewall: keep `18080` on loopback only; open `80` and `443` for Caddy.
+
+If public `443` is already owned by the host HAProxy, change the site address in
+`deploy/Caddyfile` to a loopback port with `tls internal` (the portfolio uses
+`:8443`) and add the matching SNI backend to HAProxy.
+
+## Terraform and DNS
+
+[`infra/terraform`](../infra/terraform) declares the Cloudflare `A` record for
+`mira.dziniar.dev`. State is local; apply it once from a trusted machine:
+
+```sh
+cd infra/terraform
+cp terraform.tfvars.example terraform.tfvars   # zone id and VPS IPv4
+export CLOUDFLARE_API_TOKEN=...                # Zone.DNS Edit
+terraform init
+terraform apply
+```
+
+CI validates formatting and the configuration, but never applies it: that needs
+the Cloudflare token and durable state.
 
 ## Manual deploy and rollback
 
