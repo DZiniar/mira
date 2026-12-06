@@ -12,8 +12,10 @@ terraform plan
 terraform apply
 ```
 
-State is local and git-ignored. For shared or CI runs, add a remote backend
-before the first apply so state is not lost.
+State is local and git-ignored. The Deploy workflow does not keep state between
+runs: it imports the existing record first, then plans and applies, so every run
+is idempotent. Add a remote backend before this config grows beyond one record.
 
-CI runs `terraform fmt -check`, `init -backend=false` and `validate`; it does not
-apply, because that needs the Cloudflare token and remote state.
+CI runs `terraform fmt -check`, `init -backend=false` and `validate`; the Deploy
+workflow applies with `CLOUDFLARE_API_TOKEN` (Zone Read + DNS Edit) and the
+`VPS_IPV4` repository variable.

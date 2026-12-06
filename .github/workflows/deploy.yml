@@ -17,8 +17,82 @@ permissions:
   contents: read
 
 jobs:
+  terraform:
+    name: Terraform DNS
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_vps_ipv4: ${{ vars.VPS_IPV4 }}
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.14.x"
+
+      - name: Check credentials
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN to the repository secrets."
+            exit 1
+          fi
+          if [ -z "$TF_VAR_vps_ipv4" ]; then
+            echo "::error::Add the VPS_IPV4 repository variable."
+            exit 1
+          fi
+
+      # The token template "Edit zone DNS" includes Zone Read, which is enough
+      # to find the zone by name. CLOUDFLARE_ZONE_ID overrides the lookup.
+      - name: Resolve zone
+        env:
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          zone_id="${CLOUDFLARE_ZONE_ID:-}"
+          if [ -z "$zone_id" ]; then
+            zone_id="$(curl -fsS \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/zones?name=dziniar.dev" |
+              jq -r '.result[0].id // empty')"
+          fi
+          if [ -z "$zone_id" ]; then
+            echo "::error::Zone not found. Add CLOUDFLARE_ZONE_ID or grant Zone Read."
+            exit 1
+          fi
+          echo "TF_VAR_cloudflare_zone_id=$zone_id" >> "$GITHUB_ENV"
+
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false
+
+      # State is not persisted between runs. Take over an existing record when
+      # there is one, so a fresh runner neither duplicates nor forgets it.
+      - name: Import an existing record
+        run: |
+          record_id="$(curl -fsS \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/zones/$TF_VAR_cloudflare_zone_id/dns_records?type=A&name=mira.dziniar.dev" |
+            jq -r '.result[0].id // empty')"
+          if [ -n "$record_id" ]; then
+            echo "Importing existing record $record_id"
+            terraform import -input=false cloudflare_dns_record.app \
+              "$TF_VAR_cloudflare_zone_id/$record_id"
+          else
+            echo "No existing record; apply will create it."
+          fi
+
+      - run: terraform plan -input=false -out=tfplan
+      - run: terraform apply -input=false -auto-approve tfplan
+
   deploy:
     name: Deploy to production
+    needs: terraform
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
