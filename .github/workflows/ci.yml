@@ -21,6 +21,7 @@ jobs:
     outputs:
       web: ${{ steps.filter.outputs.web }}
       agent: ${{ steps.filter.outputs.agent }}
+      terraform: ${{ steps.filter.outputs.terraform }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -38,6 +39,9 @@ jobs:
               - '.github/workflows/**'
             agent:
               - 'agent-service/**'
+              - '.github/workflows/**'
+            terraform:
+              - 'infra/terraform/**'
               - '.github/workflows/**'
 
   web:
@@ -76,10 +80,28 @@ jobs:
       - run: uv run ruff check .
       - run: uv run pytest
 
+  terraform:
+    name: Terraform (fmt, validate)
+    needs: changes
+    if: needs.changes.outputs.terraform == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.14.x"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
   ci:
     name: CI
     if: always()
-    needs: [changes, web, agent]
+    needs: [changes, web, agent, terraform]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -88,8 +110,9 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           WEB: ${{ needs.web.result }}
           AGENT: ${{ needs.agent.result }}
+          TERRAFORM: ${{ needs.terraform.result }}
         run: |
-          for result in "$CHANGES" "$WEB" "$AGENT"; do
+          for result in "$CHANGES" "$WEB" "$AGENT" "$TERRAFORM"; do
             if [ "$result" = failure ] || [ "$result" = cancelled ]; then
               echo "A required job did not pass: $result"
               exit 1

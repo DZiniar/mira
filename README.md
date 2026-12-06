@@ -56,7 +56,8 @@ Production runs `web`, `api` and `agent` from `docker-compose.yml` on the VPS be
 1. **Detect changes** — `dorny/paths-filter` marks the web and agent sides, so a docs-only or one-sided change does not run both toolchains.
 2. **Web** — `npm ci`, `npm run lint`, `npm test`, `npm run build` (type-check included) when `frontend/`, `backend/` or the root config changes.
 3. **Agent** — `uv sync --locked`, `uv run ruff check .`, `uv run pytest` when `agent-service/` changes.
-4. **CI** — one always-running gate that fails if any required job failed, safe to mark as a required check in branch protection. Skipped jobs count as passed.
+4. **Terraform** — `terraform fmt -check`, `init -backend=false`, `validate` when `infra/terraform/` changes.
+5. **CI** — one always-running gate that fails if any required job failed, safe to mark as a required check in branch protection. Skipped jobs count as passed.
 
 Manual runs from the Actions tab force both sides to run. Dependabot checks npm, uv and GitHub Actions weekly.
 
