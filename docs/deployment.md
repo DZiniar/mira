@@ -7,9 +7,11 @@ Caddy, the same pattern as Rig:
 - `api` — Hono on Node, SQLite and uploads on a named volume
 - `agent` — FastAPI + LangGraph on Python
 
-Only `web` is published, on `127.0.0.1:18083`. Caddy terminates TLS and proxies
-`mira.dziniar.dev` to it. Redis and the monitoring stack are not part of this
-compose file yet; their skeleton lives in [`infra/`](../infra/).
+A fourth service, `openbao`, stores the app secrets and is published on
+`127.0.0.1:18200` only. Only `web` serves the site, on `127.0.0.1:18083`. Caddy
+terminates TLS and proxies `mira.dziniar.dev` to it. Redis and the monitoring
+stack are not part of this compose file yet; their skeleton lives in
+[`infra/`](../infra/).
 
 ## Pipeline
 
@@ -17,9 +19,9 @@ compose file yet; their skeleton lives in [`infra/`](../infra/).
 2. When CI succeeds, [Deploy](../.github/workflows/deploy.yml) opens an SSH
    session to the host.
 3. The host fetches and resets its checkout to the exact commit CI passed.
-4. [scripts/deploy.sh](../scripts/deploy.sh) creates `.env` on first run,
-   installs the Caddy site when possible, builds the images, starts the services
-   and waits for all three health checks.
+4. [scripts/deploy.sh](../scripts/deploy.sh) starts OpenBao, unseals it and
+   renders `.env` from `secret/mira`, installs the Caddy site when possible,
+   builds the images, starts the services and waits for the health checks.
 
 `Deploy` can also be dispatched by hand from the Actions tab. It applies the
 Terraform DNS record first, then deploys the application.
@@ -47,20 +49,74 @@ git clone https://github.com/DZiniar/mira.git ~/mira
 cd ~/mira
 ```
 
-The first deploy creates `.env` from
-[`deploy/env.production.example`](../deploy/env.production.example) and fills
-`BETTER_AUTH_SECRET` and `AGENT_SERVICE_TOKEN` with random values. It never
-overwrites an existing `.env`. After the first run, add `OPENCODE_API_KEY` on
-the host for live model replies; without it chat uses the mock.
+### Secrets in OpenBao
 
-Required values:
+Secrets are stored in [OpenBao](https://openbao.org/) 2.7, an MPL-2.0 fork of
+Vault, so there is no Vault licence involved. `docker-compose.yml` runs it with
+Raft storage in the `openbao-data` volume and publishes the API on
+`127.0.0.1:18200` only.
+
+`scripts/deploy.sh` does the whole bootstrap without manual steps:
+
+1. starts `openbao` and waits for the API,
+2. initialises the store on first run (`1` key share, `1` threshold) and keeps
+   the unseal key and root token in `.openbao/init.json`,
+3. unseals the store on every boot,
+4. enables KV v2 at `secret/`, writes the `mira-deploy` policy from
+   [`deploy/openbao-policy.hcl`](../deploy/openbao-policy.hcl) and stores a
+   scoped token in `.openbao/deploy-token`,
+5. on the first run imports the existing `.env` into `secret/mira`,
+6. renders `.env` from [`deploy/env.production.example`](../deploy/env.production.example)
+   plus `secret/mira` before building.
+
+OpenBao is the source of truth after the first deploy. Editing `.env` by hand is
+pointless: the next deploy overwrites it. Change a secret and redeploy:
+
+```sh
+cd ~/mira
+docker compose exec openbao \
+  env BAO_TOKEN="$(cat .openbao/deploy-token)" \
+  bao kv patch secret/mira OPENCODE_API_KEY=...
+bash scripts/deploy.sh
+```
+
+Without `OPENCODE_API_KEY` chat uses the mock instead of the model. Other useful
+commands:
+
+```sh
+# Read the current entry (prints secrets).
+docker compose exec openbao \
+  env BAO_TOKEN="$(cat .openbao/deploy-token)" bao kv get secret/mira
+
+# Any key not in the template is appended to .env on the next render.
+docker compose exec openbao \
+  env BAO_TOKEN="$(cat .openbao/deploy-token)" bao kv patch secret/mira NEW_KEY=value
+```
+
+Keep `.openbao/` private (`chmod 700`; the script does this). Back it up together
+with the volume: without the unseal key the store cannot be opened, and without
+the volume the key is useless. To inspect the UI, tunnel the loopback port:
+
+```sh
+ssh -L 18200:127.0.0.1:18200 vps
+# http://127.0.0.1:18200/ui, log in with the root token from .openbao/init.json
+```
+
+This is single-node OpenBao with the unseal key on the same host: it removes
+secrets from `.env` and git, centralises them, and gives you audit and rotation
+options, but a host compromise still exposes them. For stronger guarantees use
+a KMS auto-unseal and Raft storage. Deployments that should not use OpenBao can
+set `MIRA_SECRETS_BACKEND=env` and keep the old `.env` flow.
+
+`BETTER_AUTH_SECRET` and `AGENT_SERVICE_TOKEN` are generated on the very first
+run, imported into OpenBao and never printed. Required values:
 
 | Variable | Value |
 | --- | --- |
 | `PUBLIC_APP_URL` | `https://mira.dziniar.dev` (read by compose) |
-| `BETTER_AUTH_SECRET` | generated on first deploy |
-| `AGENT_SERVICE_TOKEN` | generated on first deploy |
-| `OPENCODE_API_KEY` | OpenCode Go key, added by hand |
+| `BETTER_AUTH_SECRET` | generated on first deploy, stored in OpenBao |
+| `AGENT_SERVICE_TOKEN` | generated on first deploy, stored in OpenBao |
+| `OPENCODE_API_KEY` | OpenCode Go key, added to OpenBao by hand |
 | `DEMO_ACCESS` | `false`; `true` only if the shared demo account is intended |
 
 `BETTER_AUTH_URL` and `APP_ORIGINS` are set from `PUBLIC_APP_URL` by compose;
@@ -142,17 +198,19 @@ host, so no registry is involved.
 
 ```sh
 docker compose ps
+docker compose exec openbao env BAO_TOKEN="$(cat .openbao/deploy-token)" bao status
 curl -fsS https://mira.dziniar.dev/healthz
 curl -fsS https://mira.dziniar.dev/api/health
 ```
 
-The deploy script fails unless `web`, `api` and `agent` all report healthy and
-prints the last logs on failure.
+The deploy script fails unless `openbao`, `web`, `api` and `agent` are healthy
+and prints the last logs on failure.
 
 ## Later
 
 - Redis: add the service and wire sessions/cache, then add `redis-exporter`.
 - Monitoring: run Prometheus, Grafana, Loki, Tempo and Alertmanager from
   `infra/`, scrape the host and containers, ship logs and traces.
-- Backups: SQLite and `mira-data` volume snapshots.
+- Backups: SQLite, `mira-data` and `openbao-data` volume snapshots; keep
+  `.openbao/` (unseal key and tokens) in the same offline backup set.
 - Registry: switch host builds to GHCR if the VPS build time becomes a problem.

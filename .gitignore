@@ -22,6 +22,9 @@ data/
 *.db-wal
 *.sqlite
 
+# OpenBao bootstrap material: unseal key, root token, deploy token
+.openbao/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

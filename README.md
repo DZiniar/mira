@@ -47,7 +47,7 @@ uv run pytest              # calculator and service tests
 
 ## Deploy
 
-Production runs `web`, `api` and `agent` from `docker-compose.yml` on the VPS behind the shared host Caddy; `main` deploys after CI passes. Host setup, secrets and rollback are in [`docs/deployment.md`](./docs/deployment.md).
+Production runs `web`, `api` and `agent` from `docker-compose.yml` on the VPS behind the shared host Caddy; `main` deploys after CI passes. Secrets live in OpenBao (MPL-2.0) and are rendered into `.env` by the deploy script. Host setup, secrets and rollback are in [`docs/deployment.md`](./docs/deployment.md).
 
 ## Tests and CI
 
@@ -57,7 +57,8 @@ Production runs `web`, `api` and `agent` from `docker-compose.yml` on the VPS be
 2. **Web** — `npm ci`, `npm run lint`, `npm test`, `npm run build` (type-check included) when `frontend/`, `backend/` or the root config changes.
 3. **Agent** — `uv sync --locked`, `uv run ruff check .`, `uv run pytest` when `agent-service/` changes.
 4. **Terraform** — `terraform fmt -check`, `init -backend=false`, `validate` when `infra/terraform/` changes.
-5. **CI** — one always-running gate that fails if any required job failed, safe to mark as a required check in branch protection. Skipped jobs count as passed.
+5. **Ops** — `bash -n scripts/deploy.sh` and `docker compose config` for both compose files when the deploy script, compose files or OpenBao config change.
+6. **CI** — one always-running gate that fails if any required job failed, safe to mark as a required check in branch protection. Skipped jobs count as passed.
 
 Manual runs from the Actions tab force both sides to run. Dependabot checks npm, uv and GitHub Actions weekly.
 

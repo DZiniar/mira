@@ -22,6 +22,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       agent: ${{ steps.filter.outputs.agent }}
       terraform: ${{ steps.filter.outputs.terraform }}
+      ops: ${{ steps.filter.outputs.ops }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -42,6 +43,13 @@ jobs:
               - '.github/workflows/**'
             terraform:
               - 'infra/terraform/**'
+              - '.github/workflows/**'
+            ops:
+              - 'scripts/**'
+              - 'deploy/**'
+              - 'docker-compose.yml'
+              - 'infra/openbao/**'
+              - 'infra/docker-compose.yml'
               - '.github/workflows/**'
 
   web:
@@ -98,10 +106,27 @@ jobs:
       - run: terraform init -backend=false -input=false
       - run: terraform validate
 
+  ops:
+    name: Ops (shell, compose)
+    needs: changes
+    if: needs.changes.outputs.ops == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the deploy script
+        run: bash -n scripts/deploy.sh
+      - name: Check the compose files
+        run: |
+          cp deploy/env.production.example .env
+          docker compose config --quiet
+          cd infra
+          docker compose --env-file .env.example config --quiet
+
   ci:
     name: CI
     if: always()
-    needs: [changes, web, agent, terraform]
+    needs: [changes, web, agent, terraform, ops]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -111,8 +136,9 @@ jobs:
           WEB: ${{ needs.web.result }}
           AGENT: ${{ needs.agent.result }}
           TERRAFORM: ${{ needs.terraform.result }}
+          OPS: ${{ needs.ops.result }}
         run: |
-          for result in "$CHANGES" "$WEB" "$AGENT" "$TERRAFORM"; do
+          for result in "$CHANGES" "$WEB" "$AGENT" "$TERRAFORM" "$OPS"; do
             if [ "$result" = failure ] || [ "$result" = cancelled ]; then
               echo "A required job did not pass: $result"
               exit 1
