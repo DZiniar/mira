@@ -79,15 +79,21 @@ sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
+Public `443` on this host belongs to HAProxy, so the site listens on
+`127.0.0.1:8443` with the proxy protocol and `tls { issuer acme }`, like
+`rig.dziniar.dev`. Add the SNI route once in `/etc/haproxy/haproxy.cfg`:
+
+```
+use_backend caddy_site if { req.ssl_sni -i mira.dziniar.dev }
+```
+
+Then `sudo haproxy -c -f /etc/haproxy/haproxy.cfg && sudo systemctl reload haproxy`.
+
 Point a DNS `A`/`AAAA` record for `mira.dziniar.dev` at the host through
 Terraform (see below). To use another domain, set `MIRA_DOMAIN` for Caddy and
 `PUBLIC_APP_URL` for compose.
 
-Firewall: keep `18080` on loopback only; open `80` and `443` for Caddy.
-
-If public `443` is already owned by the host HAProxy, change the site address in
-`deploy/Caddyfile` to a loopback port with `tls internal` (the portfolio uses
-`:8443`) and add the matching SNI backend to HAProxy.
+Firewall: keep `18080` on loopback only; open `80` and `443` for HAProxy/Caddy.
 
 ## Terraform and DNS
 
