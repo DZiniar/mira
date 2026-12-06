@@ -1,0 +1,11 @@
+- name: Base node setup
+  hosts: k3s
+  become: true
+  roles:
+    - base
+
+- name: Install k3s
+  hosts: k3s
+  become: true
+  roles:
+    - k3s

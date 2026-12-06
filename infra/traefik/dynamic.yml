@@ -1,0 +1,21 @@
+# Routers, services and middlewares added here are reloaded without a restart.
+# Example:
+#
+# http:
+#   routers:
+#     grafana:
+#       rule: Host(`grafana.example.com`)
+#       entryPoints: [websecure]
+#       tls:
+#         certResolver: letsencrypt
+#       service: grafana
+#   services:
+#     grafana:
+#       loadBalancer:
+#         servers:
+#           - url: http://grafana:3000
+
+http:
+  routers: {}
+  services: {}
+  middlewares: {}

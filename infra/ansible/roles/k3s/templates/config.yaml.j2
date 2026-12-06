@@ -1,0 +1,11 @@
+write-kubeconfig-mode: "0644"
+disable:
+{% for item in k3s_disable %}
+  - {{ item }}
+{% endfor %}
+{% if k3s_tls_san | length > 0 %}
+tls-san:
+{% for san in k3s_tls_san %}
+  - {{ san }}
+{% endfor %}
+{% endif %}

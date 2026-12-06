@@ -1,0 +1,7 @@
+# Example /etc/rancher/k3s/config.yaml for a single server.
+# The Ansible role renders the real file from these values.
+write-kubeconfig-mode: "0644"
+disable:
+  - traefik
+# tls-san:
+#   - k3s.example.com

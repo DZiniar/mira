@@ -1,0 +1,85 @@
+# Mira infrastructure (skeleton)
+
+Базовые инициализации под стек: Redis, Traefik, Docker, k3s, Terraform, Ansible,
+ArgoCD, Prometheus, Grafana, Loki, Tempo, Alertmanager.
+
+Это заготовка: конфиги валидны и запускаются, но приложение Mira здесь ещё не
+развёрнуто, секретов нет, TLS-домены и бэкапы не настроены.
+
+```
+infra/
+  docker-compose.yml        локальный стек: Traefik + Redis + мониторинг
+  .env.example              переменные для локального стека
+  traefik/                  статический конфиг и file-provider
+  redis/                    redis.conf
+  monitoring/
+    prometheus/             scrape-конфиг и базовые алерты
+    alertmanager/           маршрут получателей (пустой)
+    loki/                   single-binary конфиг, filesystem
+    tempo/                  OTLP-приём, local storage
+    grafana/provisioning/   datasources + dashboards provider
+  terraform/                провайдеры kubernetes/helm, без ресурсов
+  ansible/                  playbook: base + k3s
+  k3s/                      пример config.yaml для сервера
+  argocd/                   AppProject и Application
+  k8s/                      точка входа для ArgoCD (namespace)
+```
+
+## Локальный стек
+
+```bash
+cd infra
+cp .env.example .env
+docker compose up -d
+```
+
+- Traefik: `:80`, `:443`, dashboard `:8080`, metrics `:8081`
+- Grafana: <http://localhost:3000>
+- Prometheus: <http://localhost:9090>
+- Alertmanager: <http://localhost:9093>
+- Loki: <http://localhost:3100>
+- Tempo: <http://localhost:3200>, OTLP на `:4317`/`:4318` внутри сети
+- Redis: `redis:6379` внутри сети, пароль из `REDIS_PASSWORD`
+
+Grafana сама подключает Prometheus, Loki и Tempo из provisioning. Дашбордов пока
+нет — каталог `monitoring/grafana/dashboards/` пуст.
+
+## k3s и Ansible
+
+```bash
+cd ansible
+cp inventory.example.ini inventory.ini   # адрес сервера
+ansible-playbook playbook.yml
+```
+
+Playbook ставит базовые пакеты и k3s, кладёт `/etc/rancher/k3s/config.yaml`.
+Встроенный Traefik отключён: предполагается отдельный Traefik.
+
+## Terraform
+
+```bash
+cd terraform
+terraform init
+terraform validate
+```
+
+Провайдеры `kubernetes` и `helm` берут текущий kubeconfig. Ресурсов нет — только
+инициализация и переменные.
+
+## ArgoCD
+
+`argocd/project.yaml` и `argocd/application.yaml` указывают на `infra/k8s` в
+репозитории `DZiniar/mira`. Применять после установки ArgoCD в кластере:
+
+```bash
+kubectl apply -f argocd/project.yaml
+kubectl apply -f argocd/application.yaml
+```
+
+## Что намеренно не сделано
+
+- Dockerfile и деплой приложения (frontend, API, agent-service)
+- Kubernetes-манифесты приложения, ingress, cert-manager, secrets
+- Redis exporter, node-exporter, kube-state-metrics, сбор логов приложений
+- Дашборды Grafana, конкретные маршруты Alertmanager
+- Домены, DNS, TLS SAN, бэкапы и retention-политики

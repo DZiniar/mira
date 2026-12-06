@@ -17,6 +17,7 @@ Web chat application with an AI agent: auth, saved conversations, streaming repl
 ## Structure
 
 ```
+infra/                  deployment skeleton: compose stack, Traefik, Redis, monitoring, Terraform, Ansible, k3s, ArgoCD
 agent-service/          FastAPI + LangGraph (own pyproject/uv.lock)
   mira_agent/app.py       /health, NDJSON POST /run
   mira_agent/graph.py     LangGraph graph, agents, tools wiring

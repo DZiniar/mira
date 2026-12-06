@@ -1,0 +1,10 @@
+groups:
+  - name: basics
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }} target is down"
