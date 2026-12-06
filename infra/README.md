@@ -22,7 +22,7 @@ infra/
     loki/                   single-binary конфиг, filesystem
     tempo/                  OTLP-приём, local storage
     grafana/provisioning/   datasources + dashboards provider
-  terraform/                провайдеры kubernetes/helm, без ресурсов
+  terraform/                Cloudflare DNS для текущего VPS
   ansible/                  playbook: base + k3s
   k3s/                      пример config.yaml для сервера
   argocd/                   AppProject и Application
@@ -63,12 +63,14 @@ Playbook ставит базовые пакеты и k3s, кладёт `/etc/ran
 
 ```bash
 cd terraform
+cp terraform.tfvars.example terraform.tfvars
+export CLOUDFLARE_API_TOKEN=...
 terraform init
-terraform validate
+terraform plan
 ```
 
-Провайдеры `kubernetes` и `helm` берут текущий kubeconfig. Ресурсов нет — только
-инициализация и переменные.
+Terraform объявляет только Cloudflare `A`-запись текущего VPS. Ресурсы k3s
+добавятся вместе с кластером.
 
 ## ArgoCD
 

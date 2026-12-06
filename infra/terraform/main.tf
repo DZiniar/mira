@@ -1,7 +1,13 @@
-locals {
-  namespace = var.namespace
-}
+# Current infrastructure: the Mira hostname points at the existing VPS through
+# Cloudflare. The VPS itself (Docker, Caddy) is managed by Ansible/Compose, not
+# Terraform; only the DNS record is declared here.
 
-# Cluster resources and Helm releases go here once the stack is defined.
-# ArgoCD owns application manifests in `infra/k8s`; Terraform is for bootstrap
-# pieces such as namespaces, storage classes or the ArgoCD installation itself.
+resource "cloudflare_dns_record" "app" {
+  zone_id = var.cloudflare_zone_id
+  name    = var.app_hostname
+  type    = "A"
+  content = var.vps_ipv4
+  ttl     = var.dns_ttl
+  proxied = var.proxied
+  comment = "Mira app, managed by Terraform"
+}

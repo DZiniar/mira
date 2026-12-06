@@ -5,3 +5,5 @@
 *.tfplan
 crash.log
 inventory.ini
+*.tfvars
+!*.tfvars.example

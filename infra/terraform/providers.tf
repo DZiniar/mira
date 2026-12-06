@@ -1,11 +1,3 @@
-provider "kubernetes" {
-  config_path    = pathexpand(var.kubeconfig_path)
-  config_context = var.kube_context
-}
-
-provider "helm" {
-  kubernetes {
-    config_path    = pathexpand(var.kubeconfig_path)
-    config_context = var.kube_context
-  }
-}
+# The token comes from CLOUDFLARE_API_TOKEN. It needs Zone.DNS Edit on the
+# zone and no other permissions.
+provider "cloudflare" {}
