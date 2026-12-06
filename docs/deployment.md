@@ -7,7 +7,7 @@ Caddy, the same pattern as Rig:
 - `api` — Hono on Node, SQLite and uploads on a named volume
 - `agent` — FastAPI + LangGraph on Python
 
-Only `web` is published, on `127.0.0.1:18080`. Caddy terminates TLS and proxies
+Only `web` is published, on `127.0.0.1:18083`. Caddy terminates TLS and proxies
 `mira.dziniar.dev` to it. Redis and the monitoring stack are not part of this
 compose file yet; their skeleton lives in [`infra/`](../infra/).
 
@@ -94,7 +94,7 @@ Point a DNS `A`/`AAAA` record for `mira.dziniar.dev` at the host through
 Terraform (see below). To use another domain, set `MIRA_DOMAIN` for Caddy and
 `PUBLIC_APP_URL` for compose.
 
-Firewall: keep `18080` on loopback only; open `80` and `443` for HAProxy/Caddy.
+Firewall: keep `18083` on loopback only; open `80` and `443` for HAProxy/Caddy.
 
 ## Terraform and DNS
 
