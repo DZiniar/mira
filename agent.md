@@ -69,7 +69,7 @@ Shared `package.json`, `.env`, `node_modules` sit at `demo1/` root; env vars are
 - `demo1/` is its own git repo, independent of `demo2/` and the root.
 - Conventional Commits, short and to the point; one commit = one meaningful unit.
 - No secrets, `node_modules` or build artifacts.
-- Before committing: `npm run build` and `npm run lint`.
+- Before committing: `npm run build`, `npm run lint`, `npm test`; in `agent-service/`: `uv run ruff check .` and `uv run pytest`.
 
 ## Notes for the agent
 
