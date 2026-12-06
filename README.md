@@ -1,5 +1,7 @@
 # Mira (demo1)
 
+[![CI](https://github.com/DZiniar/mira/actions/workflows/ci.yml/badge.svg)](https://github.com/DZiniar/mira/actions/workflows/ci.yml)
+
 Landing page and auth shell for **Mira**, an AI agent for conversations that lead somewhere. First demo project in `workfinding`.
 
 ## Stack
@@ -28,10 +30,31 @@ npm run dev:server         # API only
 npm run dev:agent          # Python agent service only (:8000, uv syncs on start)
 npm run build              # type-check + production build
 npm run lint               # oxlint
+npm test                   # vitest (backend contracts and pricing)
+npm run test:watch         # vitest in watch mode
 npm run preview            # preview production build
 ```
 
+Python checks run inside `agent-service/`:
+
+```bash
+uv sync                    # install deps, including pytest and ruff
+uv run ruff check .        # lint
+uv run pytest              # calculator and service tests
+```
+
 `npm run dev` runs the frontend on `:5173`, the API on `:3000` and the Python agent service on `:8000`; Vite proxies `/api` to the API so cookies stay same-origin, and the API proxies chat replies to the agent service. Without `AGENT_SERVICE_URL` the API falls back to the mock agent in `backend/agent.ts`, so the demo still runs without a model key.
+
+## Tests and CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+
+1. **Detect changes** — `dorny/paths-filter` marks the web and agent sides, so a docs-only or one-sided change does not run both toolchains.
+2. **Web** — `npm ci`, `npm run lint`, `npm test`, `npm run build` (type-check included) when `frontend/`, `backend/` or the root config changes.
+3. **Agent** — `uv sync --locked`, `uv run ruff check .`, `uv run pytest` when `agent-service/` changes.
+4. **CI** — one always-running gate that fails if any required job failed, safe to mark as a required check in branch protection. Skipped jobs count as passed.
+
+Manual runs from the Actions tab force both sides to run. Dependabot checks npm, uv and GitHub Actions weekly.
 
 ## Auth
 
