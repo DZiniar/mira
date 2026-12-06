@@ -10,6 +10,8 @@
     "dev:agent": "uv run --directory agent-service uvicorn mira_agent.app:app --host 127.0.0.1 --port 8000 --reload",
     "build": "tsc -b && vite build frontend",
     "lint": "oxlint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "preview": "vite preview frontend",
     "auth:migrate": "tsx backend/migrate.ts",
     "seed:demo": "tsx backend/seed-demo-databases.ts",
@@ -50,6 +52,7 @@
     "oxlint": "^1.90.0",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
   }
 }
