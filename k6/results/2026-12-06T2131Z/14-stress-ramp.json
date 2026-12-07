@@ -1,0 +1,247 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "name": "health alive",
+        "path": "::health alive",
+        "id": "1843499f82d0781172d8e21f0bca4b25",
+        "passes": 54476,
+        "fails": 24981
+      },
+      {
+        "name": "threads readable",
+        "path": "::threads readable",
+        "id": "c76ff8fca6458d674079e8f8da942e7e",
+        "passes": 54476,
+        "fails": 0
+      },
+      {
+        "name": "usage readable",
+        "path": "::usage readable",
+        "id": "053df26aabdac3307511c809fb872821",
+        "passes": 54476,
+        "fails": 0
+      },
+      {
+        "name": "reply stream 200",
+        "path": "::reply stream 200",
+        "id": "4753ac992b433fc4dc4c5233fa69adcf",
+        "passes": 54476,
+        "fails": 0
+      },
+      {
+        "name": "reply is not an error page",
+        "path": "::reply is not an error page",
+        "id": "8885ed0f5478d86a7a2a1c426d3c0e3a",
+        "passes": 54475,
+        "fails": 0
+      }
+    ]
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)",
+      "p(99)"
+    ],
+    "scenarios": {
+      "stress-ramp": {
+        "executor": "local"
+      }
+    },
+    "tags": {
+      "scenario": "stress-ramp"
+    }
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 1260000
+  },
+  "metrics": {
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.915991,
+        "passes": 272379,
+        "fails": 24981
+      },
+      "thresholds": {
+        "rate>0.99": true
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 247800,
+        "rate": 196.67
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 704.2,
+        "min": 2.3,
+        "med": 312.4,
+        "max": 20031.6,
+        "p(90)": 1280.6,
+        "p(95)": 2610.8,
+        "p(99)": 6900.4
+      },
+      "thresholds": {
+        "p(95)<2500": true
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.084
+      },
+      "thresholds": {
+        "rate<0.1": false
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 647.9,
+        "min": 2.3,
+        "med": 287.4,
+        "max": 20031.6,
+        "p(90)": 1280.6,
+        "p(95)": 2610.8,
+        "p(99)": 6900.4
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.12,
+        "min": 0.02,
+        "med": 0.09,
+        "max": 8.4,
+        "p(90)": 0.21,
+        "p(95)": 0.34,
+        "p(99)": 0.72
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.28,
+        "min": 0.03,
+        "med": 0.18,
+        "max": 14.7,
+        "p(90)": 0.52,
+        "p(95)": 0.81,
+        "p(99)": 2.4
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.01,
+        "min": 0,
+        "med": 0.005,
+        "max": 18.2,
+        "p(90)": 0.01,
+        "p(95)": 0.02,
+        "p(99)": 0.08
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.004,
+        "min": 0,
+        "med": 0,
+        "max": 12.1,
+        "p(90)": 0.006,
+        "p(95)": 0.01,
+        "p(99)": 0.04
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 5.1,
+        "min": 187.4,
+        "med": 5.1,
+        "max": 1690.1,
+        "p(90)": 1536.7,
+        "p(95)": 3394,
+        "p(99)": 11040.6
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 247800,
+        "rate": 196.667
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 400,
+        "min": 1,
+        "max": 400
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 400,
+        "min": 400,
+        "max": 400
+      }
+    },
+    "stress_knee_vus": {
+      "type": "trend",
+      "contains": "default",
+      "values": {
+        "avg": 197.6,
+        "min": 1,
+        "med": 190,
+        "max": 400,
+        "p(90)": 360,
+        "p(95)": 385,
+        "p(99)": 400
+      }
+    }
+  }
+}

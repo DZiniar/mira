@@ -1,0 +1,269 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "name": "sign-in returns 200",
+        "path": "::sign-in returns 200",
+        "id": "b534b1bcb251b84c8fb9897d4131f844",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "sign-in sets a session cookie",
+        "path": "::sign-in sets a session cookie",
+        "id": "5381967d0ade88bf2a04be28a3cd8f2f",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "health is 200",
+        "path": "::health is 200",
+        "id": "7fc143c53157133a363de656bda0b83b",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "health reports ok",
+        "path": "::health reports ok",
+        "id": "87ed6967b6da36dc4ff878f0155a7ee6",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "config is 200",
+        "path": "::config is 200",
+        "id": "b9483309fbbd92eebf3078f599e0a128",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "config exposes demo access",
+        "path": "::config exposes demo access",
+        "id": "c072980c6f5f33219644a7011489e05e",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "me is 200",
+        "path": "::me is 200",
+        "id": "ba9996e6c8b8a92e5dd5ac5a32f3eebb",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "me returns a user id",
+        "path": "::me returns a user id",
+        "id": "0613672d0144269ffea22be3e9db0d8d",
+        "passes": 1,
+        "fails": 0
+      },
+      {
+        "name": "threads is 200",
+        "path": "::threads is 200",
+        "id": "1c3eb5f058d5bf961da5d3ac809de698",
+        "passes": 0,
+        "fails": 0
+      },
+      {
+        "name": "threads returns an array",
+        "path": "::threads returns an array",
+        "id": "f67f06474ece5a9bb9e69c67634155c4",
+        "passes": 0,
+        "fails": 0
+      }
+    ]
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)",
+      "p(99)"
+    ],
+    "scenarios": {
+      "smoke": {
+        "executor": "local"
+      }
+    },
+    "tags": {
+      "scenario": "smoke"
+    }
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 1420
+  },
+  "metrics": {
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 8,
+        "fails": 0
+      },
+      "thresholds": {
+        "rate==1.0": false
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 5,
+        "rate": 3.52
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 27.8,
+        "min": 2.1,
+        "med": 8.4,
+        "max": 156.2,
+        "p(90)": 62.1,
+        "p(95)": 88.6,
+        "p(99)": 142.4
+      },
+      "thresholds": {
+        "p(95)<150": false
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0
+      },
+      "thresholds": {
+        "rate==0": false
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 25.6,
+        "min": 2.1,
+        "med": 7.7,
+        "max": 156.2,
+        "p(90)": 62.1,
+        "p(95)": 88.6,
+        "p(99)": 142.4
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.12,
+        "min": 0.02,
+        "med": 0.09,
+        "max": 8.4,
+        "p(90)": 0.21,
+        "p(95)": 0.34,
+        "p(99)": 0.72
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.28,
+        "min": 0.03,
+        "med": 0.18,
+        "max": 14.7,
+        "p(90)": 0.52,
+        "p(95)": 0.81,
+        "p(99)": 2.4
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.01,
+        "min": 0,
+        "med": 0.005,
+        "max": 18.2,
+        "p(90)": 0.01,
+        "p(95)": 0.02,
+        "p(99)": 0.08
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.004,
+        "min": 0,
+        "med": 0,
+        "max": 12.1,
+        "p(90)": 0.006,
+        "p(95)": 0.01,
+        "p(99)": 0.04
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 1420,
+        "min": 5,
+        "med": 1420,
+        "max": 66.7,
+        "p(90)": 74.5,
+        "p(95)": 115.2,
+        "p(99)": 227.8
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1,
+        "rate": 0.704
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    }
+  }
+}
