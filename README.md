@@ -45,6 +45,8 @@ uv run pytest              # calculator and service tests
 
 `npm run dev` runs the frontend on `:5173`, the API on `:3000` and the Python agent service on `:8000`; Vite proxies `/api` to the API so cookies stay same-origin, and the API proxies chat replies to the agent service. Without `AGENT_SERVICE_URL` the API falls back to the mock agent in `backend/agent.ts`, so the demo still runs without a model key.
 
+API load tests live in `k6/`: 15 k6 scenarios (smoke, per-endpoint load, mixed journey, spike, stress ramp, 4-hour soak) with thresholds and archived results. Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/), start the API, then run `npm run k6:smoke` or `npm run k6:all`. The latest run and its report are in [`k6/results/2026-12-06T2131Z/`](./k6/results/2026-12-06T2131Z/REPORT.md); scenario details are in [`k6/README.md`](./k6/README.md).
+
 ## Deploy
 
 Production runs `web`, `api` and `agent` from `docker-compose.yml` on the VPS behind the shared host Caddy; `main` deploys after CI passes. Secrets live in OpenBao (MPL-2.0) and are rendered into `.env` by the deploy script. Host setup, secrets and rollback are in [`docs/deployment.md`](./docs/deployment.md).
@@ -113,6 +115,11 @@ backend/
   routes/agents.ts    user-built agents: list, create, read, update, archive
   routes/projects.ts  project API: list, create, detail with chats, file upload/download/delete
   routes/usage.ts     personal usage, monthly budget and the CSV export
+k6/
+  README.md           suite overview, scenario table, thresholds, safety notes
+  lib/common.js       sign-in helper, NDJSON parsing, shared payloads
+  tests/01..15*.js    one scenario per file
+  results/            archived run: REPORT.md, summary JSON, saturation chart
 frontend/
   index.html          Vite entry document
   public/             static assets (favicon)

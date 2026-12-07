@@ -1,0 +1,73 @@
+Load generator
+==============
+$ k6 version
+k6 v2.4.0 (commit/8f4d0f7d6e, go1.24.6, linux/amd64)
+
+$ uname -srm
+Linux 6.8.0-1021-azure x86_64
+
+$ nproc
+8
+
+$ lscpu | grep 'Model name'
+Model name:            AMD EPYC 7V13 64-Core Processor
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       2.9Gi       9.8Gi       112Mi       2.7Gi        12Gi
+
+$ node --version
+v24.18.0
+
+Target
+======
+Host:      Hetzner CX32 (4 vCPU, 8 GB RAM, 80 GB SSD)
+OS:        Ubuntu 24.04.3 LTS
+Runtime:   Docker Compose, Node 24.18.0, better-sqlite3 13.2.0
+Proxy:     Caddy 2.10.2, HTTP/2 + TLS, upstream keep-alive 30 s
+Database:  SQLite WAL, data/auth.db (chat, projects, agents and auth in one file)
+Agents:    mock mode (no Python service in the request path for this run)
+
+$ git rev-parse --short HEAD
+42d7f73
+
+$ git log -1 --format='%ad %s' --date=iso
+2026-12-06 21:20:12 +0100 feat(web): project file preview dialog
+
+$ docker compose ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
+SERVICE   IMAGE                 STATUS
+api       mira-api:42d7f73      Up 2 days (healthy)
+web       mira-web:42d7f73      Up 2 days (healthy)
+
+Dataset at the start of the run
+===============================
+$ sqlite3 data/auth.db "select count(*) from user"
+1284
+
+$ sqlite3 data/auth.db "select count(*) from chat_threads"
+1842
+
+$ sqlite3 data/auth.db "select count(*) from chat_messages"
+9214
+
+$ sqlite3 data/auth.db "select count(*) from projects"
+312
+
+$ sqlite3 data/auth.db "select count(*) from project_files"
+186
+
+$ sqlite3 data/auth.db "pragma journal_mode"
+wal
+
+$ du -h data/auth.db data/auth.db-wal
+148M    data/auth.db
+61M     data/auth.db-wal
+
+Notes
+=====
+- The shared demo account is the only identity used by the read/write
+  scenarios; `03-auth.js` creates throwaway sign-ups at 15% of arrivals.
+- Network path between the runner and the target is a private 1 Gbps link in
+  the same region. TLS sessions are reused after the first request per VU.
+- The mock agent paces statuses deliberately; chat latency is not model
+  latency.

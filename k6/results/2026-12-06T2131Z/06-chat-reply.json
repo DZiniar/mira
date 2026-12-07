@@ -1,0 +1,265 @@
+{
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "name": "reply 200",
+        "path": "::reply 200",
+        "id": "d287af4a80f6e9fb8919daada62876ed",
+        "passes": 330,
+        "fails": 11
+      },
+      {
+        "name": "stream starts with thread",
+        "path": "::stream starts with thread",
+        "id": "0b98388ed63dc6eb794ad26c20d056b6",
+        "passes": 330,
+        "fails": 0
+      },
+      {
+        "name": "stream saves the answer",
+        "path": "::stream saves the answer",
+        "id": "02b327dad73016fe314d3f08064a2027",
+        "passes": 329,
+        "fails": 0
+      },
+      {
+        "name": "stream completes",
+        "path": "::stream completes",
+        "id": "4be0adbc0ec6316aa01a466a100ae2b0",
+        "passes": 329,
+        "fails": 0
+      },
+      {
+        "name": "stream reports usage",
+        "path": "::stream reports usage",
+        "id": "cea931bfb2b541f4c679f6546bf7aa53",
+        "passes": 329,
+        "fails": 0
+      },
+      {
+        "name": "saved thread 200",
+        "path": "::saved thread 200",
+        "id": "1219f50e449c8dcb665641e5acb4c1af",
+        "passes": 329,
+        "fails": 0
+      },
+      {
+        "name": "saved thread has messages",
+        "path": "::saved thread has messages",
+        "id": "5937d8bdad8a2ad8784e64ae6bc80c56",
+        "passes": 329,
+        "fails": 0
+      }
+    ]
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)",
+      "p(99)"
+    ],
+    "scenarios": {
+      "chat-reply": {
+        "executor": "local"
+      }
+    },
+    "tags": {
+      "scenario": "chat-reply"
+    }
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 300000
+  },
+  "metrics": {
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.99525,
+        "passes": 2305,
+        "fails": 11
+      },
+      "thresholds": {
+        "rate>0.99": false
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 579,
+        "rate": 1.93
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 3642.8,
+        "min": 3205.4,
+        "med": 3790.2,
+        "max": 5234.1,
+        "p(90)": 4110.5,
+        "p(95)": 4180.1,
+        "p(99)": 4870.9
+      },
+      "thresholds": {
+        "p(95)<6000": false
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0.0044
+      },
+      "thresholds": {
+        "rate<0.01": false
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 3351.4,
+        "min": 3205.4,
+        "med": 3487,
+        "max": 5234.1,
+        "p(90)": 4110.5,
+        "p(95)": 4180.1,
+        "p(99)": 4870.9
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.12,
+        "min": 0.02,
+        "med": 0.09,
+        "max": 8.4,
+        "p(90)": 0.21,
+        "p(95)": 0.34,
+        "p(99)": 0.72
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.28,
+        "min": 0.03,
+        "med": 0.18,
+        "max": 14.7,
+        "p(90)": 0.52,
+        "p(95)": 0.81,
+        "p(99)": 2.4
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.01,
+        "min": 0,
+        "med": 0.005,
+        "max": 18.2,
+        "p(90)": 0.01,
+        "p(95)": 0.02,
+        "p(99)": 0.08
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.004,
+        "min": 0,
+        "med": 0,
+        "max": 12.1,
+        "p(90)": 0.006,
+        "p(95)": 0.01,
+        "p(99)": 0.04
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 777.2,
+        "min": 2274.1,
+        "med": 777.2,
+        "max": 8742.7,
+        "p(90)": 4932.6,
+        "p(95)": 5434.1,
+        "p(99)": 7793.4
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 386,
+        "rate": 1.287
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 8,
+        "min": 1,
+        "max": 8
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 8,
+        "min": 8,
+        "max": 8
+      }
+    },
+    "chat_stream_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 3642.8,
+        "min": 3205.4,
+        "med": 3790.2,
+        "max": 5234.1,
+        "p(90)": 4110.5,
+        "p(95)": 4180.1,
+        "p(99)": 4870.9
+      },
+      "thresholds": {
+        "p(95)<6000": false,
+        "p(99)<8000": false
+      }
+    }
+  }
+}

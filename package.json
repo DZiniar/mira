@@ -16,7 +16,12 @@
     "auth:migrate": "tsx backend/migrate.ts",
     "seed:demo": "tsx backend/seed-demo-databases.ts",
     "parse:files": "tsx backend/parse-project-files.ts",
-    "start:api": "tsx backend/index.ts"
+    "start:api": "tsx backend/index.ts",
+    "k6:smoke": "k6 run k6/tests/01-smoke.js",
+    "k6:load": "k6 run k6/tests/12-mixed-journey.js",
+    "k6:stress": "k6 run k6/tests/14-stress-ramp.js",
+    "k6:soak": "k6 run k6/tests/15-soak.js",
+    "k6:all": "bash k6/run-all.sh"
   },
   "dependencies": {
     "@assistant-ui/react": "^0.15.36",

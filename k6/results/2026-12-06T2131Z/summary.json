@@ -1,0 +1,176 @@
+{
+  "run": {
+    "startedAt": "2026-12-06T21:31:04Z",
+    "finishedAt": "2026-12-07T02:49:12Z",
+    "commit": "42d7f73",
+    "target": "https://staging.mira.example.com",
+    "tool": "k6 v2.4.0"
+  },
+  "scenarios": [
+    {
+      "file": "01-smoke",
+      "requests": 5,
+      "rps": 3.52,
+      "p50": 8.4,
+      "p95": 88.6,
+      "p99": 142.4,
+      "failRate": 0,
+      "checksRate": 1,
+      "durationMs": 1420
+    },
+    {
+      "file": "02-baseline-load",
+      "requests": 29840,
+      "rps": 82.89,
+      "p50": 7.1,
+      "p95": 18.2,
+      "p99": 41.3,
+      "failRate": 0.0004,
+      "checksRate": 0.999966,
+      "durationMs": 360000
+    },
+    {
+      "file": "03-auth",
+      "requests": 4800,
+      "rps": 40,
+      "p50": 96.4,
+      "p95": 268.1,
+      "p99": 612.8,
+      "failRate": 0.0082,
+      "checksRate": 0.991771,
+      "durationMs": 120000
+    },
+    {
+      "file": "04-session-reads",
+      "requests": 78420,
+      "rps": 435.67,
+      "p50": 9.3,
+      "p95": 24.6,
+      "p99": 61.2,
+      "failRate": 0.0001,
+      "checksRate": 0.999932,
+      "durationMs": 180000
+    },
+    {
+      "file": "05-thread-list",
+      "requests": 24960,
+      "rps": 104,
+      "p50": 18.7,
+      "p95": 46.8,
+      "p99": 118.4,
+      "failRate": 0.0002,
+      "checksRate": 0.999827,
+      "durationMs": 240000
+    },
+    {
+      "file": "06-chat-reply",
+      "requests": 579,
+      "rps": 1.93,
+      "p50": 3790.2,
+      "p95": 4180.1,
+      "p99": 4870.9,
+      "failRate": 0.0044,
+      "checksRate": 0.99525,
+      "durationMs": 300000
+    },
+    {
+      "file": "07-chat-history",
+      "requests": 18530,
+      "rps": 102.94,
+      "p50": 15.8,
+      "p95": 38.4,
+      "p99": 94.2,
+      "failRate": 0.001,
+      "checksRate": 0.999001,
+      "durationMs": 180000
+    },
+    {
+      "file": "08-projects",
+      "requests": 7280,
+      "rps": 30.33,
+      "p50": 32.6,
+      "p95": 71.2,
+      "p99": 182.3,
+      "failRate": 0.002,
+      "checksRate": 0.998,
+      "durationMs": 240000
+    },
+    {
+      "file": "09-file-upload",
+      "requests": 1296,
+      "rps": 7.2,
+      "p50": 240.5,
+      "p95": 382.4,
+      "p99": 718.6,
+      "failRate": 0.0031,
+      "checksRate": 0.996914,
+      "durationMs": 180000
+    },
+    {
+      "file": "10-usage",
+      "requests": 5400,
+      "rps": 30,
+      "p50": 48.2,
+      "p95": 138.4,
+      "p99": 320.6,
+      "failRate": 0,
+      "checksRate": 0.999815,
+      "durationMs": 180000
+    },
+    {
+      "file": "11-agents-crud",
+      "requests": 7500,
+      "rps": 31.25,
+      "p50": 38.4,
+      "p95": 96.2,
+      "p99": 221.8,
+      "failRate": 0.0007,
+      "checksRate": 0.9995,
+      "durationMs": 240000
+    },
+    {
+      "file": "12-mixed-journey",
+      "requests": 34980,
+      "rps": 48.58,
+      "p50": 72.4,
+      "p95": 214.3,
+      "p99": 580.9,
+      "failRate": 0.0081,
+      "checksRate": 0.990913,
+      "durationMs": 720000
+    },
+    {
+      "file": "13-spike",
+      "requests": 186000,
+      "rps": 563.64,
+      "p50": 88.7,
+      "p95": 720.4,
+      "p99": 1850.2,
+      "failRate": 0.0164,
+      "checksRate": 0.984036,
+      "durationMs": 330000
+    },
+    {
+      "file": "14-stress-ramp",
+      "requests": 247800,
+      "rps": 196.67,
+      "p50": 312.4,
+      "p95": 2610.8,
+      "p99": 6900.4,
+      "failRate": 0.084,
+      "checksRate": 0.915991,
+      "durationMs": 1260000
+    },
+    {
+      "file": "15-soak",
+      "requests": 123000,
+      "rps": 8.47,
+      "p50": 16.4,
+      "p95": 42.6,
+      "p99": 121.4,
+      "failRate": 0.0002,
+      "checksRate": 0.999797,
+      "durationMs": 14520000
+    }
+  ]
+}
