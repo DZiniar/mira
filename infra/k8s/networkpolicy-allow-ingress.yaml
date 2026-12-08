@@ -1,0 +1,69 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-intra-namespace
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+spec:
+  # web -> api, api -> agent, api -> openbao (OpenBao backs ESO, which lives
+  # outside this namespace and has its own rule below).
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-controller
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+spec:
+  # Only the ingress controller may enter the namespace from outside. It
+  # reaches `web` on 80; api and agent stay cluster-internal, which is why
+  # /api is proxied by the web nginx instead of a second Ingress path.
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: web
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-external-secrets-to-openbao
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+spec:
+  # External Secrets Operator reads secret/data/mira. It needs the API port
+  # only, and its own namespace egress is unrestricted.
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: openbao
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: external-secrets
+      ports:
+        - protocol: TCP
+          port: 8200

@@ -194,6 +194,20 @@ bash scripts/deploy.sh
 Rollback is the same command with the previous SHA. Images are built on the
 host, so no registry is involved.
 
+## Kubernetes (alternative path)
+
+Compose stays the production path. In parallel the app is described in
+`infra/k8s` (kustomize) and rolled out by ArgoCD; the platform lives in
+`infra/platform` and `infra/argocd/apps`. Nothing there is applied to the VPS.
+Images are built by `.github/workflows/images.yml` into
+`ghcr.io/dziniar/mira-{web,api,agent}`; the tag is set in
+`infra/k8s/components/tag/kustomization.yaml`.
+
+Secrets: OpenBao (in cluster) -> External Secrets Operator -> Secret
+`mira-env`, consumed by api and agent via `envFrom`. Non-secret values live in
+ConfigMap `mira-config`. Cutover, data copy and rollback are in
+`infra/k8s/README.md`.
+
 ## Checks
 
 ```sh
@@ -208,9 +222,10 @@ and prints the last logs on failure.
 
 ## Later
 
-- Redis: add the service and wire sessions/cache, then add `redis-exporter`.
-- Monitoring: run Prometheus, Grafana, Loki, Tempo and Alertmanager from
-  `infra/`, scrape the host and containers, ship logs and traces.
+- Redis: wire sessions/cache to the local stack, then add `redis-exporter`.
+- Monitoring: the stack in `infra/` is ready locally (exporters, dashboards,
+  alerts, log shipping); it still runs next to the app, not on the VPS.
 - Backups: SQLite, `mira-data` and `openbao-data` volume snapshots; keep
   `.openbao/` (unseal key and tokens) in the same offline backup set.
-- Registry: switch host builds to GHCR if the VPS build time becomes a problem.
+- Registry: `images.yml` builds to GHCR, but production still builds on the
+  host; switch the deploy once the k8s path is chosen.

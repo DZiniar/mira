@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-nginx
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+    app.kubernetes.io/component: web
+# Mirrors frontend/nginx.conf, with two Kubernetes-specific changes:
+#   * the resolver is the kube-dns service instead of Docker's 127.0.0.11;
+#   * the API upstream is a cluster FQDN, so nginx re-resolves it after a
+#     Service endpoint change.
+# Keeping /api inside this nginx avoids a second Ingress path, keeps cookies
+# first-party (better-auth), and keeps NDJSON streaming in one hop.
+data:
+  default.conf: |
+    server {
+      listen 80;
+      server_name _;
+
+      root /usr/share/nginx/html;
+      index index.html;
+
+      client_max_body_size 30m;
+
+      resolver kube-dns.kube-system.svc.cluster.local valid=10s ipv6=off;
+
+      add_header X-Content-Type-Options "nosniff" always;
+      add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+      add_header X-Frame-Options "SAMEORIGIN" always;
+
+      location = /healthz {
+        access_log off;
+        add_header Content-Type text/plain;
+        return 200 "ok\n";
+      }
+
+      location /api/ {
+        set $api http://api.mira.svc.cluster.local:3000;
+        proxy_pass $api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+      }
+
+      location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+      }
+
+      location / {
+        try_files $uri $uri/ /index.html;
+      }
+    }

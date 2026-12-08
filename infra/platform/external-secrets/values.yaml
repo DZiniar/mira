@@ -1,0 +1,41 @@
+# External Secrets Operator: renders the `mira-env` Secret from OpenBao.
+#
+# Install path: ArgoCD Application infra/argocd/apps/external-secrets.yaml.
+# Chart: external-secrets 2.15.0.
+#
+# The chart installs the CRDs (ExternalSecret, ClusterSecretStore, ...) and
+# serves only the stable `external-secrets.io/v1` API; the Mira manifests use
+# v1 accordingly.
+installCRDs: true
+
+replicaCount: 1
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+webhook:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+certController:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# The ESO process must reach OpenBao on the ClusterIP Service; no DNS
+# restrictions are set by the chart.

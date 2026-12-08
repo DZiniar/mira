@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mira-config
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+# Non-secret settings shared by api and agent. Values mirror the root `.env`
+# and deploy/env.production.example; names are read by backend/config.ts and
+# agent-service/mira_agent/config.py.
+data:
+  # better-auth derives this from PUBLIC_APP_URL in compose; there is no
+  # compose here, so both variables are set explicitly.
+  BETTER_AUTH_URL: https://mira.dziniar.dev
+  APP_ORIGINS: https://mira.dziniar.dev
+
+  # Agent: OpenCode Go and web tools.
+  OPENCODE_BASE_URL: https://opencode.ai/inference/go/openai/v1
+  AGENT_MODEL: hy4-flash
+  AGENT_REQUEST_TIMEOUT: "120"
+  SEARXNG_URL: https://searx.sopha.gay
+  SEARXNG_TIMEOUT: "15"
+  SEARXNG_RESULTS: "5"
+  FETCH_MAX_CHARS: "6000"
+
+  # Document and SQL tool budgets.
+  AGENT_KNOWLEDGE_MAX_CHARS: "120000"
+  AGENT_KNOWLEDGE_MAX_FILES: "40"
+  DEMO_SQL_MAX_ROWS: "200"
+  DEMO_SQL_MAX_CHARS: "12000"
+  DEMO_SQL_TIMEOUT: "5"
+
+  # Uploads (api).
+  MAX_UPLOAD_MB: "25"

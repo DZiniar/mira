@@ -1,0 +1,115 @@
+name: Images
+
+# Builds the three Mira images and pushes them to GHCR. Kubernetes (ArgoCD)
+# pulls these images; nothing is built on the node any more.
+#
+# NOTE: this workflow has not been executed. It was added offline next to the
+# existing ci.yml/deploy.yml (which are unchanged) and only syntax-checked.
+#
+# Resulting tags per image:
+#   ghcr.io/dziniar/mira-<name>:main          (latest commit on main)
+#   ghcr.io/dziniar/mira-<name>:sha-<short>   (every build, immutable)
+#   ghcr.io/dziniar/mira-<name>:<version>     (git tag v1.2.3 -> 1.2.3)
+#
+# After a push to main, update the tag in
+# infra/k8s/components/tag/kustomization.yaml to the sha-<short> value, or keep
+# `main` while the k3s cluster is still a demo.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    # Three images, up to 30 minutes each: a docs-only commit must not pay for
+    # a rebuild. Path filters apply to branch pushes; tag pushes always build.
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+      - 'agent-service/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.dockerignore'
+      - 'docker-compose.yml'
+      - '.github/workflows/images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    name: Build ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Contexts mirror docker-compose.yml exactly: the web and api images
+          # build from the repository root, the agent from ./agent-service.
+          - image: mira-web
+            context: .
+            dockerfile: frontend/Dockerfile
+          - image: mira-api
+            context: .
+            dockerfile: backend/Dockerfile
+          - image: mira-agent
+            context: ./agent-service
+            dockerfile: agent-service/Dockerfile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Resolve image reference
+        id: image
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          # GHCR requires a lowercase repository path.
+          owner="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          echo "ref=${REGISTRY}/${owner}/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.ref }}
+          tags: |
+            type=sha,prefix=sha-
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Native modules (better-sqlite3) make a full rebuild expensive;
+          # the gha cache is scoped per image so the three jobs do not collide.
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          provenance: false

@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-public-egress
+  namespace: mira
+  labels:
+    app.kubernetes.io/part-of: mira
+spec:
+  # agent: OpenCode Go, SearXNG and arbitrary fetch_page URLs over HTTPS.
+  # api: better-auth exchanges OAuth codes with Google/GitHub over HTTPS.
+  # NetworkPolicy cannot match DNS names, so public 80/443 are allowed and the
+  # cluster/private ranges are excluded; in-cluster traffic stays covered by
+  # allow-intra-namespace.
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [api, agent]
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8 # covers cluster 10.42/16 and service 10.43/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443

@@ -1,4 +1,43 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+
+# Entry point for ArgoCD (`infra/k8s`) and for the offline check
+# `kubectl kustomize infra/k8s`.
+#
+# The only place an application image tag lives is
+# `components/tag/kustomization.yaml`; everything else references the
+# registry image without a tag.
+# No global `namespace:` transformer on purpose: it would add
+# metadata.namespace to the cluster-scoped ClusterIssuer and
+# ClusterSecretStore (kustomize treats unknown CRs as namespaced). Every
+# namespaced resource in this tree sets `namespace: mira` itself.
+
 resources:
+  # Cluster plumbing that already existed in the skeleton.
   - namespace.yaml
+  - resourcequota.yaml
+  - limitrange.yaml
+  - networkpolicy-default-deny.yaml
+  - networkpolicy-allow-dns.yaml
+  - networkpolicy-allow-ingress.yaml
+  - networkpolicy-allow-egress.yaml
+
+  # Application.
+  - pvc.yaml
+  - web
+  - api
+  - agent
+  - ingress.yaml
+  - configmap.yaml
+
+  # Secrets: ExternalSecret + ClusterSecretStore (OpenBao via ESO).
+  - secrets
+
+  # In-cluster OpenBao (see README for the cutover from the host instance).
+  - openbao
+
+  # TLS: ClusterIssuer + Ingress annotations.
+  - clusterissuer.yaml
+
+components:
+  - components/tag
