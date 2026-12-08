@@ -1,31 +1,105 @@
+# Static configuration for Traefik v3.8.
+# The ACME email/storage and Redis password come from compose/env, never from this file.
+
+global:
+  # No update check and no telemetry: the stack must start offline and deterministically.
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
 entryPoints:
   web:
     address: ":80"
+    http:
+      # Reject ambiguous header aliases (X_Auth_User for X-Auth-User) that
+      # CGI-style backends would normalise and treat as Traefik-managed headers.
+      aliasHeadersStrategy: delete
+      # Hardening from the v3.6.7 defaults: reject encoded path separators and
+      # similar characters instead of forwarding them as-is.
+      encodedCharacters:
+        allowEncodedSlash: false
+        allowEncodedBackSlash: false
+        allowEncodedNullCharacter: false
+        allowEncodedSemicolon: false
+        allowEncodedPercent: false
+        allowEncodedQuestionMark: false
+        allowEncodedHash: false
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+    transport:
+      respondingTimeouts:
+        readTimeout: 30s
+        writeTimeout: 60s
+        idleTimeout: 180s
   websecure:
     address: ":443"
+    http:
+      aliasHeadersStrategy: delete
+      encodedCharacters:
+        allowEncodedSlash: false
+        allowEncodedBackSlash: false
+        allowEncodedNullCharacter: false
+        allowEncodedSemicolon: false
+        allowEncodedPercent: false
+        allowEncodedQuestionMark: false
+        allowEncodedHash: false
+    # TLS hardening (min TLS 1.2, cipher suites) lives in dynamic.yml under
+    # `tls.options.default`, because entry points only accept routing settings.
+    transport:
+      respondingTimeouts:
+        readTimeout: 30s
+        writeTimeout: 60s
+        idleTimeout: 180s
+  # Scraped by Prometheus (job `traefik`, target traefik:8081). Do not rename.
   metrics:
     address: ":8081"
+    http:
+      aliasHeadersStrategy: delete
+  # Internal healthcheck only; not published to the host by compose.
+  ping:
+    address: ":8082"
+    http:
+      aliasHeadersStrategy: delete
+
+ping:
+  entryPoint: ping
 
 providers:
   docker:
     endpoint: unix:///var/run/docker.sock
     exposedByDefault: false
+    # No fixed `network:`: compose names it mira-infra_edge, so let Traefik use
+    # the networks the container is actually attached to.
   file:
     filename: /etc/traefik/dynamic.yml
     watch: true
 
 api:
   dashboard: true
-  # Local only. Put the dashboard behind auth before exposing it.
-  insecure: true
+  # The API/dashboard has no dedicated public port. It is a router in dynamic.yml
+  # on websecure, behind basic auth, TLS and the secure middleware chain.
+  insecure: false
 
 metrics:
   prometheus:
     entryPoint: metrics
     addEntryPointsLabels: true
     addServicesLabels: true
+    buckets: [0.1, 0.3, 1.2, 5.0]
 
 log:
   level: INFO
+  # format: json  # enable if the log collector parses JSON
 
-accessLog: {}
+accessLog:
+  format: json
+  fields:
+    defaultMode: keep
+    # Never log Authorization/Cookie: drop every header, keep only the safe ones.
+    headers:
+      defaultMode: drop
+      names:
+        User-Agent: keep
+        X-Forwarded-For: keep

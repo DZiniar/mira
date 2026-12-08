@@ -7,12 +7,18 @@ datasources:
     access: proxy
     url: http://prometheus:9090
     isDefault: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s
+      manageAlerts: true
 
   - name: Loki
     uid: loki
     type: loki
     access: proxy
     url: http://loki:3100
+    jsonData:
+      maxLines: 1000
 
   - name: Tempo
     uid: tempo
@@ -20,7 +26,13 @@ datasources:
     access: proxy
     url: http://tempo:3200
     jsonData:
+      nodeGraph:
+        enabled: true
+      lokiSearch:
+        datasourceUid: loki
       tracesToLogsV2:
         datasourceUid: loki
+        filterByTraceID: true
+        filterBySpanID: false
       serviceMap:
         datasourceUid: prometheus

@@ -1,5 +1,5 @@
 groups:
-  - name: basics
+  - name: availability
     rules:
       - alert: TargetDown
         expr: up == 0
@@ -8,3 +8,93 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.job }} target is down"
+          description: "{{ $labels.instance }} of job {{ $labels.job }} has been unreachable for 5 minutes."
+
+      - alert: NoData
+        expr: absent(up{job="prometheus"})
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus has no scrape data"
+          description: "The Prometheus up metric is missing, so monitoring itself is broken."
+
+  - name: host
+    rules:
+      - alert: HighCPU
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage has been above 85% for 10 minutes (current {{ $value | printf \"%.1f\" }}%)."
+
+      - alert: HighMemory
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage has been above 90% for 10 minutes (current {{ $value | printf \"%.1f\" }}%)."
+
+      - alert: DiskSpaceLow
+        expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"}) > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk almost full on {{ $labels.instance }}"
+          description: "Filesystem {{ $labels.mountpoint }} is above 90% used (current {{ $value | printf \"%.1f\" }}%)."
+
+      - alert: DiskFillingUp
+        expr: predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"}[6h], 24 * 3600) < 0
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk is filling up on {{ $labels.instance }}"
+          description: "Filesystem {{ $labels.mountpoint }} is predicted to run out of space within 24 hours."
+
+  - name: containers
+    rules:
+      - alert: ContainerRestarting
+        expr: changes(container_start_time_seconds{name!=""}[15m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.name }} restarted"
+          description: "Container {{ $labels.name }} restarted {{ $value }} time(s) in the last 15 minutes."
+
+  - name: redis
+    rules:
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is down"
+          description: "Redis exporter cannot reach Redis for more than 1 minute."
+
+      - alert: RedisMemoryHigh
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9 and redis_memory_max_bytes > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage is high"
+          description: "Redis uses more than 90% of maxmemory (current {{ $value | printf \"%.2f\" }})."
+
+  - name: tls
+    rules:
+      - alert: CertExpiringSoon
+        expr: (traefik_tls_certs_not_after - time()) / 86400 < 14
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS certificate expires soon"
+          description: "Certificate {{ $labels.cn }} expires in {{ $value | printf \"%.1f\" }} days."
