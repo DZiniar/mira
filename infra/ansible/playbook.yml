@@ -1,11 +1,23 @@
+---
+# Single-node k3s bootstrap. Apply it to the host only after the manual
+# decisions listed in the report (node IP, TLS SAN, token storage, ports).
+#
+#   ansible-playbook -i inventory.ini playbook.yml --check --diff
+#   ansible-playbook -i inventory.ini playbook.yml -e k3s_token=...   # first install
+#
+# The application is intentionally not part of this playbook; ArgoCD owns k8s/.
 - name: Base node setup
   hosts: k3s
   become: true
+  gather_facts: true
+  tags: [base]
   roles:
     - base
 
-- name: Install k3s
+- name: Install and configure k3s
   hosts: k3s
   become: true
+  gather_facts: true
+  tags: [k3s]
   roles:
     - k3s

@@ -1,7 +1,46 @@
-# Example /etc/rancher/k3s/config.yaml for a single server.
-# The Ansible role renders the real file from these values.
-write-kubeconfig-mode: "0644"
-disable:
-  - traefik
+# Example /etc/rancher/k3s/config.yaml for the single Mira node.
+# The Ansible role renders the real file from these values
+# (ansible/roles/k3s/defaults/main.yml); copy this file only for a manual
+# install and keep the two in sync.
+
+# Permissions of /etc/rancher/k3s/k3s.yaml on the node. It holds the admin
+# token, so root-only; Ansible fetches it and rewrites the server address.
+write-kubeconfig-mode: "0600"
+
+# Name shown in `kubectl get nodes`; Ansible uses the inventory hostname.
+node-name: mira-k3s
+
+# Address k3s binds and advertises. Required on a NATed VPS; set it to the
+# address the node itself can reach, not necessarily the public one.
+# node-ip: 203.0.113.10
+
+# Extra names/IPs in the API server certificate. Add every DNS name or IP that
+# appears in kubeconfig (the node IP and hostname are added automatically).
 # tls-san:
 #   - k3s.example.com
+
+# No bundled ingress: this host already runs HAProxy/Caddy on 80/443.
+# servicelb is disabled too: ingress-nginx is published on NodePort
+# 30080/30443 and the namespace quota forbids LoadBalancer Services
+# (services.loadbalancers: "0"), so k3s's ServiceLB would never be used.
+# Tradeoff: any future LoadBalancer Service needs another controller or a
+# switch back to NodePort/hostPort.
+disable:
+  - traefik
+  - servicelb
+
+# Encrypt Secret objects at rest in the k3s datastore (SQLite by default).
+# Existing Secrets are re-encrypted on the next write/update after the restart.
+secrets-encryption: true
+
+# Keep in sync with the base firewall role.
+cluster-cidr: 10.42.0.0/16
+service-cidr: 10.43.0.0/16
+cluster-dns: 10.43.0.10
+
+# Cluster token. Supply it from ansible-vault or --extra-vars; never commit a
+# real value. Required only for the first server start.
+# token: ""
+
+# Any other `k3s server` flag can be added here, for example:
+# flannel-iface: eth0

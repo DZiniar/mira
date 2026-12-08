@@ -3,13 +3,29 @@ kind: AppProject
 metadata:
   name: mira
   namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mira
 spec:
-  description: Mira workloads
+  description: Mira cluster plumbing and, later, workloads
+  # Only the Mira repository may deploy into this project.
   sourceRepos:
     - https://github.com/DZiniar/mira.git
+  # In-cluster only. `mira` holds the workload; `argocd` is the destination of
+  # the app-of-apps Application that creates the platform Applications.
   destinations:
     - server: https://kubernetes.default.svc
       namespace: mira
+    - server: https://kubernetes.default.svc
+      namespace: argocd
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
+    # TLS: the ClusterIssuer is namespaced-free, so it is cluster-scoped.
+    - group: cert-manager.io
+      kind: ClusterIssuer
+    # The ExternalSecret reads through a cluster-wide store pointing at OpenBao.
+    - group: external-secrets.io
+      kind: ClusterSecretStore
+  # Warn (do not delete) when resources disappear from git.
+  orphanedResources:
+    warn: true

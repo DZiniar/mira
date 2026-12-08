@@ -1,0 +1,5 @@
+# Managed by Ansible (roles/base). Do not edit on the host.
+# Required by kube-proxy, flannel and the k3s control plane.
+{% for key, value in base_sysctl.items() %}
+{{ key }} = {{ value }}
+{% endfor %}

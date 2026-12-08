@@ -1,0 +1,61 @@
+# Helm values for ArgoCD on the single-node k3s host.
+# Install: see install.md. No secrets belong in this file.
+
+global:
+  # Placeholder for the DNS name put in front of the UI; not used with ingress
+  # disabled below.
+  domain: argocd.example.com
+
+configs:
+  params:
+    # The UI/API is reached over loopback (port-forward) or through Caddy, so
+    # terminate TLS outside the cluster and serve plain HTTP inside it.
+    server.insecure: "true"
+
+server:
+  replicas: 1
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+controller:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+repoServer:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+applicationSet:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
+
+redis:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
