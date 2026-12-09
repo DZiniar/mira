@@ -1,8 +1,8 @@
-# Mira (demo1)
+# Mira
 
 [![CI](https://github.com/DZiniar/mira/actions/workflows/ci.yml/badge.svg)](https://github.com/DZiniar/mira/actions/workflows/ci.yml)
 
-Landing page and auth shell for **Mira**, an AI agent for conversations that lead somewhere. First demo project in `workfinding`.
+**Mira** is an AI chat workspace: saved conversations, streaming agent replies with charts, and answers grounded in the documents of a project. React and MUI on the front, Hono and SQLite behind it, a Python LangGraph agent for the tools.
 
 ## Stack
 
@@ -140,7 +140,7 @@ frontend/
     index.css           global resets, focus, motion preferences
 ```
 
-The shared `package.json`, `.env` and `node_modules` stay at the project root (`demo1/`); backend and frontend are separate source folders, not separate packages. The Python agent service sits next to them in `agent-service/` with its own `pyproject.toml` and `uv.lock`, and reads the same root `.env`.
+The shared `package.json`, `.env` and `node_modules` stay at the project root; backend and frontend are separate source folders, not separate packages. The Python agent service sits next to them in `agent-service/` with its own `pyproject.toml` and `uv.lock`, and reads the same root `.env`.
 
 ## Demo databases
 

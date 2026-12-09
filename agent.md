@@ -1,4 +1,4 @@
-# demo1 — Mira
+# Mira
 
 Web chat application with an AI agent: auth, saved conversations, streaming replies, charts and agent tools.
 
@@ -45,7 +45,7 @@ frontend/src/
   theme.ts                light/dark palettes, radii, typography, overrides
 ```
 
-Shared `package.json`, `.env`, `node_modules` sit at `demo1/` root; env vars are shared with the Python service.
+Shared `package.json`, `.env`, `node_modules` sit at the repository root; env vars are shared with the Python service.
 
 ## Key decisions
 
@@ -71,7 +71,7 @@ Shared `package.json`, `.env`, `node_modules` sit at `demo1/` root; env vars are
 ## Repository rules
 
 - Commit every change; no uncommitted changes after a task.
-- `demo1/` is its own git repo, independent of `demo2/` and the root.
+- This repository is independent of the other projects in the workspace.
 - Conventional Commits, short and to the point; one commit = one meaningful unit.
 - No secrets, `node_modules` or build artifacts.
 - Before committing: `npm run build`, `npm run lint`, `npm test`; in `agent-service/`: `uv run ruff check .` and `uv run pytest`.

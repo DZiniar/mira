@@ -80,7 +80,7 @@ export function LandingFooter() {
             © 2026 Mira
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            demo1
+            v1.0
           </Typography>
         </Stack>
       </Container>
