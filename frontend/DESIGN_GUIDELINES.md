@@ -1,4 +1,4 @@
-# Mira (demo1) — interface guidelines
+# Mira — interface guidelines
 
 Guidelines for `frontend/src`. The basis is the existing theme (`theme.ts`) and the motion module (`lib/motion.ts`); below are the rules for applying them and a list of violations found.
 
@@ -93,7 +93,7 @@ Rules:
 4. **Empty state**: heading, one explanatory line, at most one action. No list of three benefits.
 5. **Footnotes at the bottom of a page** are not used. The data source, if important, goes in the `title` of a specific element or in a badge ("Sample data") next to the heading.
 6. **A page's intro paragraph** does not retell the heading. "Manage the details of your Mira account" after "Settings" is removed.
-7. **Service notes** ("demo project", "demo1") are not shown to users.
+7. **Service notes** ("demo project", "project 1") are not shown to users.
 8. **Descriptions are not truncated with an ellipsis.** Card text is written for the available two lines; otherwise the card breaks ("…with…", "…suppo…").
 9. **Numbers and units**: plural agreement ("1 tool", "1 chat"); deltas have a unit ("+3 days", "+0.2 msgs"); a zero delta is drawn as a neutral "0%" without an arrow.
 10. **Money**: two decimals in totals, amounts below a cent — "<$0.01". Four decimals — only in per-model breakdown rows.

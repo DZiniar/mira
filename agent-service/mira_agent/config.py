@@ -1,6 +1,6 @@
 """Settings for the agent service.
 
-The project keeps one `.env` at the `demo1/` root, shared with the Node API, so
+The project keeps one `.env` at the repository root, shared with the Node API, so
 the service reads it from there. A service-local `agent-service/.env` is loaded
 second and wins, which makes standalone runs easy without touching the root
 file.
